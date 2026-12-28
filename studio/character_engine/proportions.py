@@ -71,11 +71,11 @@ class Proportions:
     def part(self, name, v):
         if name == "head":
             return self.head_part(v)
-        if name in ("hair", "tilak"):
+        if name in ("hair", "tilak", "cap"):
             return self.head(v)
-        if name.startswith("arm"):
+        if name.startswith(("arm", "bangles")):
             return self.arm(v)
-        return self.garment(v) if name in ("shirt", "straps") else self.body(v)
+        return self.garment(v) if name in ("shirt", "straps", "pallu") else self.body(v)
 
     def skeleton(self):
         out = {}
@@ -118,4 +118,7 @@ class Proportions:
             if h is not None:
                 w = R @ self.head(R.T @ (np.asarray(h[:3], float) - root[:3])) + root[:3]
                 c[f"hand_ik.{s}"] = (*w, h[3])
+            h = c.pop(f"hand_at.{s}", None)  # a real place in the set (a bat, a plate): never rescaled
+            if h is not None and h[3] > 0:
+                c[f"hand_ik.{s}"] = (*h[:4], 0.060 * self.p["hand"])
         return c

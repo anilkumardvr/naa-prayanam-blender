@@ -20,6 +20,10 @@ Last updated: 28 December 2026
 | run, sit, laugh, cry clips | test stills and smoothness tests; not yet used in a finished video |
 | Phase 2 village, washing line, hens; cloudy, rain and afternoon light | rendered |
 | side_tracking, low_angle and reveal cameras, focus blur, title card | rendered |
+| School yard with badam tree, second school with gate, home interior (morning, evening, night), neighbour's TV room | stills of every planned shot; three sequences in motion |
+| Saree, bun, bangles, cap, moustache; squat, floor sitting, tiptoe, sleep, cheer, bowl, swagger, reach; turning between walks; held and thrown props | stills; motion checks; tests for turning |
+| Layered drawing, `final` and `half` modes, sculpt cache | benchmark in docs/rendering.md; tests |
+| End screen per platform, cliffhanger checks | automatic tests; not yet seen in a finished video |
 | Audio cache, credit cap, retries, mixing, ducking | automatic tests; no real ElevenLabs call yet |
 | Telugu visemes and subtitles | automatic tests with synthetic timings |
 | Publishing guards, duplicate prevention, resume | automatic tests with simulated platforms |
@@ -27,16 +31,16 @@ Last updated: 28 December 2026
 
 ## Written, but not yet proven
 
-- nod clip in motion; pov and extreme_close_up cameras; indoor lighting (there is no indoor set yet)
+- nod clip in motion; pov and extreme_close_up cameras
 - ElevenLabs with a real key; real Telugu lip sync
-- Episode and publishing workflows (linted, never run)
+- Episode and publishing workflows, and resuming from the Actions cache (checked for syntax, never run)
 - macOS and GPU rendering
 
 ## Known limits
 
-- Three character ages, one environment. The demo is a **proof of concept**, not the final standard.
+-  The demo is a **proof of concept**, not the final standard.
 - Hair and shirt hems trail the body but are not simulated cloth.
-- Characters cannot touch yet: no hugging, holding or picking up. Turning on the spot is also missing.
+- Characters can hold props but not each other: no hugging.
 - Crying has no tears yet.
 - A strongly bent arm can poke slightly through the sleeve.
 - The mouth is drawn on the face, so extreme side views look flat.

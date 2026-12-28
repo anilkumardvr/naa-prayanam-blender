@@ -165,3 +165,9 @@ def test_knees_do_not_snap_at_toe_off(style, stride, speed):
                 assert np.linalg.norm(k - prev - vel, axis=1).max() < 0.10, i / FPS
             vel = k - prev
         prev = k
+
+
+def test_turning_round_between_two_walks_takes_time():
+    p = Performance({"character": "demo_boy", "at": [0, 3], "actions": [{"clip": "walk", "to": [0, 1], "end": 2.0}, {"clip": "walk", "to": [0, 3], "start": 3.0, "end": 5.0}]}, 5, 1)
+    y = np.unwrap([p.at(t)["root"][3] for t in np.linspace(0, 5, 121)])
+    assert abs(abs(y[-1] - y[0]) - np.pi) < 0.02 and np.abs(np.diff(y)).max() < 0.42

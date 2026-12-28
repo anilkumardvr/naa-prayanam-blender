@@ -39,7 +39,7 @@ def video_checks(video, ep=None, expect_audio=True):
         want = sum(round(s["duration"] * ep["video"]["fps"]) for s in ep["shots"]) / ep["video"]["fps"]
         out.append(_r("duration", PASS if abs(dur - want) < 0.1 else FAIL, f"{dur:.2f}s, storyboard {want:.2f}s"))
         if not ep["source"]["kind"] == "fictional_demo":
-            out.append(_r("episode_length", PASS if 60 <= dur <= 90 else WARN, f"{dur:.0f}s, target 60-90s"))
+            out.append(_r("episode_length", PASS if 60 <= dur <= 180 else WARN, f"{dur:.0f}s, target 60-180s"))
     t = _ff(["-i", video, "-vf", "blackdetect=d=0.12:pix_th=0.06,freezedetect=n=0.0004:d=1.2", "-an", "-f", "null", "-"])
     black = [(float(x), float(y)) for x, y in re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", t)]
     black = [b for b in black if min(b[1], dur - 0.7) - max(b[0], 0.6) > 0]  # opening and closing fades are fine
@@ -124,6 +124,25 @@ def motion_checks(ep):
     return [_r("animation_pops", FAIL if pops else PASS, ", ".join(pops[:5])), _r("feet_through_ground", FAIL if under else PASS, ", ".join(under[:5]))]
 
 
+def ending_checks(ep, previous=None):
+    """Every real episode closes its own story, then leaves one honest question for the next."""
+    if ep["source"]["kind"] == "fictional_demo":
+        return []
+    tl = [(s, sum(x["duration"] for x in ep["shots"][:i])) for i, s in enumerate(ep["shots"])]
+    total, c, out = sum(s["duration"] for s in ep["shots"]), ep.get("cliffhanger"), []
+    out.append(_r("cliffhanger", PASS if c else FAIL, c["question"]["te"] if c else "add `cliffhanger`: the unanswered question that leads to the next episode"))
+    e = [(s, a) for s, a in tl if "end_card" in s]
+    out.append(_r("end_screen", PASS if e and e[-1][0] is ep["shots"][-1] else FAIL, "question, YouTube and Instagram lines" if e else "the last shot needs `end_card`"))
+    if c and e and e[-1][0]["end_card"]["question"] != c["question"]["te"]:
+        out.append(_r("end_screen_matches", FAIL, "the question on screen is not the cliffhanger question"))
+    if previous:  # {id: episode}; the newest one that ended on a question
+        old = [p for k, p in previous.items() if k != ep["id"] and p.get("cliffhanger")]
+        if old and not (c or {}).get("answers"):
+            out.append(_r("answers_last_question", FAIL, f"say where this episode answers: {old[-1]['cliffhanger']['question']['te']}"))
+    out.append(_r("three_minute_limit", PASS if total <= 180 else FAIL, f"{total:.1f}s of 180s"))
+    return out
+
+
 def _shingles(ep):
     t = " ".join(ln["text"] for s in ep["shots"] for ln in s.get("lines", [])) or " ".join(s["description"] for s in ep["shots"])
     t = re.sub(r"\W+", " ", t.lower()).strip()
@@ -188,7 +207,7 @@ HUMAN_ITEMS = ["story is true to the memory", "real people are shown fairly", "a
 
 
 def report(ep, video, cues=None, previous=None, expect_audio=True):
-    r = video_checks(video, ep, expect_audio) + shot_variety(ep) + motion_checks(ep) + privacy_checks(ep)
+    r = video_checks(video, ep, expect_audio) + shot_variety(ep) + motion_checks(ep) + ending_checks(ep, previous) + privacy_checks(ep)
     dur = sum(s["duration"] for s in ep["shots"])
     r += subtitle_checks(cues or [], dur) + [duplicate_story(ep, previous or {}), licence_checks()]
     r += [_r(x, HUMAN) for x in HUMAN_ITEMS]

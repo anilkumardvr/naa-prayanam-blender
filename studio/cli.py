@@ -47,9 +47,9 @@ def main(argv=None):
     c.add_argument("--mode", default="production"); c.add_argument("--runners", type=int, default=1)
     cmd("audio", "generate voice, sound and music (uses ElevenLabs credits)").add_argument("--approve-credits", action="store_true")
     c = cmd("render", "render missing frames (resumes automatically)")
-    c.add_argument("--mode", default="preview"); c.add_argument("--shard", default="0/1", help="i/n: render every n-th frame"); c.add_argument("--quiet", action="store_true")
+    c.add_argument("--mode", default="preview"); c.add_argument("--shard", default="0/1", help="i/n: render the i-th of n equal parts"); c.add_argument("--quiet", action="store_true")
     c = cmd("assemble", "build the MP4, subtitles and thumbnail")
-    c.add_argument("--label"); c.add_argument("--thumb-at", type=float)
+    c.add_argument("--label"); c.add_argument("--thumb-at", type=float); c.add_argument("--platform", choices=["youtube", "instagram"], default="youtube", help="which closing line the end screen shows")
     cmd("qc", "write the quality report").add_argument("--allow-silent", action="store_true")
     cmd("blend", "save an editable .blend with baked animation")
     c = cmd("approve", "record your approval of the final video and metadata")
@@ -147,16 +147,16 @@ def run(a):
         from .subtitle_engine import ass
 
         subs = None
-        cards = ass.titles(ep)
-        if cards or (plan and plan["lines"]):
+        cards, ends = ass.titles(ep), ass.end_cards(ep, a.platform)
+        if cards or ends or (plan and plan["lines"]):
             subs = out / "subtitles.ass"
-            cs = ass.write(plan, subs, cards)
+            cs = ass.write(plan, subs, cards, ends)
             if cs:
                 ass.write_srt(cs, out / "subtitles.srt")
         wav = out / "mix.wav"
         if has_audio and not wav.exists():
             _say("note: audio has not been generated, so this video is silent")
-        v = assemble(ep, out / "frames", out / "final.mp4", wav if wav.exists() else None, subs, label=a.label)
+        v = assemble(ep, out / "frames", out / ("final.mp4" if a.platform == "youtube" or not ends else f"final_{a.platform}.mp4"), wav if wav.exists() else None, subs, label=a.label)
         thumbnail(v, a.thumb_at if a.thumb_at is not None else sum(s["duration"] for s in ep["shots"]) * 0.6, out / "thumbnail.jpg")
         _say(str(v))
         return 0

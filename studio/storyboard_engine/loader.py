@@ -73,6 +73,12 @@ def validate(ep, *, public=False):
             for k in a.get("actions", []):
                 if k["clip"] in ("walk", "run") and ("to" not in k or k.get("end", s["duration"]) <= k.get("start", 0)):
                     out.append(f"{w}: walk and run need 'to' and end > start")
+        for k in s.get("props", []):
+            h = k.get("hold")
+            if h and h["character"] not in on:
+                out.append(f"{w}: '{k['kind']}' is held by '{h['character']}', who is not in the shot")
+            if h and "until" in h and "path" not in k:
+                out.append(f"{w}: '{k['kind']}' is let go at {h['until']} s but has no path to follow afterwards")
         for ln in s.get("lines", []):
             if ln.get("character") and ln["character"] not in on:
                 out.append(f"{w}: speaking character '{ln['character']}' is not on screen")

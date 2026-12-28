@@ -95,7 +95,7 @@ class Pose:
                     if f is not None and f[3] > 0:
                         ch[f"hand_ik.{q}"] = (*(P[n] + G[n] @ (np.asarray(f[:3], float) - h)), f[3])
             if n.startswith("thigh") and f"ankle.{side}" in ch:
-                self._leg(side, ch[f"ankle.{side}"], G, P, R)
+                self._leg(side, ch[f"ankle.{side}"], G, P, R, ch.get("knees"), root)
             elif n.startswith("shin") and f"ankle.{side}" in ch:
                 G[n] = self._shin
                 R[n] = G[par].T @ G[n]
@@ -110,15 +110,17 @@ class Pose:
                 R[n] = G[par].T @ G[n]
         return R, G, P
 
-    def _chain(self, a, b_, end, joint0, target, pole, G, P):
+    def _chain(self, a, b_, end, joint0, target, pole, G, P, extra=0.0):
         B = self.b
         h1, h2, h3 = B[a][1], B[b_][1], B[end][1]
-        mid, tip = two_bone_ik(P[a], target, np.linalg.norm(h2 - h1), np.linalg.norm(h3 - h2), pole)
+        mid, tip = two_bone_ik(P[a], target, np.linalg.norm(h2 - h1), np.linalg.norm(h3 - h2) + extra, pole)  # extra: the palm, not the wrist, meets the target
         return mid, tip, h1, h2, h3
 
-    def _leg(self, s, t, G, P, R):
+    def _leg(self, s, t, G, P, R, knees=None, root=None):
         a, k, f = f"thigh.{s}", f"shin.{s}", f"foot.{s}"
         pole = rot(rz=t[4]) @ np.array([0.0, -1.0, 0.05])
+        if knees is not None and knees[3] > 0:  # (outward, forward, up, weight): knees fall open when squatting or sitting on the floor
+            pole = pole * (1 - knees[3]) + root @ np.array([knees[0] * (1 if s == "L" else -1), -knees[1], knees[2]]) * knees[3]
         v = np.array(t[:3], float) - P[a]  # ease into full stretch: a leg that reaches it abruptly snaps its knee
         d, full = np.linalg.norm(v), np.linalg.norm(self.b[k][1] - self.b[a][1]) + np.linalg.norm(self.b[f][1] - self.b[k][1])
         soft = 0.02 * full
@@ -138,7 +140,7 @@ class Pose:
         w = float(np.clip(t[3], 0, 1))
         fk = G[a]
         fk_fore = fk @ R.get(k, np.eye(3))
-        mid, tip, h1, h2, h3 = self._chain(a, k, f, None, np.array(t[:3], float), pole, G, P)
+        mid, tip, h1, h2, h3 = self._chain(a, k, f, None, np.array(t[:3], float), pole, G, P, t[4] if len(t) > 4 else 0.0)
         # An elbow only bends forward. Tying the twist to that direction keeps the arm continuous for any target.
         flex = np.array([0.0, -1.0, 0.0])
         ik = _frame(mid - P[a], tip - mid) @ _frame(h2 - h1, flex).T

@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
+from mathutils import Vector
 
 from ..animation_engine.clips import drift
 from . import geo as G
@@ -91,6 +92,12 @@ class Atmosphere:
             o = G.mesh(f"bird_{i}", np.array([[-.5, .1, .0], [-.24, .05, .11], [0, -.12, 0], [0, .12, 0], [.24, .05, .11], [.5, .1, .0]]) * 0.9, np.array([[0, 1, 3, 2], [2, 3, 4, 5]]), ink, coll)
             self.birds.append((o, np.array([i * 1.15 - 3 + r.uniform(-.3, .3), abs(i - birds / 2) * 0.9, r.uniform(-.5, .5) - abs(i - birds / 2) * 0.35]), r.uniform(0, 6.28)))
 
+    def hide(self, x=False, indoors=False):
+        """Dust stays indoors; leaves and birds do not come in."""
+        self.dust.hide_render = x
+        for o, *_ in [*self.leaves, *self.birds]:
+            o.hide_render = x or indoors
+
     def pose(self, t):
         q = self.p + 0.13 * np.sin(t * 0.55 + self.ph) + np.array([-0.07, 0, 0.03]) * t
         v, _, _ = G.scatter(self.sv, self.sf, q, self.sc * (0.7 + 0.3 * np.sin(t * 1.6 + self.ph[:, 0])), np.zeros(self.n))
@@ -142,3 +149,111 @@ class Rain:
         v = G.scatter(self.ring, self.rf, self.sp, np.stack([0.006 + 0.03 * k, 0.006 + 0.03 * k, 0.03 * k * (1 - k) + 0.0005], -1), np.zeros(self.m))[0]
         self.s.data.vertices.foreach_set("co", v.astype(np.float32).ravel())
         self.s.data.update()
+
+
+def _bat():
+    blade = G.box((0, 0, 0.29), (0.052, 0.017, 0.27), 0.002, 1, 6)
+    v = blade[0].copy()
+    v[:, 1] -= 0.018 * np.clip(1 - np.abs(v[:, 0]) / 0.05, 0, 1) * (v[:, 1] < 0)
+    return [((v, blade[1]), painted("NP_Willow", "#d9b27a", dark="#b98c55", light="#efd3a0", scale=9, stretch=(1, 1, 0.12), amount=0.6, rim=0.1)),
+            (G.tube([(0, 0, 0.55), (0, 0, 0.60), (0, 0, 0.80)], [0.026, 0.0165, 0.0165], 10), painted("NP_Grip", "#8e2f2a", scale=40, stretch=(1, 1, 3), amount=0.6, rim=0.1))]
+
+
+def _plate():
+    steel = painted("NP_Steel", "#b9bfc4", dark="#8f979e", light="#e8edf0", scale=6, amount=0.3, gloss=0.45, rim=0.3, rough=0.28)
+    rng = np.random.default_rng(3)
+    a, r = rng.uniform(0, 6.28, 260), 0.062 * rng.random(260) ** 0.6
+    grain = G.lathe([(0, 0.5), (0.25, 0.25), (0.25, -0.25), (0, -0.5)], 5)
+    p = np.stack([r * np.cos(a) - 0.022, r * np.sin(a), 0.030 - 6 * r ** 2 + 0.006], -1)
+    v, f, _ = G.scatter(grain[0], grain[1], p, np.full((260, 3), 0.017) * (0.6, 0.6, 1), rng.uniform(0, 6.28, 260), tilt=rng.uniform(0.6, 2.4, 260))
+    bits = [(G.lathe([(0, 0.016), (0.013, 0.010), (0.016, 0), (0.010, -0.010), (0, -0.012)], 8)[0] * (1.15, 0.85, 1) + (0.066 + 0.018 * math.cos(q), 0.026 * math.sin(q * 1.7), 0.022), G.lathe([(0, 0.016), (0.013, 0.010), (0.016, 0), (0.010, -0.010), (0, -0.012)], 8)[1]) for q in range(5)]
+    return [(G.lathe([(0, 0.004), (0.105, 0.004), (0.118, 0.022), (0.122, 0.023), (0.112, 0.0), (0, 0.0)], 34), steel), ((v, f), painted("NP_Rice", "#f6f0e2", scale=20, amount=0.15, rim=0.05, glow=0.05)),
+            (G.join([(np.asarray(G.lathe([(0, 0.013), (0.038, 0.012), (0.042, 0.006)], 16)[0]) + (0.066, 0, 0), G.lathe([(0, 0.013), (0.038, 0.012), (0.042, 0.006)], 16)[1])]), painted("NP_Curry", "#a8391a", dark="#7c2410", light="#d9622a", scale=30, gloss=0.25, rim=0.05)),
+            (G.join(bits), painted("NP_Chicken", "#b5552a", dark="#84341a", light="#dd8a48", scale=40, gloss=0.18, rim=0.05))]
+
+
+def _ball_mesh(r):
+    return G.lathe([(r * math.sin(a), r * math.cos(a)) for a in np.linspace(0, math.pi, 13)], 20)
+
+
+def _badam():
+    u = np.linspace(0, math.pi, 13)
+    v, f = G.lathe([(0.021 * math.sin(a) ** 0.85 if 0 < a < 3.14 else 0, 0.033 * math.cos(a)) for a in u], 16)
+    v = v * (1, 0.72, 1)
+    return [((v, f), painted("NP_Badam", "#b7a23c", dark="#8d6a2a", light="#c9683a", scale=22, amount=0.75, rim=0.15))]
+
+
+def _blanket():
+    n, m = 40, 30
+    x, y = np.meshgrid(np.linspace(-0.36, 0.36, n), np.linspace(-0.62, 0.22, m), indexing="ij")
+    r = np.abs(x) / 0.17
+    z = 0.155 * np.exp(-(r ** 3.2)) * np.interp(y, [-0.62, -0.50, -0.2, 0.1, 0.22], [0.45, 0.60, 0.75, 1.0, 0.95]) + 0.012 * np.sin(x * 26 + 5 * np.sin(y * 7)) + 0.008 * np.sin(y * 31 + x * 9)
+    z = np.maximum(z, 0.004) - 0.10 * np.clip(np.abs(x) - 0.31, 0, 1)
+    q = np.array([[i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1] for i in range(n - 1) for j in range(m - 1)])
+    return [((np.stack([x, y, z], -1).reshape(-1, 3), q), painted("NP_Blanket", "#a24a3a", dark="#7c3430", light="#d58a4e", scale=11, stretch=(1, 0.12, 1), amount=0.8, toon=0.1, rim=0.12, translucent=0.1))]
+
+
+MARBLES = {"marble_green": "#2f8f5b", "marble_blue": "#2f62b8", "marble_red": "#c23c2e", "marble_amber": "#d8922a"}
+
+
+def make(kind):
+    """[(mesh, material)] with the origin where a hand holds it or where it rests on the ground."""
+    if kind == "bat":
+        return _bat()
+    if kind == "ball":
+        return [(_ball_mesh(0.033), painted("NP_TennisBall", "#c8d43c", dark="#9aa82c", light="#e8f07a", scale=60, amount=0.4, rim=0.2))]
+    if kind == "stump":
+        return [(G.tube([(0, 0, -0.06), (0, 0, 0), (0, 0, 0.58), (0, 0, 0.60)], [0.004, 0.015, 0.0145, 0.010], 10), painted("NP_Stump", "#b98a52", dark="#8c6336", scale=12, stretch=(1, 1, 0.2), amount=0.6, rim=0.15))]
+    if kind == "ladle":
+        steel = painted("NP_Steel", "#b9bfc4", dark="#8f979e", light="#e8edf0", scale=6, amount=0.3, gloss=0.45, rim=0.3, rough=0.28)
+        return [(G.join([G.lathe([(0, 0), (0.026, 0.006), (0.034, 0.026), (0.031, 0.026), (0.022, 0.010), (0, 0.006)], 16), G.tube([(0.032, 0, 0.022), (0.030, 0, 0.12), (0.012, 0, 0.30)], [0.0045, 0.0042, 0.0055], 7)]), steel)]
+    if kind == "plate":
+        return _plate()
+    if kind == "badam":
+        return _badam()
+    if kind == "blanket":
+        return _blanket()
+    if kind in MARBLES:
+        return [(_ball_mesh(0.0125), painted(f"NP_{kind}", MARBLES[kind], scale=90, stretch=(1, 0.3, 1), amount=0.7, gloss=0.10, rim=0.35, glow=0.30, rough=0.12, haze=False))]
+    raise ValueError(f"unknown prop '{kind}'")
+
+
+GRIP = {"bat": 0.70, "stump": 0.34, "ladle": 0.27}
+
+
+class Prop:
+    """Rests at, moves along or is held. `hold`: {character, side, until?}; afterwards it follows `path` between start and end."""
+
+    def __init__(self, coll, spec, idx, name=""):
+        import bpy
+
+        self.spec, self.k = spec, spec.get("scale", 1.0)
+        self.root = bpy.data.objects.new(f"prop_{name}{idx}", None)
+        coll.objects.link(self.root)
+        self.root.rotation_mode = "XYZ"
+        self.parts = [G.mesh(f"prop_{name}{idx}_{i}", *m, mat, coll) for i, (m, mat) in enumerate(make(spec["kind"]))]
+        for o in self.parts:
+            o.parent = self.root
+
+    def pose(self, t, dur, hands=None):
+        s = self.spec
+        h, held = s.get("hold"), False
+        a, b = s.get("start", 0.0), s.get("end", dur)
+        if h and h.get("since", -1) <= t < h.get("until", 1e9):
+            p = np.asarray(hands[h["character"]][h.get("side", "R")]) + np.asarray(h.get("offset", (0, 0, 0)), float)
+            held = True
+        else:
+            u = min(max((t - a) / max(b - a, 1e-6), 0), 1)
+            p = _spline(s["path"], u if not s.get("ease_out") else 1 - (1 - u) ** 2)
+        self.root.location = p
+        T = s.get("turn")
+        if T:  # [[time, x, y, z in degrees], ...]
+            T = np.asarray(T, float)
+            self.root.rotation_euler = [math.radians(float(np.interp(t, T[:, 0], T[:, i]))) for i in (1, 2, 3)]
+        self.root.scale = (self.k,) * 3
+        if held and s["kind"] in GRIP:  # hang it from where the hand closes, not from its base
+            self.root.location = Vector(p) - self.root.rotation_euler.to_matrix() @ Vector((0, 0, GRIP[s["kind"]] * self.k))
+
+    def hide(self, x):
+        for o in self.parts:
+            o.hide_render = x

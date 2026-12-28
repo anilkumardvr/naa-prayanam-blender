@@ -81,7 +81,35 @@ def titles(ep):
     return out
 
 
-def write(plan, path, cards=()):
+def end_cards(ep, platform="youtube"):
+    """The closing question and the call to action for one platform: (question, call to action, start, end)."""
+    from ..storyboard_engine.loader import timeline
+
+    fps, out = ep["video"]["fps"], []
+    for s, f0, n in timeline(ep):
+        c = s.get("end_card")
+        if c:
+            a = (f0 - 1) / fps
+            out.append((c["question"], c[platform], a + c.get("at", 0.5), a + n / fps))
+    return out
+
+
+def _end(question, cta, a, b):
+    q = wrap_card(question)
+    return (f"Dialogue: 1,{_ts(a)},{_ts(b)},Title,{{\\an5\\pos({W // 2},{int(H * 0.24)})\\fs132\\fad(500,300)\\blur0.8}}{q}\n"
+            f"Dialogue: 1,{_ts(a + 1.3)},{_ts(b)},Sub,{{\\an5\\pos({W // 2},{int(H * 0.775)})\\fs60\\bord4\\fad(400,300)}}{wrap_card(cta, 24)}\n")
+
+
+def wrap_card(text, width=17):
+    """Two balanced lines at most."""
+    if len(text) <= width:
+        return _safe(text)
+    w = text.split()
+    k = min(range(1, len(w)), key=lambda i: abs(len(" ".join(w[:i])) - len(" ".join(w[i:]))))
+    return _safe(" ".join(w[:k])) + "\\N" + _safe(" ".join(w[k:]))
+
+
+def write(plan, path, cards=(), ends=()):
     cs = [c for ln in (plan or {"lines": []})["lines"] for c in chunks(words(ln["alignment"], ln["start"]))]
     head = f"""[Script Info]
 ScriptType: v4.00+
@@ -99,7 +127,7 @@ Style: Sub,Noto Sans Telugu,50,&H00EAF6FF,&H00203A6E,&H64101828,-1,5,60,60,0,1,3
 [Events]
 Format: Layer, Start, End, Style, Text
 """
-    path.write_text(head + "".join(f"Dialogue: 0,{_ts(a)},{_ts(b)},Te,{{\\fad(70,50)}}{_safe(t)}\n" for t, a, b in cs) + "".join(_card(*c) for c in cards), "utf-8")
+    path.write_text(head + "".join(f"Dialogue: 0,{_ts(a)},{_ts(b)},Te,{{\\fad(70,50)}}{_safe(t)}\n" for t, a, b in cs) + "".join(_card(*c) for c in cards) + "".join(_end(*c) for c in ends), "utf-8")
     return cs
 
 

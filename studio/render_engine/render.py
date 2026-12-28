@@ -5,11 +5,13 @@ import hashlib
 import json
 import os
 import time
+import zlib
 from pathlib import Path
 
 import yaml
 
 from ..paths import REPO
+from .layers import LOW, boxes, changed, drawing_of, enlarge, even_split, move, paste
 
 MODES = yaml.safe_load((REPO / "config/render.yaml").read_text("utf-8"))["modes"]
 
@@ -31,10 +33,10 @@ def configure(scene, mode):
         c.samples, c.use_adaptive_sampling, c.adaptive_threshold = m["samples"], True, m.get("noise_threshold", 0.05)
         c.adaptive_min_samples = m.get("min_samples", 6)
         c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
-        c.denoising_prefilter, c.denoising_input_passes = "ACCURATE", "RGB_ALBEDO_NORMAL"  # keeps blurred leaves free of grain
+        c.denoising_prefilter, c.denoising_input_passes = m.get("prefilter", "ACCURATE"), "RGB_ALBEDO_NORMAL"  # ACCURATE keeps out-of-focus leaves free of grain
         c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 3, m.get("diffuse_bounces", 1), 1, 2, 6
         c.use_light_tree = False  # only a sun and one soft fill: the light tree cost 40% more time for the same picture
-        c.denoising_quality = "BALANCED"
+        c.denoising_quality = m.get("denoise", "BALANCED")
         c.caustics_reflective = c.caustics_refractive = False
         c.sample_clamp_indirect = 3
         c.seed = 7
@@ -61,7 +63,7 @@ def configure(scene, mode):
 def fingerprint(ep, mode, extra=None):
     """Changes whenever anything that affects pixels changes, so stale frames are never reused."""
     h = hashlib.sha256(json.dumps([ep, MODES[mode], extra], sort_keys=True, default=str).encode())
-    for p in sorted([*REPO.glob("studio/scene_engine/**/*.py"), *REPO.glob("studio/character_engine/*.py"), *REPO.glob("studio/animation_engine/*.py"), Path(__file__)]):
+    for p in sorted([*REPO.glob("studio/scene_engine/**/*.py"), *REPO.glob("studio/character_engine/*.py"), *REPO.glob("studio/animation_engine/*.py"), Path(__file__), Path(__file__).with_name("layers.py")]):
         h.update(p.read_bytes())
     for c in ep["characters"]:
         from ..storyboard_engine.loader import character_path
@@ -72,15 +74,13 @@ def fingerprint(ep, mode, extra=None):
 
 def render_frames(ep, mode, out, frames=None, shard=(0, 1), speech=None, log=print, speech_key=None):
     """Render missing frames into out/frames. Interrupted runs continue where they stopped."""
-    import bpy
-
     from ..scene_engine.stage import Stage, set_key
     from ..storyboard_engine.loader import timeline
 
-    out = Path(out)
+    m, out = MODES[mode], Path(out)
     fd = out / "frames"
     fd.mkdir(parents=True, exist_ok=True)
-    fp, mark = fingerprint(ep, mode, speech_key), out / "fingerprint.txt"
+    fp, mark = fingerprint(ep, mode, speech_key), fd / "fingerprint.txt"
     if mark.exists() and mark.read_text() != fp:
         log("inputs changed: discarding old frames")
         for f in fd.glob("*.png"):
@@ -88,29 +88,96 @@ def render_frames(ep, mode, out, frames=None, shard=(0, 1), speech=None, log=pri
     mark.write_text(fp)
     tl = timeline(ep)
     want = sorted(frames) if frames is not None else list(range(1, tl[-1][1] + tl[-1][2]))
-    want = [f for i, f in enumerate(want) if i % shard[1] == shard[0]]
-    keys = []
-    for s, *_ in tl:
-        if set_key(s) not in keys:
-            keys.append(set_key(s))
-    stats = {"rendered": 0, "reused": 0, "seconds": 0.0}
-    for key in keys:
-        mine = [f for s, a, n in tl if set_key(s) == key for f in range(a, a + n) if f in set(want)]
-        todo = [f for f in mine if not (fd / f"{f:05d}.png").exists()]
-        stats["reused"] += len(mine) - len(todo)
-        if not todo:
+    tech = {s["id"]: s.get("technique", "full3d") if m.get("layered") else "full3d" for s, *_ in tl}
+    if shard[1] > 1:  # neighbours stay together: each worker builds fewer sets and draws no background twice
+        weight = {f: 1.0 if tech[s["id"]] == "full3d" else 0.3 for s, a, n in tl for f in range(a, a + n)}
+        lo, hi = even_split([weight[f] for f in want], shard[1])[shard[0]]
+        want = want[lo:hi]
+    todo_all = {f for f in want if not (fd / f"{f:05d}.png").exists()}
+    stats = {"rendered": 0, "reused": len(want) - len(todo_all), "seconds": 0.0, "build_seconds": 0.0}
+    for key in dict.fromkeys(set_key(s) for s, *_ in tl):
+        mine = [(s, a, n, [f for f in range(a, a + n) if f in todo_all]) for s, a, n in tl if set_key(s) == key]
+        mine = [x for x in mine if x[3]]
+        if not mine:
             continue
-        stage = Stage(ep, key, speech)
+        t0 = time.time()
+        only = {x[0]["id"] for x in mine}
+        stage = Stage(ep, key, speech, only=only)
         configure(stage.scene, mode)
-        for f in todo:
-            t0 = time.time()
-            stage.set_frame(f)
-            tmp = fd / f"tmp_{os.getpid()}.png"
-            stage.scene.render.filepath = str(tmp)
-            bpy.ops.render.render(write_still=True)
-            tmp.replace(fd / f"{f:05d}.png")  # atomic: a killed job never leaves half a frame
-            dt = time.time() - t0
-            stats["rendered"] += 1
-            stats["seconds"] += dt
-            log(f"frame {f} {dt:.1f}s ({stats['rendered']}/{len(todo)})")
+        stats["build_seconds"] += time.time() - t0
+        for s, a, n, todo in mine:
+            draw = _full if tech[s["id"]] == "full3d" else _layered
+            draw(stage, m, s, a, n, todo, fd, tech[s["id"]], stats, log, len(todo_all))
     return stats
+
+
+def _picture(stage, path):
+    import bpy
+    import cv2
+
+    stage.scene.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+    return cv2.imread(str(path))
+
+
+def _save(fd, f, img):
+    import cv2
+
+    tmp = fd / f"tmp_{os.getpid()}.png"
+    cv2.imwrite(str(tmp), img, [cv2.IMWRITE_PNG_COMPRESSION, 1])
+    tmp.replace(fd / f"{f:05d}.png")  # atomic: a killed job never leaves half a frame
+
+
+def _full(stage, m, s, a, n, todo, fd, tech, stats, log, total):
+    r = stage.scene.render
+    r.use_border = r.use_crop_to_border = False
+    r.resolution_percentage = m.get("full_scale", 100)
+    for f in todo:
+        t0 = time.time()
+        stage.set_frame(f)
+        img = _picture(stage, fd / f"tmp_{os.getpid()}.png")
+        _save(fd, f, enlarge(img, m["width"], m["height"]))
+        _tick(stats, log, f, time.time() - t0, total)
+
+
+def _layered(stage, m, s, a, n, todo, fd, tech, stats, log, total):
+    """One full drawing, then only the area that differs from it."""
+    r, tmp = stage.scene.render, fd / f"tmp_{os.getpid()}.png"
+    t0 = time.time()
+
+    def shoot(f, box=None, scale=100):
+        r.resolution_percentage = scale
+        r.use_border = r.use_crop_to_border = box is not None
+        if box is not None:
+            r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = box[0], box[2], 1 - box[3], 1 - box[1]
+        stage.set_frame(f)
+        return _picture(stage, tmp)
+
+    need = sorted({drawing_of(f - a, n) for f in todo})
+    plate, scout = shoot(a), shoot(a, scale=round(100 * LOW))  # always the first drawing, so that resumed and parallel runs match
+    step = 8
+    spots = sorted({min(k, n - 1) for d in need for k in (d // step * step, d // step * step + step)})
+    where = {k: changed(scout, shoot(a + k, scale=round(100 * LOW))) for k in spots}
+    setup, last = time.time() - t0, (None, None)
+    seed = zlib.crc32(s["id"].encode()) % 97
+    for f in todo:
+        t0 = time.time()
+        d = drawing_of(f - a, n)
+        if last[0] != d:
+            k = d // step * step
+            pic, area = plate, boxes([where[k], where[min(k + step, n - 1)]]) if d else []
+            if sum((b[2] - b[0]) * (b[3] - b[1]) for b in area) > 0.9:
+                pic = shoot(a + d)
+            else:
+                for b in area:
+                    pic = paste(pic, shoot(a + d, b), b)
+            last = (d, pic)
+        _save(fd, f, move(last[1], tech, (f - a) / stage.fps, n / stage.fps, seed))
+        _tick(stats, log, f, time.time() - t0 + setup, total)
+        setup = 0.0
+
+
+def _tick(stats, log, f, dt, total):
+    stats["rendered"] += 1
+    stats["seconds"] += dt
+    log(f"frame {f} {dt:.1f}s ({stats['rendered']}/{total})")

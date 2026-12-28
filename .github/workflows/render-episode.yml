@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       episode: {description: "File in episodes/, without .yaml (for example ep_001)", required: true}
-      mode: {description: Quality, type: choice, options: [preview, review, production], default: preview}
+      mode: {description: Quality, type: choice, options: [half, preview, review, final, production], default: half}
       runners: {description: Parallel runners, type: choice, options: ["8", "16", "20"], default: "16"}
       generate_audio: {description: Spend ElevenLabs credits for audio that is not cached, type: boolean, default: false}
 permissions: {contents: read}
@@ -60,7 +60,17 @@ jobs:
       - run: pip install -q -r requirements.txt
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: {name: prepared, path: "build/${{ inputs.episode }}"}
+      - name: Reuse sculpted characters
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: {path: /tmp/np-private/asset_cache, key: "assets-${{ hashFiles('studio/character_engine/*.py', 'config/characters/*.yaml') }}"}
+      - name: Continue from frames that an earlier attempt finished
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: {path: "build/${{ inputs.episode }}/frames", key: "none", restore-keys: "frames-${{ inputs.episode }}-${{ inputs.mode }}-${{ inputs.runners }}-${{ matrix.shard }}-"}
       - run: python -m studio render "episodes/$EPISODE.yaml" --mode "$MODE" --shard "$SHARD/$RUNNERS"
+      - name: Keep unfinished work for the next attempt
+        if: failure() || cancelled()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: {path: "build/${{ inputs.episode }}/frames", key: "frames-${{ inputs.episode }}-${{ inputs.mode }}-${{ inputs.runners }}-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}"}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: {name: "frames-${{ matrix.shard }}", path: "build/${{ inputs.episode }}/frames", retention-days: 1, if-no-files-found: error}
   assemble:
@@ -80,6 +90,9 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: {pattern: "frames-*", merge-multiple: true, path: "build/${{ inputs.episode }}/frames"}
       - run: python -m studio assemble "episodes/$EPISODE.yaml"
+      - name: Instagram ending
+        run: |
+          if grep -q "end_card:" "episodes/$EPISODE.yaml"; then python -m studio assemble "episodes/$EPISODE.yaml" --platform instagram; fi
       - name: Quality report
         run: python -m studio qc "episodes/$EPISODE.yaml" || echo "::warning::Some quality checks failed. This video cannot be approved until they pass."
       - name: Draft release for review
@@ -88,5 +101,6 @@ jobs:
           cd "build/$EPISODE"
           CODE=$(sha256sum final.mp4 | cut -c1-12)
           FILES=(final.mp4 thumbnail.jpg quality.json)
+          if [ -f final_instagram.mp4 ]; then FILES+=(final_instagram.mp4); fi
           if [ -f subtitles.srt ]; then FILES+=(subtitles.srt); fi
           gh release create "$EPISODE-r$GITHUB_RUN_NUMBER" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --draft --title "$EPISODE ($MODE) for review" --notes "Watch final.mp4. To publish it, run the Publish workflow and type: PUBLISH $EPISODE $CODE"

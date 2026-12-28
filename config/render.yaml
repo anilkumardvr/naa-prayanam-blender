@@ -1,6 +1,9 @@
 # Rendering modes. Pick with --mode. Benchmarks: docs/rendering.md
 modes:
   draft:      {engine: cycles, width: 216, height: 384,  samples: 4,  min_samples: 4, noise_threshold: 0.12, diffuse_bounces: 0}
+  # final:  the everyday choice. Shots marked `limited` or `environment` are drawn in layers; full3d shots are drawn at 75% and enlarged
+  final:      {engine: cycles, width: 1080, height: 1920, samples: 4, min_samples: 4, noise_threshold: 0.10, diffuse_bounces: 0, denoise: FAST, layered: true, full_scale: 75}
+  half:       {engine: cycles, width: 540, height: 960, samples: 4, min_samples: 4, noise_threshold: 0.12, diffuse_bounces: 0, denoise: FAST, layered: true}
   preview:    {engine: cycles, width: 540, height: 960,  samples: 8, min_samples: 4, noise_threshold: 0.08, diffuse_bounces: 0}
   review:     {engine: cycles, width: 810, height: 1440, samples: 8, min_samples: 4, noise_threshold: 0.08, diffuse_bounces: 0}
   production: {engine: cycles, width: 1080, height: 1920, samples: 8, min_samples: 4, noise_threshold: 0.10, diffuse_bounces: 0}

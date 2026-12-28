@@ -360,3 +360,94 @@ def normalise_face(ch):
             ch[f"face:lid:{k}"] *= 1 - b
     ch["face:lid:blink_half"], ch["face:lid:blink"] = (2 * b, 0.0) if b < 0.5 else (2 - 2 * b, 2 * b - 1)
     return ch
+
+
+# -- actions that change what the legs stand on. Each edits the finished pose in place, because sitting replaces standing ---------
+def _local(ch, x, fwd, z):
+    r = ch["root"]
+    c, s = math.cos(r[3]), math.sin(r[3])
+    return np.array([r[0] + x * c + fwd * s, r[1] + x * s - fwd * c, r[2] + z])
+
+
+def _feet(ch, k, width, fwd, z, pitch, out):
+    for s, m in (("L", 1), ("R", -1)):
+        q = _local(ch, m * width, fwd + 0.012 * m, z)
+        ch[f"ankle.{s}"] = np.asarray(ch[f"ankle.{s}"], float) * (1 - k) + np.array([*q, pitch, ch["root"][3] + m * out]) * k
+
+
+def squat(ch, k, t=0.0):
+    """Down on the haunches, elbows free: how children play marbles."""
+    add(ch, {"hips_loc": (0, 0.055 * k, -0.335 * k), "hips": (0.30 * k, 0, 0), "spine": (0.26 * k, 0, 0), "chest": (0.14 * k, 0, 0), "neck": (-0.22 * k, 0, 0), "head": (-0.20 * k, 0, 0)})
+    _feet(ch, k, 0.100, 0.035, 0.108, 0.42, 0.35)
+    ch["knees"] = np.array([0.55, 1.0, 0.45, k])
+    for s, m in (("L", 1), ("R", -1)):
+        add(ch, {f"upper_arm.{s}": (-0.70 * k, -m * 0.12 * k, 0), f"forearm.{s}": (-0.75 * k, 0, 0)})
+
+
+def floor_sit(ch, k, t=0.0):
+    """Cross-legged on the floor."""
+    add(ch, {"hips_loc": (0, 0.04 * k, -0.435 * k), "hips": (-0.05 * k, 0, 0), "spine": (0.12 * k, 0, 0), "chest": (0.08 * k, 0, 0), "neck": (-0.04 * k, 0, 0)})
+    for s, m in (("L", 1), ("R", -1)):
+        q = _local(ch, -m * 0.055, 0.155 + 0.045 * m, 0.062)
+        ch[f"ankle.{s}"] = np.asarray(ch[f"ankle.{s}"], float) * (1 - k) + np.array([*q, 0.25, ch["root"][3] - m * 1.05]) * k
+        add(ch, {f"upper_arm.{s}": (-0.52 * k, 0.10 * m * k, 0), f"forearm.{s}": (-0.80 * k, 0, m * 0.30 * k)})
+    ch["knees"] = np.array([1.0, 0.45, 0.30, k])
+
+
+def tiptoe(ch, k, t=0.0):
+    """Stretching to see over something. The balance is never quite still."""
+    up = 0.052 * k
+    wob = 0.010 * drift(t, 77, 0.7) * k
+    add(ch, {"hips_loc": (wob, -0.022 * k, up), "spine": (-0.05 * k, 0, 0), "chest": (-0.06 * k, 0, 0), "neck": (-0.10 * k, 0, 0), "head": (0.05 * k, 0, 0)})
+    f, u = 0.075 * (1 - math.cos(0.72 * k)) + 0.075 * math.sin(0.72 * k), 0.075 * math.cos(0.72 * k) + 0.075 * math.sin(0.72 * k) - 0.075
+    for s in "LR":
+        a = np.asarray(ch[f"ankle.{s}"], float)
+        y = ch["root"][3]
+        ch[f"ankle.{s}"] = a + np.array([math.sin(y) * f, -math.cos(y) * f, u, 0.72 * k, 0])
+
+
+def lie(ch, k, t=0.0, surface=0.0):
+    """Asleep on the back, head turned a little. Slow, deep breaths."""
+    for s in "LR":
+        ch.pop(f"ankle.{s}", None)
+    b = math.sin(TAU * t / 4.2)
+    for n in ("hips", "spine", "chest", "neck", "head"):
+        ch[n] = np.asarray(ch[n], float) * 0.15
+    add(ch, {"hips": (-math.pi / 2, 0, 0), "hips_loc": (0, 0, -0.455 + surface), "chest": (-0.022 * b, 0, 0), "neck": (0.22, 0, 0.10), "head": (0.12, 0.10, 0.34)})
+    ch["upper_arm.R"], ch["forearm.R"] = np.array([-0.42, -0.42, 0.0]), np.array([-1.35, 0, 0.55])
+    ch["upper_arm.L"], ch["forearm.L"] = np.array([-0.10, 0.52, 0.0]), np.array([-0.35, 0, 0])
+    ch["thigh.L"], ch["shin.L"] = np.array([-0.42, 0.18, 0]), np.array([0.75, 0, 0])
+    ch["thigh.R"], ch["shin.R"] = np.array([-0.10, -0.05, 0]), np.array([0.18, 0, 0])
+    ch["face:lid:blink"] = 1.0
+
+
+POSTURES = {"squat": squat, "floor_sit": floor_sit, "tiptoe": tiptoe, "lie": lie}
+
+
+def cheer(t, t0, t1, amount=1.0):
+    """Both fists up with small bounces."""
+    k = ease(t, t0, t0 + 0.62) * (1 - ease(t, t1 - 0.5, t1)) * amount
+    b = math.sin(TAU * 1.25 * (t - t0)) ** 2
+    out = {"hips_loc": (0, 0, (0.035 * b - 0.012) * k), "chest": (-0.10 * k, 0, 0), "head": (-0.10 * k, 0, 0)}
+    for s, m in (("L", 1), ("R", -1)):
+        w = math.sin(TAU * 1.25 * (t - t0) + (0.6 if m > 0 else 0))
+        out[f"shoulder.{s}"], out[f"upper_arm.{s}"] = (0, -m * 0.25 * k, 0), (-0.35 * k, -m * (1.95 + 0.10 * w) * k, 0)
+        out[f"forearm.{s}"], out[f"fingers.{s}"] = ((-0.35) * k, -m * (0.35 + 0.12 * w) * k, 0), (0, m * 0.9 * k, 0)
+    return out
+
+
+def bowl(t, t0, side="R"):
+    """Street-cricket bowling: arm goes back, whips over the top, body follows through. Release is 0.62 s after t0."""
+    m = 1 if side == "L" else -1
+    a, b, c = ease(t, t0, t0 + 0.38), ease(t, t0 + 0.24, t0 + 1.08), ease(t, t0 + 1.0, t0 + 1.7)
+    k = a * (1 - c)
+    return {f"upper_arm.{side}": ((1.10 * a - 3.20 * b) * (1 - c), -m * (0.85 * math.sin(math.pi * min(a, 1) * 0.5) + 0.55 * b * (1 - b) * 4) * (1 - c), 0), f"forearm.{side}": (0.24 * k, 0, 0),
+            "hips": (0, 0, m * (0.35 * a - 0.60 * b) * (1 - c)), "chest": ((-0.16 * a + 0.40 * b) * (1 - c), 0, m * (0.30 * a - 0.55 * b) * (1 - c)), "spine": ((-0.10 * a + 0.28 * b) * (1 - c), 0, 0),
+            "head": ((0.10 * a - 0.30 * b) * (1 - c), 0, -m * (0.45 * a - 0.75 * b) * (1 - c)), f"upper_arm.{'R' if side == 'L' else 'L'}": (-1.0 * a * (1 - b), 0, 0), "hips_loc": (0, -0.05 * b * (1 - c), -0.035 * b * (1 - c))}
+
+
+def swagger(t, t0, t1):
+    """Chest out, chin up, elbows wide: a very small captain."""
+    k = ease(t, t0, t0 + 0.4) * (1 - ease(t, t1 - 0.4, t1))
+    return {"chest": (-0.17 * k, 0, 0), "neck": (0.02 * k, 0, 0), "head": (-0.13 * k, 0.05 * math.sin(TAU * 0.8 * t) * k, 0), "shoulder.L": (0, -0.14 * k, 0), "shoulder.R": (0, 0.14 * k, 0),
+            "upper_arm.L": (0, -0.24 * k, 0), "upper_arm.R": (0, 0.24 * k, 0)}

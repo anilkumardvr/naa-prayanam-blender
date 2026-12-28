@@ -17,8 +17,8 @@ def set_key(shot):
 
 
 class Stage:
-    def __init__(self, ep, key, speech=None):
-        """speech: {(shot_id, character): viseme cues} from the audio engine."""
+    def __init__(self, ep, key, speech=None, only=None):
+        """speech: {(shot_id, character): viseme cues} from the audio engine. only: shot ids to prepare (the rest is not built)."""
         bpy.ops.wm.read_factory_settings(use_empty=True)
         self.ep, self.key = ep, key
         self.scene = sc = bpy.context.scene
@@ -28,11 +28,11 @@ class Stage:
         for n in ("ENV", "CAST", "PROPS", "LIGHTS"):
             colls[n] = bpy.data.collections.new(n)
             sc.collection.children.link(colls[n])
-        self.handles = environments.build(key[0], colls["ENV"], {"seed": 11})
+        self.handles = environments.build(key[0], colls["ENV"], {"seed": 11, "lighting": key[1], "lights": colls["LIGHTS"]})
         self.lights = lighting.apply(sc, colls["LIGHTS"], key[1], seed)
         self.fill_energy = self.lights["fill"].data.energy
-        self.shots = [x for x in timeline(ep) if set_key(x[0]) == key]
-        self.cast = {}
+        self.shots = [x for x in timeline(ep) if set_key(x[0]) == key and (only is None or x[0]["id"] in only)]
+        self.cast, self.hands = {}, {}
         for s, _, _ in self.shots:
             for a in s.get("actors", []):
                 if a["character"] not in self.cast:
@@ -40,7 +40,7 @@ class Stage:
                     c.solver = Pose(c.skeleton)
         speech = speech or {}
         self.perf = {(s["id"], a["character"]): Performance(a, s["duration"], seed, speech.get((s["id"], a["character"])), self.cast[a["character"]].spec.get("motion")) for s, _, _ in self.shots for a in s.get("actors", [])}
-        self.kites = {(s["id"], i): props.Kite(colls["PROPS"], p, f"{s['id']}_{i}") for s, _, _ in self.shots for i, p in enumerate(s.get("props", []))}
+        self.kites = {(s["id"], i): (props.Kite(colls["PROPS"], p, f"{s['id']}_{i}") if p["kind"] == "kite" else props.Prop(colls["PROPS"], p, i, f"{s['id']}_")) for s, _, _ in self.shots for i, p in enumerate(s.get("props", []))}
         self.air = props.Atmosphere(colls["PROPS"], seed)
         self.rain = props.Rain(colls["PROPS"], seed) if key[1] == "rain" else None
         cam = bpy.data.cameras.new("camera")
@@ -67,16 +67,23 @@ class Stage:
         for (sid, _), k in self.kites.items():
             k.hide(sid != s["id"])
             if sid == s["id"]:
-                k.pose(t, s["duration"])
+                k.pose(t, s["duration"], *([] if isinstance(k, props.Kite) else [self.hands]))
+        for f in self.handles.get("state", []):  # doors and other things a shot can set
+            f(s.get("set", {}), t)
         g = (frame - 1) / self.fps
+        still = s.get("technique", "full3d") != "full3d"  # background stands still here, so that it needs drawing only once
         self.air.pose(g)
-        props.sway(self.handles.get("sway", []), g)
+        self.air.hide(still, self.handles.get("indoors", False))
+        props.sway(self.handles.get("sway", []), self.shot_start(s) if still else g)
         for f in self.handles.get("animate", []):
             f(g)
         if self.rain:
             self.rain.pose(g)
-        self._camera(s, t)
+        self._camera(s, s["duration"] / 2 if still else t)
         return s, t
+
+    def shot_start(self, s):
+        return next(f0 for x, f0, _ in self.shots if x is s) / self.fps
 
     @staticmethod
     def _members(ch):
@@ -86,6 +93,7 @@ class Stage:
 
     def apply_pose(self, ch, c, key=None):
         R, G, P = ch.solver.solve(ch.prop.retarget(c))
+        self.hands[ch.name] = {q: P[f"fingers.{q}"] * 0.65 + (P[f"middle.{q}"]) * 0.35 for q in "LR"}
         for n, (par, h, _) in ch.solver.b.items():
             pb = ch.arm.pose.bones[n]
             B = np.array(pb.bone.matrix_local.to_3x3())

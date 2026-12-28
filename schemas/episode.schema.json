@@ -121,7 +121,7 @@
     "characters": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 6,
+      "maxItems": 12,
       "items": {
         "$ref": "#/$defs/id"
       }
@@ -180,6 +180,29 @@
         "conclusion": {
           "type": "string",
           "maxLength": 600
+        }
+      }
+    },
+    "cliffhanger": {
+      "description": "Every real episode ends on an unanswered question. The next episode names it in `answers`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "leads_to"
+      ],
+      "properties": {
+        "question": {
+          "$ref": "#/$defs/bilingual"
+        },
+        "leads_to": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "answers": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "The question of the previous episode, and where this one answers it"
         }
       }
     }
@@ -415,7 +438,15 @@
             "run",
             "sit",
             "laugh",
-            "cry"
+            "cry",
+            "squat",
+            "floor_sit",
+            "tiptoe",
+            "lie",
+            "cheer",
+            "bowl",
+            "swagger",
+            "reach"
           ]
         },
         "start": {
@@ -460,6 +491,42 @@
           "type": "number",
           "minimum": 0.1,
           "maximum": 0.6
+        },
+        "points": {
+          "description": "reach: [time, sideways, forward, height] in metres in front of the character",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": -10,
+              "maximum": 60
+            }
+          }
+        },
+        "grip": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1.5
+        },
+        "blend": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 3
+        },
+        "wrist": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2
+          }
         }
       }
     },
@@ -535,13 +602,23 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "kind",
-        "path"
+        "kind"
       ],
       "properties": {
         "kind": {
           "enum": [
-            "kite"
+            "kite",
+            "bat",
+            "ball",
+            "stump",
+            "plate",
+            "badam",
+            "blanket",
+            "marble_green",
+            "marble_blue",
+            "marble_red",
+            "marble_amber",
+            "ladle"
           ]
         },
         "path": {
@@ -556,8 +633,79 @@
           "type": "number",
           "minimum": 0.1,
           "maximum": 10
+        },
+        "start": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 60
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "ease_out": {
+          "type": "boolean"
+        },
+        "turn": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": -1080,
+              "maximum": 1080
+            }
+          }
+        },
+        "hold": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "character"
+          ],
+          "properties": {
+            "character": {
+              "$ref": "#/$defs/id"
+            },
+            "side": {
+              "enum": [
+                "L",
+                "R"
+              ]
+            },
+            "since": {
+              "type": "number",
+              "minimum": -10,
+              "maximum": 60
+            },
+            "until": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            },
+            "offset": {
+              "$ref": "#/$defs/vec3"
+            }
+          }
         }
-      }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "path"
+          ]
+        },
+        {
+          "required": [
+            "hold"
+          ]
+        }
+      ]
     },
     "shot": {
       "type": "object",
@@ -596,7 +744,11 @@
             "nostalgic",
             "afternoon",
             "cloudy",
-            "rain"
+            "rain",
+            "home_morning",
+            "home_evening",
+            "home_night",
+            "tv_night"
           ]
         },
         "transition": {
@@ -611,14 +763,14 @@
         },
         "actors": {
           "type": "array",
-          "maxItems": 6,
+          "maxItems": 9,
           "items": {
             "$ref": "#/$defs/actor"
           }
         },
         "props": {
           "type": "array",
-          "maxItems": 10,
+          "maxItems": 24,
           "items": {
             "$ref": "#/$defs/prop"
           }
@@ -662,6 +814,63 @@
               "maximum": 0.85
             }
           }
+        },
+        "set": {
+          "description": "State of the set, for example {door: open}",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "door": {
+              "enum": [
+                "open",
+                "closed"
+              ]
+            },
+            "tv": {
+              "enum": [
+                "on",
+                "off"
+              ]
+            }
+          }
+        },
+        "end_card": {
+          "description": "Closing question plus one call to action per platform; assemble --platform picks which one is shown",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "question",
+            "youtube",
+            "instagram"
+          ],
+          "properties": {
+            "question": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "youtube": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "instagram": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "at": {
+              "$ref": "#/$defs/secs"
+            }
+          }
+        },
+        "technique": {
+          "description": "full3d: everything moves, 3D camera, every frame drawn. limited: camera move added afterwards, characters drawn 12 times a second over one background. environment: as limited, for places and memories",
+          "enum": [
+            "full3d",
+            "limited",
+            "environment"
+          ]
         }
       }
     }
