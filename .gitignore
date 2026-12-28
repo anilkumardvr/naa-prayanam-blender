@@ -1,0 +1,38 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*token*.json
+client_secret*.json
+credentials*.json
+# private material must never enter this public repository
+/private/
+/memories/
+/episodes/
+/photos/
+/references/
+/reference_photos/
+/voice_samples/
+*.heic
+*.m4a
+*.mp3
+*.wav
+*.ogg
+# outputs
+/build/
+/renders/
+*.blend
+*.blend1
+*.mp4
+*.mov
+*.enc
+# tools
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.DS_Store

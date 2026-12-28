@@ -1,0 +1,12 @@
+# credits_* values are ESTIMATES used for the safety cap. Check them against your plan at elevenlabs.io/pricing;
+# `python -m studio credits` shows the live balance, which is the number to trust.
+speech_model: eleven_v4
+language: te
+credits_per_character: 1.0
+credits_per_sound_second: 40
+credits_per_music_second: 30
+max_credits_per_episode: 6000
+target_lufs: -14
+true_peak_db: -1.5
+music_base_gain_db: 0
+duck_ratio: 8

@@ -1,0 +1,114 @@
+"""No network: a fake platform proves that uploads cannot repeat, go to an old channel, or skip approval."""
+import json
+
+import pytest
+
+from studio.publishing_engine import guard, instagram, youtube
+from studio.quality_engine.checks import HUMAN_ITEMS
+
+META = {"title": "గాలిపటం", "description": "d", "caption": "c #telugu", "made_for_kids": False, "altered_or_synthetic": False}
+CFG = {"platforms": {"youtube": {"enabled": True, "account_id": "UCnew", "privacy": "private", "category_id": "24"},
+                     "instagram": {"enabled": True, "account_id": "999", "graph_version": "v25.0"}}, "never_publish_to": ["UCold"]}
+
+
+@pytest.fixture
+def folder(tmp_path):
+    (tmp_path / "final.mp4").write_bytes(b"video" * 100)
+    guard.approve(tmp_path, "Anil", META, HUMAN_ITEMS, {"ok": True})
+    return tmp_path
+
+
+def test_publishing_ships_disabled():
+    c = guard.config()
+    assert not any(p["enabled"] for p in c["platforms"].values())
+
+
+def test_approval_required_and_voided_by_change(folder):
+    assert guard.verify(folder, META, "youtube", CFG)
+    with pytest.raises(guard.Blocked, match="metadata changed"):
+        guard.verify(folder, META | {"title": "x"}, "youtube", CFG)
+    (folder / "final.mp4").write_bytes(b"other")
+    with pytest.raises(guard.Blocked, match="video changed"):
+        guard.verify(folder, META, "youtube", CFG)
+
+
+def test_cannot_approve_with_failures_or_partial_review(tmp_path):
+    (tmp_path / "final.mp4").write_bytes(b"v")
+    with pytest.raises(guard.Blocked):
+        guard.approve(tmp_path, "Anil", META, HUMAN_ITEMS, {"ok": False})
+    with pytest.raises(guard.Blocked):
+        guard.approve(tmp_path, "Anil", META, HUMAN_ITEMS[:2], {"ok": True})
+
+
+class FakeYouTube:
+    def __init__(self, channel="UCnew", die_on_upload=False):
+        self.channel, self.die, self.videos, self.data = channel, die_on_upload, [], b""
+
+    def __call__(self, method, url, headers, body):
+        if "/channels" in url:
+            return 200, {}, json.dumps({"items": [{"id": self.channel}]}).encode()
+        if "uploadType=resumable" in url:
+            return 200, {"location": "https://up/1"}, b""
+        if url == "https://up/1":
+            if headers["Content-Range"].startswith("bytes */"):
+                if self.videos:
+                    return 200, {}, b'{"id":"vid1"}'
+                return 308, ({"range": f"bytes=0-{len(self.data) - 1}"} if self.data else {}), b""
+            if self.die:
+                self.die, self.data = False, body[:200]
+                raise OSError("connection lost")
+            self.data += body
+            self.videos.append(self.data)
+            return 200, {}, b'{"id":"vid1"}'
+        return 200, {}, b"{}"
+
+
+def yt(folder, fake, ep="e1"):
+    return youtube.publish(folder / "final.mp4", None, META, CFG["platforms"]["youtube"], CFG, guard.Ledger(folder / "l.json"), ep, guard.sha256(folder / "final.mp4"), tok="t", send=fake, sleep=lambda s: None)
+
+
+def test_upload_happens_exactly_once(folder):
+    f = FakeYouTube()
+    assert yt(folder, f)["state"] == "published"
+    assert yt(folder, f)["id"] == "vid1" and len(f.videos) == 1
+
+
+def test_interrupted_upload_resumes_without_duplicate(folder):
+    f = FakeYouTube(die_on_upload=True)
+    with pytest.raises(Exception):  # noqa: B017
+        yt(folder, f)
+    assert yt(folder, f)["state"] == "published"
+    assert f.videos == [(folder / "final.mp4").read_bytes()]
+
+
+@pytest.mark.parametrize("ch,msg", [("UCold", "older channels"), ("UCsomeone", "different account")])
+def test_wrong_credentials_upload_nothing(folder, ch, msg):
+    f = FakeYouTube(ch)
+    with pytest.raises(guard.Blocked, match=msg):
+        yt(folder, f)
+    assert not f.videos
+    assert yt(folder, FakeYouTube())["state"] == "published"  # fixing the credentials lets it proceed
+
+
+def test_same_video_cannot_be_posted_as_another_episode(folder):
+    yt(folder, FakeYouTube())
+    with pytest.raises(guard.Blocked, match="already used"):
+        yt(folder, FakeYouTube(), "e2")
+
+
+def test_instagram_publishes_once(folder):
+    n = {"publish": 0}
+
+    def fake(method, url, headers, body):
+        if "media_publish" in url:
+            n["publish"] += 1
+            return 200, {}, b'{"id":"m1"}'
+        if "fields=id,username" in url:
+            return 200, {}, b'{"id":"999","username":"x"}'
+        if "status_code" in url:
+            return 200, {}, b'{"status_code":"FINISHED"}'
+        return 200, {}, b'{"id":"c1"}'
+
+    for _ in range(2):
+        r = instagram.publish(folder / "final.mp4", None, META, CFG["platforms"]["instagram"], CFG, guard.Ledger(folder / "l.json"), "e1", "sha", tok="t", send=fake, sleep=lambda s: None)
+    assert r["state"] == "published" and n["publish"] == 1

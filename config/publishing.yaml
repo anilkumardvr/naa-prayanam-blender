@@ -1,0 +1,13 @@
+# Publishing is OFF. Turn a platform on only after its new account exists and you have checked account_id.
+platforms:
+  youtube:
+    enabled: false
+    account_id: ""        # channel ID of నా ప్రయాణం, starts with UC
+    privacy: private      # private | unlisted | public
+    category_id: "24"     # Entertainment
+  instagram:
+    enabled: false
+    account_id: ""        # Instagram professional account ID (numbers)
+    graph_version: v25.0
+# IDs of your older channels. Uploading to these is refused even if the wrong credentials are supplied.
+never_publish_to: []

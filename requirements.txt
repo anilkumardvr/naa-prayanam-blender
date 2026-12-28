@@ -1,0 +1,7 @@
+# Python 3.13. bpy is Blender 5.2 LTS as a module (supported until July 2028); the same version runs locally and in CI.
+bpy==5.2.6
+numpy>=2.0,<3
+scikit-image>=0.24,<1
+PyYAML>=6.0.2,<7
+jsonschema>=4.23,<5
+Pillow>=11,<13

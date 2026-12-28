@@ -1,0 +1,44 @@
+# Progress
+
+Last updated: 28 December 2026
+
+## Works, and tested
+
+| Area | Evidence |
+|---|---|
+| Storyboard schema and validation | rejects unknown fields, unsafe names, unbuilt sets, unconfirmed facts, pending consent |
+| Stylised child character with rig, face shapes, ink outline | rendered in the demo |
+| Village lane at sunset | rendered in the demo |
+| walk, look, wave, anticipate, breathing, blinking | demo; automatic checks for sliding feet and joint jumps |
+| Emotions: neutral, happy, wonder, joy, sad | rendered |
+| Cameras: establishing, push-in, over-shoulder | rendered |
+| Resumable, parallel rendering; encoding; thumbnail | demo |
+| Audio cache, credit cap, retries, mixing, ducking | automatic tests; no real ElevenLabs call yet |
+| Telugu visemes and subtitles | automatic tests with synthetic timings |
+| Publishing guards, duplicate prevention, resume | automatic tests with simulated platforms |
+| Quality gates, secret scan, licence check | automatic tests |
+
+## Written, but not yet proven
+
+- nod and think clips; angry and thinking emotions; other camera templates; lighting other than sunset
+- ElevenLabs with a real key; real Telugu lip sync
+- Private episode and publishing workflows (linted, never run)
+- macOS and GPU rendering; production mode timing
+
+## Known limits
+
+- One character age, one environment. The demo is a **proof of concept**, not the final standard.
+- Hair and clothes do not move on their own. Hands have one finger bone each, so detailed gestures are not possible.
+- Characters cannot touch yet: no hugging, holding or sitting. Running and crying are also missing.
+- The mouth is drawn on the face, so extreme side views look flat.
+- Automatic checks find technical faults. They cannot judge acting, truth or taste.
+
+## Roadmap
+
+1. **Proof of concept**: the 12-second demo. *Waiting for review.*
+2. **Character studio.** Needs reference photos (shared privately). Main character at school age first, then the other ages. Previews before anything is final.
+3. **Voice.** One real Telugu line end to end, with lip sync checked by eye.
+4. **More to act with.** sit, run, talk gestures, hold, hug; school classroom and house interior; cloth and hair follow-through.
+5. **First episode**, 60-90 seconds, from a memory you provide.
+6. **New channels.** Connect, upload one private test, then decide.
+7. **Regular production.** Start weekly. Go daily only if quality holds: repetitive output is also what puts monetisation at risk.

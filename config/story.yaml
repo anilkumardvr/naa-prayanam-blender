@@ -1,0 +1,8 @@
+# "manual" costs nothing. Paid drafting needs BOTH a provider and paid_api_approved: true.
+provider: manual               # manual | anthropic | openai
+paid_api_approved: false
+model: ""                      # set the current model ID from the provider's documentation
+max_output_tokens: 8000
+monthly_budget_usd: 0
+usd_per_million_input: 0       # copy from the provider's price page
+usd_per_million_output: 0

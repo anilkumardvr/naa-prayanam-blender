@@ -1,0 +1,13 @@
+# One entry per recurring voice keeps characters consistent across episodes.
+# Voice IDs are not secrets, but keep private voices out of this file by using voice_id_env.
+voices:
+  narrator:
+    voice_id_env: NP_VOICE_NARRATOR
+    cloned: true          # intended: your own recorded voice
+    consent: pending      # change to "granted" once you confirm it is your voice and you agree
+    seed: 11
+    settings: {stability: 0.5, similarity_boost: 0.8}
+  child:
+    voice_id_env: NP_VOICE_CHILD
+    cloned: false
+    seed: 12

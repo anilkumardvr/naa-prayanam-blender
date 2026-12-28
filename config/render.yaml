@@ -1,0 +1,8 @@
+# Rendering modes. Pick with --mode. Benchmarks: docs/rendering.md
+modes:
+  draft:      {engine: cycles, width: 216, height: 384,  samples: 4,  min_samples: 4, noise_threshold: 0.12, diffuse_bounces: 0}
+  preview:    {engine: cycles, width: 540, height: 960,  samples: 8, min_samples: 4, noise_threshold: 0.08, diffuse_bounces: 0}
+  review:     {engine: cycles, width: 720, height: 1280, samples: 10, min_samples: 4, noise_threshold: 0.06}
+  production: {engine: cycles, width: 1080, height: 1920, samples: 16, min_samples: 6, noise_threshold: 0.04}
+  gpu:        {engine: cycles, width: 1080, height: 1920, samples: 96, min_samples: 16, noise_threshold: 0.02, diffuse_bounces: 2, gpu: true}
+  eevee:      {engine: eevee, width: 1080, height: 1920, samples: 32}

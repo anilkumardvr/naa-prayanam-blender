@@ -1,0 +1,62 @@
+# నా ప్రయాణం · Naa Prayanam
+
+An animation studio in code. It turns real memories, told in Telugu, into stylised 3D cartoon episodes for YouTube Shorts and Instagram Reels, using Blender.
+
+<!-- stills -->
+
+<!-- caption -->
+
+> **This repository is public.** It holds the engine and one fictional demo. Real stories, photographs, voices and unpublished videos live in a separate private vault. See [Privacy](docs/privacy.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+  M[Your memory<br/>private vault] --> S[Storyboard YAML<br/>validated]
+  S --> A[Audio<br/>ElevenLabs, cached]
+  A -->|timings| L[Lip sync + subtitles]
+  S --> P[Performance<br/>clips blended per frame]
+  L --> P
+  P --> B[Blender set<br/>character, environment, light, camera]
+  B --> R[Frames<br/>resumable, parallel]
+  R --> F[FFmpeg<br/>grade, mix, subtitles]
+  A --> F
+  F --> Q[Quality gates]
+  Q --> H{Your review}
+  H -->|approve this exact file| U[Publish<br/>manual only]
+```
+
+## Quick start
+
+Needs Python 3.13 and FFmpeg. Blender itself is installed by `pip`.
+
+```bash
+python3.13 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt pytest
+python -m pytest                                                            # about 5 seconds
+python -m studio render   examples/episodes/demo_kite.yaml --mode draft     # small, fast frames
+python -m studio assemble examples/episodes/demo_kite.yaml --label PREVIEW
+open build/demo_kite/final.mp4
+```
+
+Rendering stops and resumes safely: run the same command again and it continues where it stopped.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `studio validate <episode>` | Checks the episode; explains every problem |
+| `studio cost <episode>` | Cost estimate by category |
+| `studio audio <episode>` | Shows the credit estimate; `--approve-credits` generates |
+| `studio render <episode>` | Renders missing frames (`--mode`, `--shard 0/8`) |
+| `studio assemble <episode>` | MP4, subtitles, thumbnail |
+| `studio qc <episode>` | Quality report |
+| `studio blend <episode>` | Editable `.blend` with the animation baked in |
+| `studio memory-new <name>` | Starts a private memory file |
+| `studio approve` / `studio publish` | Guarded publishing, off by default |
+
+Run them as `python -m studio …`.
+
+## Documentation
+
+[Architecture](docs/architecture.md) · [Setup](docs/setup.md) · [Writing a story](docs/story-format.md) · [Characters, rigs, animation, environments](docs/art-guide.md) · [Audio](docs/audio.md) · [Rendering](docs/rendering.md) · [Publishing](docs/publishing.md) · [Credentials](docs/credentials.md) · [Privacy](docs/privacy.md) · [Asset licences](docs/licensing.md) · [Troubleshooting](docs/troubleshooting.md) · [Progress and roadmap](PROGRESS.md)

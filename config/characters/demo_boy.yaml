@@ -1,0 +1,20 @@
+# FICTIONAL test character. Not based on any real person or photograph.
+id: demo_boy
+display_name: Chinnu (fictional demo)
+fictional: true
+likeness_consent: not_applicable
+life_stage: school_child
+palette:
+  skin: "#b9784f"
+  hair: "#1d120f"
+  hair_light: "#5a3524"
+  iris: "#3a1c0c"
+  shirt: "#a9cfe0"
+  trim: "#dcecf0"
+  shorts: "#8a6a3f"
+  bag: "#b5432a"
+  sandal: "#5d3420"
+wardrobe:
+  school_bag: true
+  sandals: true
+  hair: {seed: 3}
