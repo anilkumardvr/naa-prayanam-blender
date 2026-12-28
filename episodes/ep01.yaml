@@ -883,14 +883,14 @@ shots:
     subject: anil_class1
     yaw: -13
     dist: 1.12
-    height: 0.17
+    height: 0.19
     look: 0.03
-    lens: 64
+    lens: 42
     push: 0.04
     fstop: 2.8
     anchor_time: 0
     look_ahead: -0.62
-    shift: -0.33
+    shift: -0.3
     focus_shift: -0.55
   actors:
   - character: anil_class1
@@ -3079,8 +3079,8 @@ shots:
   - kind: blanket
     path:
     - - -1.25
-      - 1.52
-      - 0.5
+      - 1.46
+      - 0.47
   technique: limited
   sounds:
   - prompt: quiet village night, soft crickets, no music
@@ -3206,8 +3206,8 @@ shots:
   - kind: blanket
     path:
     - - -1.25
-      - 1.52
-      - 0.5
+      - 1.46
+      - 0.47
   technique: environment
 - id: s10a_gate
   description: A boy with his bag in front of a gate that is far too tall.

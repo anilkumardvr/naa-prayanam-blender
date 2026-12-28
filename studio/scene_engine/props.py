@@ -185,9 +185,9 @@ def _badam():
 
 def _blanket():
     n, m = 40, 30
-    x, y = np.meshgrid(np.linspace(-0.36, 0.36, n), np.linspace(-0.62, 0.22, m), indexing="ij")
+    x, y = np.meshgrid(np.linspace(-0.36, 0.36, n), np.linspace(-0.80, 0.16, m), indexing="ij")
     r = np.abs(x) / 0.17
-    z = 0.155 * np.exp(-(r ** 3.2)) * np.interp(y, [-0.62, -0.50, -0.2, 0.1, 0.22], [0.45, 0.60, 0.75, 1.0, 0.95]) + 0.012 * np.sin(x * 26 + 5 * np.sin(y * 7)) + 0.008 * np.sin(y * 31 + x * 9)
+    z = 0.155 * np.exp(-(r ** 3.2)) * np.interp(y, [-0.80, -0.62, -0.2, 0.05, 0.16], [0.55, 0.75, 0.90, 1.0, 0.62]) + 0.012 * np.sin(x * 26 + 5 * np.sin(y * 7)) + 0.008 * np.sin(y * 31 + x * 9)
     z = np.maximum(z, 0.004) - 0.10 * np.clip(np.abs(x) - 0.31, 0, 1)
     q = np.array([[i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1] for i in range(n - 1) for j in range(m - 1)])
     return [((np.stack([x, y, z], -1).reshape(-1, 3), q), painted("NP_Blanket", "#a24a3a", dark="#7c3430", light="#d58a4e", scale=11, stretch=(1, 0.12, 1), amount=0.8, toon=0.1, rim=0.12, translucent=0.1))]
