@@ -1,0 +1,29 @@
+import shutil
+import subprocess
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from studio.render_engine.encode import assemble
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_finished_video_keeps_the_colours_of_the_frames(tmp_path):
+    """A wrong colour matrix once turned the sunset green. Compare what a player shows with the rendered frame."""
+    fd = tmp_path / "frames"
+    fd.mkdir()
+    patches = [(240, 180, 120), (200, 110, 60), (110, 140, 190), (90, 120, 50)]
+    im = Image.new("RGB", (216, 384))
+    for i, c in enumerate(patches):
+        im.paste(c, (0, i * 96, 216, i * 96 + 96))
+    for f in range(1, 25):
+        im.save(fd / f"{f:05d}.png")
+    ep = {"video": {"fps": 24}, "shots": [{"id": "a", "duration": 1.0}]}
+    v = assemble(ep, fd, tmp_path / "o.mp4", width=216, height=384)
+    subprocess.run(["ffmpeg", "-v", "error", "-ss", "0.5", "-i", str(v), "-frames:v", "1", "-vf", "scale=in_color_matrix=bt709:in_range=tv,format=rgb24", str(tmp_path / "x.png")], check=True)
+    a = np.asarray(Image.open(tmp_path / "x.png"), float)
+    for i, c in enumerate(patches):
+        got = a[i * 96 + 48, 108]
+        assert abs((got[1] - got[0]) - (c[1] - c[0])) < 16 and abs((got[2] - got[1]) - (c[2] - c[1])) < 16, (c, got)
+        assert abs(got.mean() - np.mean(c)) < 26, (c, got)

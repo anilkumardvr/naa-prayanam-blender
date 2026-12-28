@@ -7,7 +7,7 @@ from ..audio_engine.mix import ff
 from ..storyboard_engine.loader import timeline
 from ..subtitle_engine.ass import FONT
 
-GRADE = "curves=master='0/0 0.25/0.235 0.75/0.775 1/1',eq=saturation=1.06"
+GRADE = "curves=master='0/0 0.25/0.24 0.75/0.77 1/1'"
 
 
 def missing_frames(ep, frames):
@@ -29,16 +29,16 @@ def assemble(ep, frames, out, audio=None, subs=None, width=1080, height=1920, la
     if tl[-1][0].get("transition") == "fade_out":
         v.append(f"fade=t=out:st={dur - 0.7:.3f}:d=0.7")
     # split, blur at quarter size, screen back: soft painterly bloom
-    g = f"[0:v]{','.join(v)},format=gbrp,split[a][b];[b]scale=iw/4:-2,gblur=sigma=9,scale={width}:{height}:flags=bilinear,format=gbrp[c];[a][c]blend=all_mode=screen:all_opacity=0.13,vignette=PI/5.5"
+    g = f"[0:v]{','.join(v)},format=gbrp,split[a][b];[b]scale=iw/4:-2,gblur=sigma=9,scale={width}:{height}:flags=bilinear,format=gbrp[c];[a][c]blend=all_mode=screen:all_opacity=0.13"
     if subs:
         s = str(subs).replace("\\", "/").replace(":", "\\:").replace("'", "")
         g += f",subtitles='{s}':fontsdir='{FONT.parent}'"
     if label:
         g += f",drawtext=fontfile='{FONT}':text='{''.join(c for c in label if c.isalnum() or c in ' -')}':fontsize={width // 30}:fontcolor=white@0.55:x=(w-tw)/2:y=h*0.045"
-    g += ",format=yuv420p[v]"
+    g += ",scale=in_range=pc:out_range=tv:out_color_matrix=bt709:sws_dither=bayer,format=yuv420p[v]"  # RGB -> BT.709: without this players show a green cast
     a = ["-i", audio, "-map", "[v]", "-map", "1:a", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"] if audio else ["-map", "[v]"]
     ff(["-framerate", fps, "-start_number", 1, "-i", Path(frames) / "%05d.png", *(a[:2] if audio else []), "-filter_complex", g, *(a[2:] if audio else a),
-        "-c:v", "libx264", "-preset", "slow", "-crf", 17, "-profile:v", "high", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+        "-c:v", "libx264", "-preset", "slow", "-crf", 17, "-profile:v", "high", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
         "-movflags", "+faststart", "-t", f"{dur:.4f}", out])
     return Path(out)
 

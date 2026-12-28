@@ -2,9 +2,9 @@
 
 An animation studio in code. It turns real memories, told in Telugu, into stylised 3D cartoon episodes for YouTube Shorts and Instagram Reels, using Blender.
 
-<!-- stills -->
+![Stills from the fictional demo](docs/media/demo_sheet.jpg)
 
-<!-- caption -->
+*Stills from the fictional demo episode. The character and the village are generated entirely by this repository.*
 
 > **This repository is public.** It holds the engine and one fictional demo. Real stories, photographs, voices and unpublished videos live in a separate private vault. See [Privacy](docs/privacy.md).
 

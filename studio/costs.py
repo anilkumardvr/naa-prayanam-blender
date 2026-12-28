@@ -5,13 +5,13 @@ from .audio_engine import elevenlabs
 from .audio_engine.mix import cfg
 from .story_engine.providers import config as story_cfg
 
-# measured seconds per frame, 2 CPU cores, village_lane set (docs/rendering.md); 1080p modes are scaled by pixels and samples
-SECONDS = {"draft": 3.4, "preview": 13, "review": 26, "production": 95}
+# seconds per frame on 2 CPU cores with the village_lane set. Production is measured on GitHub's 4-core runners; review is scaled.
+SECONDS = {"draft": 3.4, "preview": 13, "review": 40, "production": 126}
 
 
 def report(ep, mode="production", runners=1, cores=4):
     n = sum(round(s["duration"] * ep["video"]["fps"]) for s in ep["shots"])
-    cpu = n * SECONDS.get(mode, 95) * 2 / cores / 60
+    cpu = n * SECONDS.get(mode, 126) * 2 / cores / 60
     st = story_cfg()
     return {
         "software_subscriptions": "Blender $0. ElevenLabs, ChatGPT and Claude: what you already pay; no new subscription needed.",

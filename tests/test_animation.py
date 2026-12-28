@@ -91,3 +91,10 @@ def test_holds_are_not_loops():
     a = [p.at(t)["head"] for t in np.linspace(0, 3.1, 30)]
     b = [p.at(t + 3.1)["head"] for t in np.linspace(0, 3.1, 30)]
     assert np.abs(np.array(a) - np.array(b)).max() > 0.01
+
+
+def test_thinking_hand_reaches_the_chin():
+    p = Performance({"character": "demo_boy", "at": [1, 2], "facing": 40, "actions": [{"clip": "think", "start": 0, "end": 3}]}, 3, 0)
+    _, G, P = Pose().solve(p.at(1.5))
+    chin = P["head"] + G["head"] @ np.array([0, -0.115, 0.01])
+    assert np.linalg.norm(P["fingers.R"] - chin) < 0.10

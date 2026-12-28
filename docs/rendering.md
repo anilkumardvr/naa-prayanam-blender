@@ -21,7 +21,11 @@ On 2 CPU cores with no GPU, 28 December 2026:
 | Village set, preview, 16 samples | 30 s |
 | Village set, preview, 8 samples, simpler shaders (current) | 13 s |
 
-Halving the samples made no visible difference after denoising. Production has not been timed; about 95 s per frame is an estimate from pixels and samples. On that basis a 75-second episode is roughly 48 hours of work for 2 cores, or a few hours across 16 GitHub runners. Rendering on a GPU, including a Mac's, should be far quicker but has not been measured.
+| Village set, production, on a GitHub runner with 4 cores | 47 to 86 s, including setup |
+
+Halving the samples made no visible difference after denoising.
+
+The 12.75-second demo at 1080×1920 took **29 minutes from start to finish on 16 free GitHub runners** (about 5.3 runner-hours). A 75-second episode with a similar set would take roughly 31 runner-hours: close to 2 hours on 16 runners. Rendering on a GPU, including a Mac's, should be far quicker but has not been measured.
 
 ## Parallel and resumable
 

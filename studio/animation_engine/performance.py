@@ -51,7 +51,11 @@ class Performance:
                 C.add(ch, {"head": (0.20 * m * x * math.sin(C.TAU * 1.9 * (t - s)), 0, 0), "neck": (0.07 * m * x * math.sin(C.TAU * 1.9 * (t - s) - 0.5), 0, 0)})
             elif k["clip"] == "think":
                 x = C.ease(t, s, s + 0.6) * (1 - C.ease(t, e - 0.5, e))
-                C.add(ch, {"upper_arm.R": (-0.62 * x, -0.22 * x, 0.35 * x), "forearm.R": (-1.75 * x, 0, 0), "head": (0.05 * x, -0.07 * x, 0), "upper_arm.L": (-0.35 * x, 0, -0.5 * x), "forearm.L": (-1.05 * x, 0, 0)})
+                r = ch["root"]
+                c, q = math.cos(r[3]), math.sin(r[3])
+                lx, ly, lz = -0.045, -0.150, 0.862 + 0.006 * C.drift(t, self.seed + 40, 0.3)  # wrist just below the chin
+                ch["hand_ik.R"] = np.array([r[0] + lx * c - ly * q, r[1] + lx * q + ly * c, r[2] + lz, x])
+                C.add(ch, {"hand.R": (-0.55 * x, 0.35 * x, 0), "fingers.R": (0, -0.75 * x, 0), "head": (0.04 * x, -0.07 * x, 0), "spine": (0.02 * x, 0.02 * x, 0)})
         C.add(ch, C.emotion_track(t, self.emotions))
         C.add(ch, C.blink(t, self.blinks))
         if self.speech:
