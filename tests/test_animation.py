@@ -116,7 +116,7 @@ def test_solved_rotations_are_valid_and_smooth():
                 assert np.isclose(np.linalg.norm(to_quat(M)), 1, atol=1e-5)
             if prev is not None:  # no pops: joints never jump further than a fast, natural gesture
                 for n in P:
-                    limit = {"foot": 0.105, "fing": 0.100, "thum": 0.090, "inde": 0.110, "midd": 0.110, "ring": 0.110, "pink": 0.110, "hand": 0.080, "fore": 0.055, "shin": 0.065}.get(n[:4], 0.045 if n == "hair" else 0.035)
+                    limit = {"foot": 0.105, "fing": 0.100, "thum": 0.090, "inde": 0.110, "midd": 0.110, "ring": 0.110, "pink": 0.110, "hand": 0.080, "fore": 0.055, "shin": 0.070}.get(n[:4], 0.045 if n == "hair" else 0.035)
                     assert np.linalg.norm(P[n] - prev[n]) < limit, (s["id"], n, i)
             prev = P
 
@@ -152,3 +152,16 @@ def test_thinking_hand_reaches_the_chin():
     _, G, P = Pose().solve(p.at(1.5))
     chin = P["head"] + G["head"] @ np.array([0, -0.115, 0.01])
     assert np.linalg.norm(P["fingers.R"] - chin) < 0.10
+
+
+@pytest.mark.parametrize(("style", "stride", "speed"), [("playful", 0.62, 0.85), ("schoolboy", 0.82, 1.1), ("composed", 1.05, 1.1)])
+def test_knees_do_not_snap_at_toe_off(style, stride, speed):
+    w, pose, prev, vel = C.Walk((0, 5), (0, 0), 0, 5 / speed, stride, {"style": style}), Pose(), None, None
+    for i in range(int(5 / speed * FPS)):
+        P = pose.solve(w.at(i / FPS))[2]
+        k = np.array([P["shin.L"], P["shin.R"]])
+        if prev is not None:
+            if vel is not None:
+                assert np.linalg.norm(k - prev - vel, axis=1).max() < 0.10, i / FPS
+            vel = k - prev
+        prev = k

@@ -80,3 +80,17 @@ def test_video_faults_are_caught(tmp_path):
     good = tmp_path / "good.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=270x480:r=24:d=4", "-f", "lavfi", "-i", "sine=400:d=4", "-af", "loudnorm=I=-14:TP=-2", "-ar", "48000", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-shortest", str(good)], check=True)
     assert not [c for c in Q.video_checks(good) if c["status"] == "fail"], Q.video_checks(good)
+
+
+def test_pop_check_tells_a_jump_from_a_brisk_stride():
+    import numpy as np
+
+    def pops(path):
+        v = np.diff(np.array(path))
+        return any(Q.is_pop({"a": np.array([b, 0, 0])}, {"a": np.array([a, 0, 0])}, 24) for a, b in zip(v, v[1:]))
+
+    stride = np.cumsum([0, 0.05, 0.11, 0.15, 0.18, 0.15, 0.11, 0.05, 0])
+    assert not pops(stride)  # fast, but it builds up and dies away
+    jump = np.zeros(9)
+    jump[4:] = 0.12  # one frame, and slower than the stride above
+    assert pops(jump)

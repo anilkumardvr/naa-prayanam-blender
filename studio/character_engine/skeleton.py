@@ -119,7 +119,12 @@ class Pose:
     def _leg(self, s, t, G, P, R):
         a, k, f = f"thigh.{s}", f"shin.{s}", f"foot.{s}"
         pole = rot(rz=t[4]) @ np.array([0.0, -1.0, 0.05])
-        mid, tip, h1, h2, h3 = self._chain(a, k, f, None, np.array(t[:3], float), pole, G, P)
+        v = np.array(t[:3], float) - P[a]  # ease into full stretch: a leg that reaches it abruptly snaps its knee
+        d, full = np.linalg.norm(v), np.linalg.norm(self.b[k][1] - self.b[a][1]) + np.linalg.norm(self.b[f][1] - self.b[k][1])
+        soft = 0.02 * full
+        if d > full - soft:
+            v *= (full - soft * np.exp(-(d - full + soft) / soft)) / d
+        mid, tip, h1, h2, h3 = self._chain(a, k, f, None, P[a] + v, pole, G, P)
         rest = np.array([0.0, -1.0, 0.0])
         G[a] = _frame(mid - P[a], pole) @ _frame(h2 - h1, rest).T
         R[a] = G["hips"].T @ G[a]

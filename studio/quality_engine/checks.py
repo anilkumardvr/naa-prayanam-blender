@@ -87,9 +87,21 @@ def shot_variety(ep):
     return out
 
 
+def is_pop(v, before, fps):
+    """A pop is a sudden change of speed. A brisk stride is fast but builds up and dies away; a jump does not.
+
+    v, before: metres moved by each joint in this frame and in the previous one.
+    """
+    import numpy as np
+
+    k = 24 / fps
+    if max(np.linalg.norm(x) for x in v.values()) > 0.25 * k:
+        return True
+    return before is not None and max(np.linalg.norm(v[n] - before[n]) for n in v) > 0.10 * k
+
+
 def motion_checks(ep):
     """Character stability: valid joints, no pops, planted feet. Runs without rendering."""
-    import numpy as np
 
     from ..animation_engine.performance import Performance
     from ..character_engine.skeleton import Pose
@@ -98,12 +110,14 @@ def motion_checks(ep):
     pose, fps, pops, under = Pose(), ep["video"]["fps"], [], []
     for s in ep["shots"]:
         for a in s.get("actors", []):
-            p, prev = Performance(a, s["duration"], ep["video"].get("seed", 0), motion=load_character(a["character"]).get("motion")), None
+            p, prev, vel = Performance(a, s["duration"], ep["video"].get("seed", 0), motion=load_character(a["character"]).get("motion")), None, None
             for i in range(round(s["duration"] * fps)):
                 _, G, P = pose.solve(p.at(i / fps))
-                lim = 0.16 * 24 / fps
-                if prev is not None and max(np.linalg.norm(P[n] - prev[n]) for n in P) > lim:
-                    pops.append(f"{s['id']}@{i / fps:.2f}s")
+                if prev is not None:
+                    v = {n: P[n] - prev[n] for n in P}
+                    if is_pop(v, vel, fps):
+                        pops.append(f"{s['id']}@{i / fps:.2f}s")
+                    vel = v
                 if min(P["foot.L"][2], P["foot.R"][2]) < 0.05:
                     under.append(f"{s['id']}@{i / fps:.2f}s")
                 prev = P

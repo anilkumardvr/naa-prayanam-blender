@@ -93,6 +93,7 @@ STYLES = {
     "schoolboy": dict(bounce=1.05, arms=0.92, twist=1.0, sway=1.05, lift=1.0, lean=0.05, head=1.0, chest=0.05, idle=1.0),
     "composed": dict(bounce=0.72, arms=0.72, twist=0.82, sway=0.70, lift=0.86, lean=-0.01, head=0.55, chest=-0.06, elbow=-0.05, idle=0.7, lag=0.9),
 }
+PUSH, PUSH_POWER, HEEL_OFF = 0.50, 2.6, 0.95  # heel-off starts this many half strides before toe-off and speeds up; its angle there
 ANKLE, BALL, HEEL = 0.075, 0.075, 0.030  # ankle height; ball ahead of and heel behind the ankle
 
 
@@ -151,12 +152,17 @@ class Walk:
         d = q0 + (q1 - q0) * (0.6 * x * x * (3 - 2 * x) + 0.4 * x)
         size = min((q1 - q0) / (2 * h), 1)
         lift = (0.050 * self.m["lift"] * math.sin(math.pi * x ** 0.8) if 0 < x < 1 else 0.0) * size
-        before = ease(s, a - 0.50 * h, a) if a > 0 else 0.0
-        off = ease(x, 0.0, 0.25) * (1 - ease(x, 0.25, 0.65)) if a <= 0 else (before if x <= 0 else 1 - ease(x, 0.0, 0.55))
+        if a <= 0:  # first step, from standing
+            off = ease(x, 0.0, 0.25) * (1 - ease(x, 0.25, 0.65))
+        elif x <= 0:
+            off = min(max((s - a) / (PUSH * h) + 1, 0), 1) ** PUSH_POWER
+        else:  # the heel is still rising as the toes leave the ground; stopping there would snap the knee straight
+            u, rate = min(x / 0.55, 1), PUSH_POWER / (PUSH * h) * (b - a) * 0.55
+            off = (1 + 2 * u) * (1 - u) ** 2 + rate * u * (1 - u) ** 2
         # toes stay up through contact, then the sole rolls down onto the ground during the next part of the stride
         landed = ease(s, p0 - r * h, p0 - r * h + 0.30 * h) if p0 > 0 and x <= 0 else 1.0
         up = ease(x, 0.45, 0.92) if x > 0 else (1 - landed)
-        return d, max(lift, 0.0), (off * 0.66 - up * 0.34 * (0.8 + 0.2 * self.m["lift"])) * size
+        return d, max(lift, 0.0), (off * HEEL_OFF - up * 0.34 * (0.8 + 0.2 * self.m["lift"])) * size
 
     def at(self, t):
         m, s = self.m, self.progress(t)

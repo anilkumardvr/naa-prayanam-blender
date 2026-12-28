@@ -93,7 +93,7 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Alignment, MarginL, MarginR, MarginV, BorderStyle, Outline, Shadow, Encoding
 Style: Te,Noto Sans Telugu,{SIZE},&H00F4FBFF,&H00182038,&H80000000,-1,2,{MARGIN},{MARGIN},430,1,5,2,1
-Style: Title,Ramabhadra,176,&H00EAF6FF,&H00203A6E,&H64101828,0,5,60,60,0,1,7,5,1
+Style: Title,Ramabhadra,310,&H00EAF6FF,&H00203A6E,&H64101828,0,5,60,60,0,1,7,5,1
 Style: Sub,Noto Sans Telugu,50,&H00EAF6FF,&H00203A6E,&H64101828,-1,5,60,60,0,1,3,2,1
 
 [Events]
@@ -108,7 +108,7 @@ def _card(text, sub, a, b, y):
     py = int(H * y)
     out = f"Dialogue: 1,{_ts(a)},{_ts(b)},Title,{{\\an5\\pos({W // 2},{py})\\fad(650,0)\\blur3\\fscx90\\fscy90\\t(0,1100,0.6,\\blur0.6\\fscx100\\fscy100)}}{_safe(text)}\n"
     if sub:
-        out += f"Dialogue: 1,{_ts(a + 0.45)},{_ts(b)},Sub,{{\\an5\\pos({W // 2},{py + 150})\\fad(500,0)}}{_safe(sub)}\n"
+        out += f"Dialogue: 1,{_ts(a + 0.45)},{_ts(b)},Sub,{{\\an5\\pos({W // 2},{py + 235})\\fad(500,0)}}{_safe(sub)}\n"
     return out
 
 
