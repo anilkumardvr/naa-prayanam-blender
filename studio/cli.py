@@ -57,6 +57,7 @@ def main(argv=None):
     c = cmd("publish", "publish an approved episode")
     c.add_argument("--platform", choices=["youtube", "instagram"], required=True); c.add_argument("--metadata", required=True); c.add_argument("--confirm", required=True, help='type: PUBLISH <episode id>')
     cmd("repo-check", "secrets and licence checks for CI", ep=False)
+    cmd("voices", "list voice labels (spends nothing)", ep=False).add_argument("--extra", default="")
     cmd("credits", "show the live ElevenLabs balance", ep=False).add_argument("--quiet", action="store_true", help="only say whether the key works")
     cmd("memory-new", "start a private memory file", ep=False).add_argument("name")
     c = cmd("memory-check", "list what is still missing from a memory", ep=False); c.add_argument("file")
@@ -76,6 +77,11 @@ def run(a):
         r = [secret_scan(), licence_checks()]
         _say(r)
         return int(any(x["status"] == "fail" for x in r))
+    if a.cmd == "voices":
+        from .audio_engine.voicelist import show
+
+        show([x for x in a.extra.split(",") if x])
+        return 0
     if a.cmd == "credits":
         r = _client().subscription()
         _say("The ElevenLabs key works." if a.quiet else r)
