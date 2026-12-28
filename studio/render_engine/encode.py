@@ -10,9 +10,15 @@ from ..subtitle_engine.ass import FONT
 GRADE = "curves=master='0/0 0.25/0.24 0.75/0.77 1/1'"
 
 
+def frame_type(frames):
+    """Frames are PNG, or near-lossless JPEG (98, full colour) in the layered modes: a quarter of the size."""
+    return "jpg" if next(Path(frames).glob("[0-9]*.jpg"), None) else "png"
+
+
 def missing_frames(ep, frames):
+    ext = frame_type(frames)
     last = sum(n for *_, n in timeline(ep))
-    return [f for f in range(1, last + 1) if not (Path(frames) / f"{f:05d}.png").exists()]
+    return [f for f in range(1, last + 1) if not (Path(frames) / f"{f:05d}.{ext}").exists()]
 
 
 def assemble(ep, frames, out, audio=None, subs=None, width=1080, height=1920, label=None):
@@ -22,7 +28,7 @@ def assemble(ep, frames, out, audio=None, subs=None, width=1080, height=1920, la
         raise RuntimeError(f"{len(gone)} frames are missing (first: {gone[0]}); render again to resume")
     fps, total = ep["video"]["fps"], sum(n for *_, n in timeline(ep))
     dur = total / fps
-    v = [f"scale={width}:{height}:flags=lanczos", "format=rgb24", GRADE]
+    v = [f"scale={width}:{height}:flags=lanczos" + (":in_range=pc:in_color_matrix=bt601" if frame_type(frames) == "jpg" else ""), "format=rgb24", GRADE]
     tl = timeline(ep)
     if tl[0][0].get("transition") == "fade_in":
         v.append("fade=t=in:st=0:d=0.5")
@@ -37,7 +43,7 @@ def assemble(ep, frames, out, audio=None, subs=None, width=1080, height=1920, la
         g += f",drawtext=fontfile='{FONT}':text='{''.join(c for c in label if c.isalnum() or c in ' -')}':fontsize={width // 30}:fontcolor=white@0.55:x=(w-tw)/2:y=h*0.045"
     g += ",scale=in_range=pc:out_range=tv:out_color_matrix=bt709:sws_dither=bayer,format=yuv420p[v]"  # RGB -> BT.709: without this players show a green cast
     a = ["-i", audio, "-map", "[v]", "-map", "1:a", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"] if audio else ["-map", "[v]"]
-    ff(["-framerate", fps, "-start_number", 1, "-i", Path(frames) / "%05d.png", *(a[:2] if audio else []), "-filter_complex", g, *(a[2:] if audio else a),
+    ff(["-framerate", fps, "-start_number", 1, "-i", Path(frames) / f"%05d.{frame_type(frames)}", *(a[:2] if audio else []), "-filter_complex", g, *(a[2:] if audio else a),
         "-c:v", "libx264", "-preset", "slow", "-crf", 17, "-profile:v", "high", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
         "-movflags", "+faststart", "-t", f"{dur:.4f}", out])
     return Path(out)

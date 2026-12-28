@@ -58,6 +58,9 @@ def validate(ep, *, public=False):
             load_character(c)
         except EpisodeError as e:
             out.append(f"characters: {e}")
+    m = ep.get("music")
+    names = [(q, "music", c.get(q)) for c in (m if isinstance(m, list) else []) for q in ("from", "to")] + [("until", f"shot {s['id']} sound", x.get("until")) for s in ep["shots"] for x in s.get("sounds", [])]
+    out += [f"{w}: '{q}' names no shot: {v}" for q, w, v in names if v and v not in ids]
     for i, s in enumerate(ep["shots"]):
         if s.get("transition") == "fade_in" and i or s.get("transition") == "fade_out" and i != len(ep["shots"]) - 1:
             out.append(f"shot {s['id']}: fades are only supported at the very start and end; use 'cut'")

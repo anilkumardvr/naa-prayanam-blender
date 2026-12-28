@@ -1,13 +1,24 @@
-# One entry per recurring voice keeps characters consistent across episodes.
-# Voice IDs are not secrets, but keep private voices out of this file by using voice_id_env.
+# One entry per recurring voice keeps characters consistent across episodes. Ages match the characters.
+# These are ElevenLabs library voices; their IDs are public, not secrets. A private or cloned voice must use voice_id_env instead.
+# pitch 1.10 = ten percent higher (younger); tempo 0.95 = a little slower.
 voices:
-  narrator:
-    voice_id_env: NP_VOICE_NARRATOR
-    cloned: true          # intended: your own recorded voice
-    consent: pending      # change to "granted" once you confirm it is your voice and you agree
+  narrator:        # grown-up Anil remembering. Srirama V, warm
+    voice_id: EohubqvAiTiSkWCp1vu7
     seed: 11
-    settings: {stability: 0.5, similarity_boost: 0.8}
-  child:
-    voice_id_env: NP_VOICE_CHILD
-    cloned: false
+  child:           # Anil at seven or eight. Piku, an Indian child character
+    voice_id: EeQEodFZVtBkjtgK3HBc
     seed: 12
+  kit_owner:       # the biggest boy. Srinu, raised
+    voice_id: ge94MQm6fYaUCnxz1us6
+    pitch: 1.14
+    tempo: 0.95
+    seed: 13
+  friend_tall:     # Chaitra G, lively
+    voice_id: oyjIr5XAhIyRjfNq6spl
+    pitch: 1.03
+    seed: 14
+  friend_small:    # Chaitra G, raised: the youngest
+    voice_id: oyjIr5XAhIyRjfNq6spl
+    pitch: 1.16
+    tempo: 0.96
+    seed: 15

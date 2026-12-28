@@ -120,6 +120,8 @@ def run(a):
     pf = out / "audio_plan.json"
     has_audio = bool(ep.get("music")) or any(s.get("lines") or s.get("sounds") for s in ep["shots"])
     plan = json.loads(pf.read_text("utf-8")) if pf.exists() else None
+    for s in ep["shots"]:  # shots that were lengthened to hold the recorded words
+        s["duration"] = (plan or {}).get("fitted", {}).get(s["id"], s["duration"])
     if a.cmd == "audio":
         from .audio_engine import elevenlabs, mix
 

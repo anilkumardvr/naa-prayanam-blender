@@ -78,12 +78,13 @@ def render_frames(ep, mode, out, frames=None, shard=(0, 1), speech=None, log=pri
     from ..storyboard_engine.loader import timeline
 
     m, out = MODES[mode], Path(out)
+    ext = m.get("frames", "png")
     fd = out / "frames"
     fd.mkdir(parents=True, exist_ok=True)
     fp, mark = fingerprint(ep, mode, speech_key), fd / "fingerprint.txt"
     if mark.exists() and mark.read_text() != fp:
         log("inputs changed: discarding old frames")
-        for f in fd.glob("*.png"):
+        for f in [*fd.glob("*.png"), *fd.glob("*.jpg")]:
             f.unlink()
     mark.write_text(fp)
     tl = timeline(ep)
@@ -93,7 +94,7 @@ def render_frames(ep, mode, out, frames=None, shard=(0, 1), speech=None, log=pri
         weight = {f: 1.0 if tech[s["id"]] == "full3d" else 0.3 for s, a, n in tl for f in range(a, a + n)}
         lo, hi = even_split([weight[f] for f in want], shard[1])[shard[0]]
         want = want[lo:hi]
-    todo_all = {f for f in want if not (fd / f"{f:05d}.png").exists()}
+    todo_all = {f for f in want if not (fd / f"{f:05d}.{ext}").exists()}
     stats = {"rendered": 0, "reused": len(want) - len(todo_all), "seconds": 0.0, "build_seconds": 0.0}
     for key in dict.fromkeys(set_key(s) for s, *_ in tl):
         mine = [(s, a, n, [f for f in range(a, a + n) if f in todo_all]) for s, a, n in tl if set_key(s) == key]
@@ -120,12 +121,13 @@ def _picture(stage, path):
     return cv2.imread(str(path))
 
 
-def _save(fd, f, img):
+def _save(fd, f, img, ext="png"):
     import cv2
 
-    tmp = fd / f"tmp_{os.getpid()}.png"
-    cv2.imwrite(str(tmp), img, [cv2.IMWRITE_PNG_COMPRESSION, 1])
-    tmp.replace(fd / f"{f:05d}.png")  # atomic: a killed job never leaves half a frame
+    tmp = fd / f"tmp_{os.getpid()}.{ext}"
+    how = [cv2.IMWRITE_PNG_COMPRESSION, 1] if ext == "png" else [cv2.IMWRITE_JPEG_QUALITY, 98, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444]
+    cv2.imwrite(str(tmp), img, how)
+    tmp.replace(fd / f"{f:05d}.{ext}")  # atomic: a killed job never leaves half a frame
 
 
 def _full(stage, m, s, a, n, todo, fd, tech, stats, log, total):
@@ -136,7 +138,7 @@ def _full(stage, m, s, a, n, todo, fd, tech, stats, log, total):
         t0 = time.time()
         stage.set_frame(f)
         img = _picture(stage, fd / f"tmp_{os.getpid()}.png")
-        _save(fd, f, enlarge(img, m["width"], m["height"]))
+        _save(fd, f, enlarge(img, m["width"], m["height"]), m.get("frames", "png"))
         _tick(stats, log, f, time.time() - t0, total)
 
 
@@ -172,7 +174,7 @@ def _layered(stage, m, s, a, n, todo, fd, tech, stats, log, total):
                 for b in area:
                     pic = paste(pic, shoot(a + d, b), b)
             last = (d, pic)
-        _save(fd, f, move(last[1], tech, (f - a) / stage.fps, n / stage.fps, seed))
+        _save(fd, f, move(last[1], tech, (f - a) / stage.fps, n / stage.fps, seed), m.get("frames", "png"))
         _tick(stats, log, f, time.time() - t0 + setup, total)
         setup = 0.0
 

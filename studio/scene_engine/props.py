@@ -193,7 +193,7 @@ def _blanket():
     return [((np.stack([x, y, z], -1).reshape(-1, 3), q), painted("NP_Blanket", "#a24a3a", dark="#7c3430", light="#d58a4e", scale=11, stretch=(1, 0.12, 1), amount=0.8, toon=0.1, rim=0.12, translucent=0.1))]
 
 
-MARBLES = {"marble_green": "#2f8f5b", "marble_blue": "#2f62b8", "marble_red": "#c23c2e", "marble_amber": "#d8922a"}
+MARBLES = {"marble_green": "#0f7a3c", "marble_blue": "#143fa8", "marble_red": "#b3160f", "marble_amber": "#d07a08"}
 
 
 def make(kind):
@@ -214,7 +214,7 @@ def make(kind):
     if kind == "blanket":
         return _blanket()
     if kind in MARBLES:
-        return [(_ball_mesh(0.0125), painted(f"NP_{kind}", MARBLES[kind], scale=90, stretch=(1, 0.3, 1), amount=0.7, gloss=0.10, rim=0.35, glow=0.30, rough=0.12, haze=False))]
+        return [(_ball_mesh(0.0125), painted(f"NP_{kind}", MARBLES[kind], scale=90, stretch=(1, 0.3, 1), amount=0.45, gloss=0.12, rim=0.20, glow=0.10, rough=0.10, haze=False))]
     raise ValueError(f"unknown prop '{kind}'")
 
 

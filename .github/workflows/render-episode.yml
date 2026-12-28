@@ -1,4 +1,4 @@
-# Real episodes, stored in episodes/. The owner chose to keep stories in this public repository.
+# Real episodes, stored in episodes/. The owner chose to keep stories, designs and voices in this public repository.
 # The finished video goes to a DRAFT release, which only people with write access can see.
 name: Render episode
 on:
@@ -8,6 +8,7 @@ on:
       mode: {description: Quality, type: choice, options: [half, preview, review, final, production], default: half}
       runners: {description: Parallel runners, type: choice, options: ["8", "16", "20"], default: "16"}
       generate_audio: {description: Spend ElevenLabs credits for audio that is not cached, type: boolean, default: false}
+      audio_only: {description: "Stop after the audio, to check timing first", type: boolean, default: false}
 permissions: {contents: read}
 concurrency: {group: "render-episode-${{ inputs.episode }}", cancel-in-progress: false}
 env:
@@ -21,6 +22,7 @@ jobs:
     if: github.actor == github.repository_owner
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions: {contents: write}
     outputs: {shards: "${{ steps.p.outputs.shards }}"}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,18 +37,31 @@ jobs:
           python -m studio validate "episodes/$EPISODE.yaml"
           python -m studio cost "episodes/$EPISODE.yaml" --mode "$MODE" --runners "$RUNNERS"
           mkdir -p "build/$EPISODE" && echo "$EPISODE" > "build/$EPISODE/episode.txt"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with: {path: /tmp/np-private/audio_cache, key: "audio-${{ inputs.episode }}-${{ github.run_id }}", restore-keys: "audio-${{ inputs.episode }}-"}
+      - name: Fetch recordings that were already paid for
+        run: |
+          git clone -q --depth 1 --branch media "https://github.com/$GITHUB_REPOSITORY" /tmp/media || mkdir -p /tmp/media
+          mkdir -p /tmp/np-private/audio_cache "/tmp/media/$EPISODE/audio"
+          cp -r "/tmp/media/$EPISODE/audio/." /tmp/np-private/audio_cache/
       - name: Audio
         if: inputs.generate_audio
         env: {ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", NP_VOICE_NARRATOR: "${{ secrets.NP_VOICE_NARRATOR }}", NP_VOICE_CHILD: "${{ secrets.NP_VOICE_CHILD }}"}
         run: python -m studio audio "episodes/$EPISODE.yaml" --approve-credits
+      - name: Keep the recordings
+        if: always() && inputs.generate_audio
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          mkdir -p "/tmp/out/$EPISODE/audio"
+          cp /tmp/np-private/audio_cache/* "/tmp/out/$EPISODE/audio/" || true
+          rm -f "/tmp/out/$EPISODE"/audio/*.wav
+          if [ -f "build/$EPISODE/audio_plan.json" ]; then cp "build/$EPISODE/audio_plan.json" "/tmp/out/$EPISODE/"; ffmpeg -v error -y -i "build/$EPISODE/mix.wav" -b:a 160k "/tmp/out/$EPISODE/mix.mp3"; fi
+          bash scripts/push_media.sh /tmp/out "$EPISODE audio"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: {name: prepared, path: "build/${{ inputs.episode }}/*.*", retention-days: 3}
       - id: p
         run: python -c "import json,os;print('shards='+json.dumps(list(range(int(os.environ['RUNNERS'])))))" >> "$GITHUB_OUTPUT"
   render:
     needs: prepare
+    if: ${{ !inputs.audio_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     strategy: {fail-fast: false, matrix: {shard: "${{ fromJSON(needs.prepare.outputs.shards) }}"}}
@@ -104,3 +119,12 @@ jobs:
           if [ -f final_instagram.mp4 ]; then FILES+=(final_instagram.mp4); fi
           if [ -f subtitles.srt ]; then FILES+=(subtitles.srt); fi
           gh release create "$EPISODE-r$GITHUB_RUN_NUMBER" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --draft --title "$EPISODE ($MODE) for review" --notes "Watch final.mp4. To publish it, run the Publish workflow and type: PUBLISH $EPISODE $CODE"
+      - name: Small copy for review
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          O="/tmp/out/$EPISODE"; B="build/$EPISODE"; mkdir -p "$O"
+          ffmpeg -v error -y -i "$B/final.mp4" -vf scale=720:-2 -c:v libx264 -crf 27 -preset slow -c:a aac -b:a 128k -movflags +faststart "$O/review_$MODE.mp4"
+          ffmpeg -v error -y -i "$B/final.mp4" -vf "fps=1,scale=180:-1,tile=20x9" -frames:v 1 -q:v 4 "$O/sheet_$MODE.jpg"
+          cp "$B/quality.json" "$B/thumbnail.jpg" "$O/"
+          if [ -f "$B/subtitles.srt" ]; then cp "$B/subtitles.srt" "$O/"; fi
+          bash scripts/push_media.sh /tmp/out "$EPISODE $MODE review"

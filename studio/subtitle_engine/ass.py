@@ -110,7 +110,7 @@ def wrap_card(text, width=17):
 
 
 def write(plan, path, cards=(), ends=()):
-    cs = [c for ln in (plan or {"lines": []})["lines"] for c in chunks(words(ln["alignment"], ln["start"]))]
+    cs = [c for ln in (plan or {"lines": []})["lines"] if ln.get("caption", True) for c in chunks(words(ln["alignment"], ln["start"]))]
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
