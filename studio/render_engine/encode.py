@@ -22,7 +22,7 @@ def assemble(ep, frames, out, audio=None, subs=None, width=1080, height=1920, la
         raise RuntimeError(f"{len(gone)} frames are missing (first: {gone[0]}); render again to resume")
     fps, total = ep["video"]["fps"], sum(n for *_, n in timeline(ep))
     dur = total / fps
-    v = [f"scale={width}:{height}:flags=lanczos", GRADE]
+    v = [f"scale={width}:{height}:flags=lanczos", "format=rgb24", GRADE]
     tl = timeline(ep)
     if tl[0][0].get("transition") == "fade_in":
         v.append("fade=t=in:st=0:d=0.5")
