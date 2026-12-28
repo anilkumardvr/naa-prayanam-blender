@@ -6,7 +6,7 @@ An animation studio in code. It turns real memories, told in Telugu, into stylis
 
 *Stills from the fictional demo episode. The character and the village are generated entirely by this repository.*
 
-> **This repository is public.** It holds the engine, a fictional demo and, by their owner's choice, episode scripts. Photographs, voice recordings, raw notes and keys never belong here. See [Privacy](docs/privacy.md).
+> **This repository is public.** It holds the engine, and a fictional demo. Real stories and character designs based on real people are added only with their owner's approval. Photographs, voice recordings, raw notes and keys never belong here. See [Privacy](docs/privacy.md).
 
 ## How it works
 

@@ -147,9 +147,12 @@ def run(a):
         from .subtitle_engine import ass
 
         subs = None
-        if plan and plan["lines"]:
+        cards = ass.titles(ep)
+        if cards or (plan and plan["lines"]):
             subs = out / "subtitles.ass"
-            ass.write_srt(ass.write(plan, subs), out / "subtitles.srt")
+            cs = ass.write(plan, subs, cards)
+            if cs:
+                ass.write_srt(cs, out / "subtitles.srt")
         wav = out / "mix.wav"
         if has_audio and not wav.exists():
             _say("note: audio has not been generated, so this video is silent")

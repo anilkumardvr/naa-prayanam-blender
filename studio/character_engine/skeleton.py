@@ -9,6 +9,7 @@ import numpy as np
 from .sdf import rot
 
 S45 = 0.70710678
+FINGERS = (("index", -0.0195, .043), ("middle", -0.0065, .049), ("ring", 0.0065, .047), ("pinky", 0.0190, .037))
 
 
 def bones():
@@ -23,6 +24,8 @@ def bones():
         "neck": ("chest", (0, 0.01, 0.875), (0, 0.005, 0.95)),
         "head": ("neck", (0, 0.005, 0.95), (0, 0, 1.22)),
     }
+    b["hair"] = ("head", (0, 0.01, 1.10), (0, 0.01, 1.30))
+    b["hem"] = ("hips", (0, 0, 0.64), (0, 0, 0.51))
     for s, m in (("L", 1), ("R", -1)):
         f = np.array([m, 1, 1])
         b[f"shoulder.{s}"] = ("chest", f * (0.03, 0.005, 0.85), f * sh)
@@ -31,6 +34,9 @@ def bones():
         b[f"hand.{s}"] = (f"forearm.{s}", f * wr, f * (wr + d * 0.055))
         b[f"fingers.{s}"] = (f"hand.{s}", f * (wr + d * 0.055), f * (wr + d * 0.105))
         b[f"thumb.{s}"] = (f"hand.{s}", f * (wr + d * 0.015 + (0, -0.02, 0)), f * (wr + d * 0.05 + (0, -0.045, 0)))
+        for name, y, L in FINGERS:
+            k, t = wr + d * (0.054 + L * 0.5) + (0, y * 1.1, 0), wr + d * (0.054 + L) + (0, y * 1.14, 0)
+            b[f"{name}.{s}"] = (f"fingers.{s}", f * k, f * t)
         b[f"thigh.{s}"] = ("hips", f * (0.06, 0, 0.56), f * (0.066, -0.006, 0.315))
         b[f"shin.{s}"] = (f"thigh.{s}", f * (0.066, -0.006, 0.315), f * (0.068, 0.012, 0.075))
         b[f"foot.{s}"] = (f"shin.{s}", f * (0.068, 0.012, 0.075), f * (0.072, -0.085, 0.02))
@@ -68,6 +74,7 @@ class Pose:
         'ankle.L' / 'ankle.R' -> world (x, y, z, pitch, yaw) IK targets (optional);
         'hand_ik.L' -> world (x, y, z, weight) (optional)."""
         b, G, P, R = self.b, {}, {}, {}
+        ch = dict(ch)
         rx = ch.get("root", (0, 0, 0, 0))
         root = rot(rz=rx[3])
         org = np.array(rx[:3], float)
@@ -82,6 +89,11 @@ class Pose:
             G[n] = G[par] @ local
             R[n] = local
             side = n[-1]
+            if n == "head":  # targets given on the face (eyes, chin) follow the head wherever it goes
+                for q in "LR":
+                    f = ch.get(f"face_ik.{q}")
+                    if f is not None and f[3] > 0:
+                        ch[f"hand_ik.{q}"] = (*(P[n] + G[n] @ (np.asarray(f[:3], float) - h)), f[3])
             if n.startswith("thigh") and f"ankle.{side}" in ch:
                 self._leg(side, ch[f"ankle.{side}"], G, P, R)
             elif n.startswith("shin") and f"ankle.{side}" in ch:
@@ -122,12 +134,10 @@ class Pose:
         fk = G[a]
         fk_fore = fk @ R.get(k, np.eye(3))
         mid, tip, h1, h2, h3 = self._chain(a, k, f, None, np.array(t[:3], float), pole, G, P)
-        rest = np.array([0.0, 1.0, 0.0])
-        n = np.cross(mid - P[a], tip - mid)
-        n = n / (np.linalg.norm(n) + 1e-9)
-        bendaxis = -n * m if (n @ (body @ np.array([0, 1.0, 0]))) < 0 else n * m
-        ik = _frame(mid - P[a], bendaxis) @ _frame(h2 - h1, rest).T
-        ikf = _frame(tip - mid, bendaxis) @ _frame(h3 - h2, rest).T
+        # An elbow only bends forward. Tying the twist to that direction keeps the arm continuous for any target.
+        flex = np.array([0.0, -1.0, 0.0])
+        ik = _frame(mid - P[a], tip - mid) @ _frame(h2 - h1, flex).T
+        ikf = _frame(tip - mid, P[a] - mid) @ _frame(h3 - h2, flex).T
         G[a] = slerp(fk, ik, w)
         R[a] = G[f"shoulder.{s}"].T @ G[a]
         self._fore = slerp(fk_fore, ikf, w)

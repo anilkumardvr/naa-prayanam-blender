@@ -39,9 +39,10 @@ class Stage:
                     self.cast[a["character"]] = c = Character(load_character(a["character"]), colls["CAST"])
                     c.solver = Pose(c.skeleton)
         speech = speech or {}
-        self.perf = {(s["id"], a["character"]): Performance(a, s["duration"], seed, speech.get((s["id"], a["character"]))) for s, _, _ in self.shots for a in s.get("actors", [])}
+        self.perf = {(s["id"], a["character"]): Performance(a, s["duration"], seed, speech.get((s["id"], a["character"])), self.cast[a["character"]].spec.get("motion")) for s, _, _ in self.shots for a in s.get("actors", [])}
         self.kites = {(s["id"], i): props.Kite(colls["PROPS"], p, f"{s['id']}_{i}") for s, _, _ in self.shots for i, p in enumerate(s.get("props", []))}
         self.air = props.Atmosphere(colls["PROPS"], seed)
+        self.rain = props.Rain(colls["PROPS"], seed) if key[1] == "rain" else None
         cam = bpy.data.cameras.new("camera")
         self.cam = sc.camera = bpy.data.objects.new("camera", cam)
         cam.clip_end = 400
@@ -70,6 +71,10 @@ class Stage:
         g = (frame - 1) / self.fps
         self.air.pose(g)
         props.sway(self.handles.get("sway", []), g)
+        for f in self.handles.get("animate", []):
+            f(g)
+        if self.rain:
+            self.rain.pose(g)
         self._camera(s, t)
         return s, t
 
@@ -113,6 +118,12 @@ class Stage:
         pos, look, lens = cameras.camera_at(spec, t, s["duration"], subj, k)
         q = (Vector(look) - Vector(pos)).to_track_quat("-Z", "Y")
         self.cam.location, self.cam.rotation_quaternion, self.cam.data.lens = pos, q, lens
+        d = self.cam.data.dof
+        stop = spec.get("fstop", cameras.FSTOP.get(spec["template"], 0))
+        d.use_dof = stop > 0
+        if stop:
+            aim = np.asarray(subj(t)) + (0, 0, 1.02 * k)
+            d.aperture_fstop, d.focus_distance = stop, max(float(np.linalg.norm(np.asarray(pos) - aim)) - 0.08 + spec.get("focus_shift", 0.0), 0.2)
         # soft key fill rides near camera so that faces read even against a bright sky
         head = np.asarray(subj(t)) + (0, 0, 1.05 * k)
         d = np.asarray(pos) - head

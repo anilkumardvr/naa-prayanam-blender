@@ -31,8 +31,10 @@ def configure(scene, mode):
         c.samples, c.use_adaptive_sampling, c.adaptive_threshold = m["samples"], True, m.get("noise_threshold", 0.05)
         c.adaptive_min_samples = m.get("min_samples", 6)
         c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
-        c.denoising_prefilter, c.denoising_input_passes = "FAST", "RGB_ALBEDO_NORMAL"
+        c.denoising_prefilter, c.denoising_input_passes = "ACCURATE", "RGB_ALBEDO_NORMAL"  # keeps blurred leaves free of grain
         c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = 3, m.get("diffuse_bounces", 1), 1, 2, 6
+        c.use_light_tree = False  # only a sun and one soft fill: the light tree cost 40% more time for the same picture
+        c.denoising_quality = "BALANCED"
         c.caustics_reflective = c.caustics_refractive = False
         c.sample_clamp_indirect = 3
         c.seed = 7

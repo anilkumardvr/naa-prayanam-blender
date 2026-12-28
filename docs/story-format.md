@@ -14,7 +14,7 @@ A voice memo can be transcribed with `memory.transcribe` (uses ElevenLabs credit
   description: He stops. Something overhead catches his eye.
   duration: 3.75
   environment: village_lane
-  lighting: sunset            # sunrise daylight sunset night indoor nostalgic
+  lighting: sunset            # see the table below
   camera: {template: push_in, yaw: 24, lens: 58}
   actors:
     - character: demo_boy
@@ -35,10 +35,17 @@ A line with `character` moves that character's lips. Without it, the line is nar
 
 | | Available now |
 |---|---|
-| Clips | walk, look, wave, nod, think, anticipate (breathing, blinking and eye darts are automatic) |
-| Emotions | neutral, happy, joy, wonder, sad, thinking, angry |
-| Cameras | establishing, wide, medium, close_up, reaction, push_in, tracking, over_shoulder |
+| Clips | walk, run, sit, look, wave, nod, think, laugh, cry, anticipate (breathing, blinking and eye darts are automatic) |
+| Emotions | neutral, happy, joy, wonder, curious, sad, worried, thinking, angry |
+| Cameras | establishing, wide, medium, close_up, extreme_close_up, reaction, push_in, tracking, side_tracking, over_shoulder, low_angle, pov, reveal |
+| Light and weather | sunrise, daylight, afternoon, sunset, night, nostalgic, cloudy, rain, indoor |
 | Environments | village_lane |
 | Transitions | cut; fade in at the start; fade out at the end |
+
+**Focus.** Close shots blur the background. Set `fstop` (0 keeps everything sharp) or `focus_shift`.
+
+**Title.** `title_card: {text: "...", subtitle: "...", at: 0.5, y: 0.25}` on a shot fades a title in.
+
+**Screenplay notes.** The optional `story` block records time period, age, location, people, summary, emotional theme, beginning, turning point and conclusion. Facts only.
 
 Full rules: [`schemas/episode.schema.json`](../schemas/episode.schema.json). Working example: [`demo_kite.yaml`](../examples/episodes/demo_kite.yaml).

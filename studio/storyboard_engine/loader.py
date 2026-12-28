@@ -71,8 +71,8 @@ def validate(ep, *, public=False):
             out.append(f"{w}: camera subject '{sub}' is not in the shot")
         for a in s.get("actors", []):
             for k in a.get("actions", []):
-                if k["clip"] == "walk" and ("to" not in k or k.get("end", s["duration"]) <= k.get("start", 0)):
-                    out.append(f"{w}: walk needs 'to' and end > start")
+                if k["clip"] in ("walk", "run") and ("to" not in k or k.get("end", s["duration"]) <= k.get("start", 0)):
+                    out.append(f"{w}: walk and run need 'to' and end > start")
         for ln in s.get("lines", []):
             if ln.get("character") and ln["character"] not in on:
                 out.append(f"{w}: speaking character '{ln['character']}' is not on screen")

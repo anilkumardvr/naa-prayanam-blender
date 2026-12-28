@@ -80,7 +80,7 @@ class Proportions:
     def skeleton(self):
         out = {}
         for n, (par, h, t) in bones().items():
-            f = self.head if n == "head" else self.arm if n.split(".")[0] in ("upper_arm", "forearm", "hand", "fingers", "thumb") else self.body
+            f = self.head if n in ("head", "hair") else self.arm if n.split(".")[0] in ("upper_arm", "forearm", "hand", "fingers", "thumb", "index", "middle", "ring", "pinky") else self.body
             h2, t2 = f(h), f(t)
             if n == "neck":
                 t2 = self.neck
@@ -95,6 +95,7 @@ class Proportions:
 
     def retarget(self, ch):
         """Clips are authored on the child; scale ground contact and reach to this body."""
+        from ..animation_engine.clips import roll
         from .sdf import rot
 
         c = dict(ch)
@@ -107,8 +108,12 @@ class Proportions:
             if a is not None:
                 q = R.T @ (np.array([a[0], a[1], 0]) - (root[0], root[1], 0))
                 q[0] *= self.lat_k
+                q[1] -= (self.p["foot"] - 1) * roll(a[3])[0]  # bigger feet pivot further forward
                 w = R @ q + (root[0], root[1], 0)
                 c[f"ankle.{s}"] = (w[0], w[1], root[2] + (a[2] - root[2]) * self.p["foot"], a[3], a[4])
+            e = c.get(f"face_ik.{s}")
+            if e is not None:
+                c[f"face_ik.{s}"] = (*self.head(np.asarray(e[:3], float)), e[3])
             h = c.get(f"hand_ik.{s}")
             if h is not None:
                 w = R @ self.head(R.T @ (np.asarray(h[:3], float) - root[:3])) + root[:3]

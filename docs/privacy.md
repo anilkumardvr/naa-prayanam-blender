@@ -2,7 +2,7 @@
 
 Everything in this repository is public: files, history, workflow inputs, logs and artifacts.
 
-On 28 December 2026 the owner chose to keep his own episode scripts here instead of in a private repository. That means anyone can read a story before its video is out.
+**The default is private.** Memories, storyboards of real events, reference photos, character designs based on real people and their previews stay outside this repository until the owner approves each one.
 
 - A real story is accepted only with `public_release: true` and `facts_confirmed: true`.
 - **Never here:** photographs, voice recordings, raw notes, keys. `.gitignore` blocks the usual names.

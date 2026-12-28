@@ -31,3 +31,14 @@ def test_finished_video_keeps_the_colours_of_the_frames(tmp_path, fade, at):
             continue
         assert abs((got[1] - got[0]) - (c[1] - c[0])) < 16 and abs((got[2] - got[1]) - (c[2] - c[1])) < 16, (c, got)
         assert abs(got.mean() - np.mean(c)) < 26, (c, got)
+
+
+def test_title_card_is_timed_and_safe(tmp_path):
+    from studio.subtitle_engine import ass
+
+    ep = {"video": {"fps": 24}, "shots": [{"id": "a", "duration": 2.0}, {"id": "b", "duration": 3.0, "title_card": {"text": "\u0c28\u0c3e {x}", "at": 0.5}}]}
+    cards = ass.titles(ep)
+    assert cards[0][2:4] == (2.5, 5.0)
+    ass.write(None, tmp_path / "t.ass", cards)
+    line = [x for x in (tmp_path / "t.ass").read_text("utf-8").splitlines() if ",Title," in x][-1]
+    assert line.startswith("Dialogue: 1,0:00:02.50,0:00:05.00") and "{x}" not in line

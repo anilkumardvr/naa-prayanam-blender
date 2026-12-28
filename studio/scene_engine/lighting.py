@@ -9,8 +9,14 @@ from .materials import _math, _mix, rgba, set_haze
 
 # sun: colour, energy, azimuth (deg from +Y toward +X), elevation | sky: zenith, middle, horizon, cloud lit/shade
 PRESETS = {
+    "afternoon": dict(sun="#ffe6bd", e=5.0, az=60, el=40, size=0.9, zen="#4a8fd0", mid="#a6d0e6", hor="#f3ead0", cloud="#fffaf0", shade="#c3ccd8", amb=0.95,
+                      fill="#ffeeda", fill_e=20, haze="#e9ddc4", near=12, far=110, dens=0.62, glow=0.3),
+    "cloudy": dict(sun="#e8ecf2", e=1.5, az=40, el=55, size=14.0, zen="#8f9eae", mid="#b4bfc8", hor="#d6dad8", cloud="#d9dee2", shade="#8b97a4", amb=1.25,
+                   fill="#eef2f6", fill_e=20, haze="#c4ccd0", near=6, far=75, dens=0.80, glow=0.0),
+    "rain": dict(sun="#cfd8e4", e=0.8, az=40, el=60, size=20.0, zen="#66727f", mid="#87929d", hor="#a5adb0", cloud="#97a2ac", shade="#5f6a76", amb=1.05,
+                 fill="#e2e8f0", fill_e=22, haze="#98a3a9", near=4, far=48, dens=0.88, glow=0.0),
     "sunset": dict(sun="#ffb066", e=5.6, az=11, el=25, size=1.6, zen="#5f7fae", mid="#e9a878", hor="#ffd58c", cloud="#ffe0b0", shade="#c98a8c", amb=0.95,
-                   fill="#ffd9b8", fill_e=44, haze="#f6bd86", near=9, far=95, dens=0.80, glow=1.5),
+                   fill="#ffdcbf", fill_e=62, haze="#f6bd86", near=9, far=95, dens=0.80, glow=1.5),
     "sunrise": dict(sun="#ffc890", e=4.4, az=-48, el=14, size=2.0, zen="#7fa6cf", mid="#f0c4a8", hor="#ffe6bd", cloud="#fff0d8", shade="#d8a9a8", amb=0.95,
                     fill="#e8e0ff", fill_e=26, haze="#f7d9bd", near=6, far=70, dens=0.86, glow=1.1),
     "daylight": dict(sun="#fff0d8", e=4.6, az=150, el=52, size=0.8, zen="#4f93d2", mid="#9ccbea", hor="#dff0f2", cloud="#ffffff", shade="#bccbdc", amb=0.95,

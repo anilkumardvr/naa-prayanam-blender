@@ -50,7 +50,7 @@ def add(dst, src, w=1.0):
 
 def stand():
     """Relaxed base: arms hang from the sculpted A-pose with soft elbows and curled fingers."""
-    c = {"spine": (0.03, 0, 0), "chest": (-0.02, 0, 0), "neck": (0.05, 0, 0), "head": (-0.06, 0, 0)}
+    c = {"hips": (0, 0, 0), "hips_loc": (0, 0, 0), "root": (0, 0, 0, 0), "spine": (0.03, 0, 0), "chest": (-0.02, 0, 0), "neck": (0.05, 0, 0), "head": (-0.06, 0, 0)}
     for s, m in (("L", 1), ("R", -1)):
         c[f"shoulder.{s}"] = (0, m * 0.06, 0)
         c[f"upper_arm.{s}"] = (0.04, m * 0.60, 0)
@@ -75,8 +75,9 @@ def blink(t, times, dur=0.17):
     return {"face:lid:blink": b}
 
 
-def auto_blinks(duration, seed=0, first=0.8):
-    r, t, out = np.random.default_rng(seed), first, []
+def auto_blinks(duration, seed=0, first=None):
+    r = np.random.default_rng(seed)
+    t, out = r.uniform(0.35, 2.6) if first is None else first, []
     while t < duration:
         out.append(t)
         if r.random() < 0.18:
@@ -85,23 +86,45 @@ def auto_blinks(duration, seed=0, first=0.8):
     return out
 
 
-class Walk:
-    """Path-driven walk with world-locked planted feet (no sliding by construction)."""
+MOTION = dict(bounce=1.0, arms=1.0, twist=1.0, sway=1.0, lift=1.0, lean=0.0, head=1.0, lag=1.0, chest=0.0, elbow=0.0, phase=0.0, idle=1.0, skip=0.0)
+# How each life stage moves. A character's YAML picks one with `motion: {style: ...}` and may override any number.
+STYLES = {
+    "playful": dict(bounce=1.75, arms=1.30, twist=1.25, sway=1.25, lift=1.45, lean=0.03, head=1.7, elbow=-0.25, idle=1.6, skip=0.35, lag=1.25),
+    "schoolboy": dict(bounce=1.05, arms=0.92, twist=1.0, sway=1.05, lift=1.0, lean=0.05, head=1.0, chest=0.05, idle=1.0),
+    "composed": dict(bounce=0.72, arms=0.72, twist=0.82, sway=0.70, lift=0.86, lean=-0.01, head=0.55, chest=-0.06, elbow=-0.05, idle=0.7, lag=0.9),
+}
+ANKLE, BALL, HEEL = 0.075, 0.075, 0.030  # ankle height; ball ahead of and heel behind the ankle
 
-    def __init__(self, start, end, t0, t1, stride=0.40, scale=1.0, bounce=1.0, first="L"):
+
+def motion(spec=None):
+    spec = dict(spec or {})
+    return {**MOTION, **STYLES.get(spec.pop("style", ""), {}), **spec}
+
+
+def roll(pitch):
+    """Ankle shift (forward, up) when the foot pivots about the ball (heel up) or the heel (toes up)."""
+    a = abs(pitch)
+    arm = BALL if pitch > 0 else -HEEL
+    c, s = math.cos(a), math.sin(a)
+    return arm - (arm * c - (ANKLE * s if pitch > 0 else -ANKLE * s)), ANKLE * c + abs(arm) * s - ANKLE
+
+
+class Walk:
+    """Path-driven walk with world-locked planted feet (no sliding by construction) and a personal style."""
+
+    def __init__(self, start, end, t0, t1, stride=0.40, style=None):
         self.a, self.b = np.array(start, float), np.array(end, float)
         d = self.b - self.a
         self.len = float(np.linalg.norm(d))
         self.dir = d / self.len
         self.yaw = math.atan2(self.dir[0], -self.dir[1])
-        self.t0, self.t1, self.bounce = t0, t1, bounce
-        self.n = max(2, round(self.len / (stride / 2)))  # steps
+        self.t0, self.t1, self.m = t0, t1, motion(style)
+        self.n = max(2, round(self.len / (stride / 2)))
         self.half = self.len / self.n
-        self.first = first
-        self.scale = scale
+        self.first = "L" if self.m["phase"] < 0.5 else "R"
 
     def progress(self, t):
-        """Distance along the path: constant speed with a short ease in/out."""
+        """Distance along the path: steady speed with a short ease in and out."""
         T = self.t1 - self.t0
         x = min(max((t - self.t0) / T, 0), 1)
         r = 0.16
@@ -117,7 +140,7 @@ class Walk:
     def foot(self, side, s):
         """(distance along path, lift, pitch). A foot supports the body from 0.6 step ahead to 0.6 behind."""
         h, r = self.half, 0.6
-        lead = 1 if side == self.first else 0  # the leading foot takes the first step
+        lead = 1 if side == self.first else 0
         n = math.floor((s / h - lead + r) / 2)
         p0, p1 = (lead + 2 * n) * h, (lead + 2 * n + 2) * h
         a, b = max(p0 + r * h, 0.0), min(p1 - r * h, self.len)
@@ -127,37 +150,76 @@ class Walk:
         x = min(max((s - a) / (b - a), 0), 1)
         d = q0 + (q1 - q0) * (0.6 * x * x * (3 - 2 * x) + 0.4 * x)
         size = min((q1 - q0) / (2 * h), 1)
-        lift = (0.058 * math.sin(math.pi * x ** 0.8) if 0 < x < 1 else 0.0) * size
-        before = ease(s, a - 0.45 * h, a) if a > 0 else 0.0  # heel peels off the ground
-        off = ease(x, 0.0, 0.25) * (1 - ease(x, 0.25, 0.65)) if a <= 0 else (before if x <= 0 else 1 - ease(x, 0.0, 0.5))  # from standing, peel gently
-        toe = off * 0.60
-        strike = pulse(x, 0.45, 0.45, 1.0, 1.0) * 0.30 * (1 - ease(s, b, b + 0.35 * h)) if x > 0 else 0.0
-        return d, max(lift, 0.0), (toe - strike) * size
+        lift = (0.050 * self.m["lift"] * math.sin(math.pi * x ** 0.8) if 0 < x < 1 else 0.0) * size
+        before = ease(s, a - 0.50 * h, a) if a > 0 else 0.0
+        off = ease(x, 0.0, 0.25) * (1 - ease(x, 0.25, 0.65)) if a <= 0 else (before if x <= 0 else 1 - ease(x, 0.0, 0.55))
+        # toes stay up through contact, then the sole rolls down onto the ground during the next part of the stride
+        landed = ease(s, p0 - r * h, p0 - r * h + 0.30 * h) if p0 > 0 and x <= 0 else 1.0
+        up = ease(x, 0.45, 0.92) if x > 0 else (1 - landed)
+        return d, max(lift, 0.0), (off * 0.66 - up * 0.34 * (0.8 + 0.2 * self.m["lift"])) * size
 
     def at(self, t):
-        s = self.progress(t)
+        m, s = self.m, self.progress(t)
         speed = (self.progress(t + 0.02) - self.progress(t - 0.02)) / 0.04
         w = min(speed / (self.len / (self.t1 - self.t0)), 1.15)
-        ph = s / self.half * math.pi  # one step per pi
-        lead = 0 if self.first == "L" else math.pi  # phase of the leading leg
-        sw = math.sin(ph + lead - 0.5)
-        lag = math.sin(ph + lead - 1.05)
+        ph = s / self.half * math.pi + (0 if self.first == "L" else math.pi)
+        irregular = 1 + 0.10 * drift(t, 17 + int(100 * m["phase"]), 0.4)  # no two strides are identical
+        sw, lag = math.sin(ph - 0.5), math.sin(ph - 0.5 - 0.55 * m["lag"])
+        late = math.sin(ph - 0.5 - 1.15 * m["lag"])
         p = self.a + self.dir * s
-        bob = -0.010 + 0.011 * math.cos(2 * ph + 0.5)
+        hop = m["skip"] * max(math.sin(ph + 0.35), 0) ** 2  # a small skip on every other step
+        down = math.cos(2 * ph + 0.5)
+        k, tw, hd, ar = w * irregular, m["twist"], m["head"], m["arms"]
         c = {"root": (p[0], p[1], p[2] if len(p) > 2 else 0, self.yaw),
-             "hips_loc": (0.011 * math.sin(ph + lead + 0.3) * w, -0.012 * w, (bob * self.bounce - 0.004) * w),
-             "hips": (0.05 * w, 0.045 * math.sin(ph + lead + 0.2) * w, -0.11 * sw * w), "spine": (0.05 * w, -0.03 * math.sin(ph + lead) * w, 0.08 * sw * w),
-             "chest": (0, -0.03 * math.sin(ph + lead) * w, 0.11 * lag * w), "neck": (-0.04 * w, 0, -0.04 * sw * w),
-             "head": (-0.05 * w + 0.02 * math.cos(2 * ph) * w, 0.02 * sw * w, -0.05 * lag * w),
-             "upper_arm.L": (0.45 * lag * w, 0, 0), "upper_arm.R": (-0.45 * lag * w, 0, 0),
-             "forearm.L": (min(0.42 * lag - 0.22, 0.12) * w, 0, 0), "forearm.R": (min(-0.42 * lag - 0.22, 0.12) * w, 0, 0),
-             "hand.L": (0.16 * math.sin(ph + lead - 1.6) * w, 0, 0), "hand.R": (-0.16 * math.sin(ph + lead - 1.6) * w, 0, 0)}
-        n = np.array([math.cos(self.yaw), math.sin(self.yaw)])
-        for side, m in (("L", 1), ("R", -1)):
+             "hips_loc": (0.013 * math.sin(ph + 0.3) * m["sway"] * k, -0.012 * w, (-0.012 + 0.0105 * down * m["bounce"] + 0.022 * hop) * w),
+             "hips": ((0.04 + m["lean"]) * w, 0.055 * math.sin(ph + 0.2) * m["sway"] * k, -0.12 * sw * tw * k),
+             "spine": ((0.05 + m["lean"]) * w, -0.045 * math.sin(ph) * m["sway"] * k, 0.09 * sw * tw * k),
+             "chest": (m["chest"] + 0.012 * math.cos(2 * ph - 0.3) * w, -0.03 * math.sin(ph) * m["sway"] * k, 0.12 * lag * tw * k),
+             "neck": (-(0.04 + m["lean"]) * w - 0.5 * m["chest"], 0.02 * math.sin(ph - 0.4) * hd * w, -0.05 * sw * tw * w),
+             "head": (-(0.05 + m["lean"]) * w - 0.5 * m["chest"] + 0.022 * math.cos(2 * ph - 0.5) * hd * w, 0.028 * lag * hd * k, -0.05 * lag * tw * w)}
+        for side, g in (("L", 1), ("R", -1)):
+            a, f, h = g * lag, g * math.sin(ph - 0.5 - 0.95 * m["lag"]), g * late
+            c[f"shoulder.{side}"] = (0.06 * a * ar * w, 0, -g * 0.05 * a * ar * w)
+            c[f"upper_arm.{side}"] = ((0.44 * a - 0.05) * ar * k, g * 0.04 * ar * w, 0)
+            c[f"forearm.{side}"] = ((min(0.40 * f - 0.24, 0.12) * ar + m["elbow"]) * w, 0, 0)
+            c[f"hand.{side}"] = (0.20 * h * ar * w, 0, 0)
             d, z, pitch = self.foot(side, s)
-            q = self.a[:2] + self.dir[:2] * d + n * m * 0.052
-            heel_up = max(pitch, 0) * 0.075
-            c[f"ankle.{side}"] = (q[0], q[1], 0.075 + z + heel_up + (self.a[2] if len(self.a) > 2 else 0), pitch, self.yaw + m * 0.09)
+            fwd, up = roll(pitch)
+            n = np.array([math.cos(self.yaw), math.sin(self.yaw)])
+            q = self.a[:2] + self.dir[:2] * (d + fwd) + n * g * 0.050
+            c[f"ankle.{side}"] = (q[0], q[1], ANKLE + z + up + (self.a[2] if len(self.a) > 2 else 0), pitch, self.yaw + g * 0.10)
+        return c
+
+
+class Run(Walk):
+    """Faster gait with a flight phase, forward lean and bent, driving arms."""
+
+    def foot(self, side, s):
+        h = self.half
+        lead = 1 if side == self.first else 0
+        r = 0.34  # short support: both feet are off the ground in between
+        n = math.floor((s / h - lead + r) / 2)
+        p0, p1 = (lead + 2 * n) * h, (lead + 2 * n + 2) * h
+        a, b = max(p0 + r * h, 0.0), min(p1 - r * h, self.len)
+        q0, q1 = min(max(p0, 0.0), self.len), min(max(p1, 0.0), self.len)
+        if q1 - q0 < 1e-6 or b - a < 1e-6:
+            return q0, 0.0, 0.0
+        x = min(max((s - a) / (b - a), 0), 1)
+        size = min((q1 - q0) / (2 * h), 1)
+        d = q0 + (q1 - q0) * (0.75 * x * x * (3 - 2 * x) + 0.25 * x)
+        before = ease(s, a - 0.4 * h, a) if a > 0 else 0.0
+        off = ease(x, 0, 0.2) * (1 - ease(x, 0.4, 0.8)) if a <= 0 else (before * 0.7 if x <= 0 else 0.7 + 0.5 * pulse(x, 0, 0.25, 0.05, 0.35) - 0.7 * ease(x, 0.3, 0.85))
+        return d, 0.17 * math.sin(math.pi * x ** 0.75) * size if 0 < x < 1 else 0.0, off * size
+
+    def at(self, t):
+        c = super().at(t)
+        s = self.progress(t)
+        speed = (self.progress(t + 0.02) - self.progress(t - 0.02)) / 0.04
+        w = min(speed / (self.len / (self.t1 - self.t0)), 1.1)
+        ph = s / self.half * math.pi + (0 if self.first == "L" else math.pi)
+        add(c, {"hips_loc": (0, 0, (-0.020 + 0.022 * math.cos(2 * ph + math.pi)) * w), "hips": (0.10 * w, 0, 0), "spine": (0.12 * w, 0, 0), "head": (-0.16 * w, 0, 0)})
+        for side, g in (("L", 1), ("R", -1)):
+            add(c, {f"upper_arm.{side}": (0.35 * g * math.sin(ph - 0.7) * w, 0, 0), f"forearm.{side}": (-1.15 * w, 0, 0), f"fingers.{side}": (0, g * 0.5 * w, 0)})
         return c
 
 
@@ -179,8 +241,10 @@ EMOTIONS = {
     "joy": {"face:mouth:laugh": 0.95, "face:lid:squint": 0.62, "face:brow:up": 0.55, "chest": (-0.07, 0, 0), "head": (-0.05, 0, 0)},
     "wonder": {"face:mouth:surprise": 0.55, "face:lid:wide": 0.85, "face:brow:up": 1.0, "chest": (-0.05, 0, 0)},
     "sad": {"face:mouth:sad": 0.9, "face:lid:sad": 0.8, "face:brow:sad": 0.9, "chest": (0.10, 0, 0), "neck": (0.10, 0, 0), "head": (0.12, 0, 0)},
+    "worried": {"face:mouth:worried": 0.9, "face:brow:worried": 1.0, "face:lid:wide": 0.25, "chest": (0.05, 0, 0), "neck": (0.05, 0, 0), "head": (0.03, 0.05, 0)},
+    "curious": {"face:mouth:vis_oh": 0.22, "face:lid:wide": 0.45, "face:brow:up": 0.65, "head": (-0.02, 0.13, 0), "neck": (0.05, 0, 0)},
     "thinking": {"face:mouth:vis_mm": 0.6, "face:brow:up": 0.4, "face:lid:squint": 0.25, "head": (0, 0.08, 0.10), "gaze": (0.30, 0.25)},
-    "angry": {"face:mouth:sad": 0.5, "face:brow:angry": 0.9, "face:lid:squint": 0.35, "head": (0.05, 0, 0)},
+    "angry": {"face:mouth:sad": 0.62, "face:brow:angry": 1.0, "face:lid:squint": 0.45, "head": (0.07, 0, 0), "chest": (-0.03, 0, 0), "shoulder.L": (0, -0.08, 0), "shoulder.R": (0, 0.08, 0)},
 }
 
 
@@ -221,6 +285,41 @@ def look(t, t0, dur, yaw=0.0, pitch=0.0, out=None):
             "chest": (-pitch * 0.12 * c * k, 0, yaw * 0.15 * c * k)}
 
 
+def laugh(t, t0, t1, amount=1.0):
+    """Whole-body laughter: quick chest bounces that swell and fade, head tipping back."""
+    k = ease(t, t0, t0 + 0.35) * (1 - ease(t, t1 - 0.6, t1)) * amount * (0.75 + 0.25 * drift(t, 61, 0.8))
+    x = TAU * 4.3 * (t - t0)
+    b = math.sin(x)
+    return {"chest": (-0.06 * k + 0.030 * b * k, 0, 0), "spine": (0.05 * k + 0.012 * b * k, 0, 0), "head": (-0.12 * k + 0.030 * math.sin(x - 0.9) * k, 0.05 * k * math.sin(1.7 * t), 0),
+            "shoulder.L": (0, -(0.10 + 0.05 * b) * k, 0), "shoulder.R": (0, (0.10 + 0.05 * b) * k, 0), "hips_loc": (0, 0, 0.004 * b * k),
+            "face:mouth:laugh": 0.95 * k + 0.12 * b * k, "face:lid:squint": 0.75 * k, "face:brow:up": 0.35 * k}
+
+
+def cry(t, t0, t1, amount=1.0):
+    """Hands come up to wipe the eyes; breath catches in uneven sobs."""
+    k = ease(t, t0, t0 + 0.7) * (1 - ease(t, t1 - 0.8, t1)) * amount
+    sob = max(math.sin(TAU * 1.35 * t + 1.3 * math.sin(1.1 * t)), 0) ** 3
+    wipe = math.sin(TAU * 0.8 * t)
+    out = {"spine": (0.12 * k, 0, 0), "chest": ((0.16 - 0.07 * sob) * k, 0, 0), "neck": (0.14 * k, 0, 0), "head": ((0.16 + 0.03 * sob) * k, 0, 0),
+           "face:mouth:sad": 0.9 * k, "face:mouth:vis_aa": 0.22 * sob * k, "face:lid:sad": 0.55 * k, "face:lid:blink": 0.62 * k, "face:brow:sad": 1.0 * k}
+    for s, g in (("L", 1), ("R", -1)):
+        out[f"shoulder.{s}"] = (0, -g * (0.10 + 0.07 * sob) * k, 0)
+        out[f"face_ik.{s}"] = np.array([g * (0.082 + 0.010 * wipe), -0.190, 1.005, 0]) + np.array([0, 0, 0, k])
+        out[f"hand.{s}"] = (-0.35 * k, 0, g * 0.25 * k)
+        out[f"fingers.{s}"] = (0, g * 1.0 * k, 0)
+    return out
+
+
+def sit(t, t0, seat=0.36, settle=0.9):
+    """Lower onto a seat: lean forward first, then the weight drops back. Feet stay where they were."""
+    k = ease(t, t0, t0 + settle)
+    lean = pulse(t, t0 - 0.05, settle * 0.5, 0.0, settle * 0.7)
+    drop = 0.56 - (seat + 0.075)
+    return {"hips_loc": (0, 0.20 * k, -drop * k), "hips": (0.10 * lean - 0.06 * k, 0, 0), "spine": (0.45 * lean + 0.05 * k, 0, 0), "chest": (0.12 * lean + 0.04 * k, 0, 0),
+            "neck": (-0.25 * lean, 0, 0), "head": (-0.20 * lean, 0, 0), "upper_arm.L": (-0.62 * k, -0.06 * k, 0), "upper_arm.R": (-0.62 * k, 0.06 * k, 0),
+            "forearm.L": (-0.62 * k, 0, 0), "forearm.R": (-0.62 * k, 0, 0), "hand.L": (0.35 * k, 0, 0), "hand.R": (0.35 * k, 0, 0)}
+
+
 def anticipate(t, t0, amount=1.0):
     """Tiny dip before a big action, and the rise that follows."""
     d = pulse(t, t0, 0.16, 0.02, 0.22) - 0.6 * pulse(t, t0 + 0.24, 0.18, 0.05, 0.35)
@@ -250,7 +349,7 @@ def normalise_face(ch):
         for k in mouth:
             ch[k] *= 1.05 / tot
     b = min(max(ch.pop("face:lid:blink", 0.0), 0), 1)
-    for k in ("wide", "squint", "sad"):
+    for k in ("wide", "squint", "sad"):  # a blink always wins
         if f"face:lid:{k}" in ch:
             ch[f"face:lid:{k}"] *= 1 - b
     ch["face:lid:blink_half"], ch["face:lid:blink"] = (2 * b, 0.0) if b < 0.5 else (2 - 2 * b, 2 * b - 1)

@@ -72,7 +72,7 @@ class Atmosphere:
         r = self.r = np.random.default_rng(seed + 900)
         sv, sf = G.lathe([(0, 1), (.8, .5), (.8, -.5), (0, -1)], 5)
         self.n = 70
-        self.p = np.stack([r.uniform(-2.2, 2.2, self.n), r.uniform(-1.5, 6, self.n), r.uniform(0.15, 2.6, self.n)], -1)
+        self.p = np.stack([r.uniform(-2.2, 2.2, self.n), r.uniform(1.6, 8, self.n), r.uniform(0.15, 2.6, self.n)], -1)
         self.sc = r.uniform(0.0016, 0.0042, self.n)
         self.ph = r.uniform(0, 6.28, (self.n, 3))
         self.sv, self.sf = sv, sf
@@ -109,3 +109,36 @@ def sway(objs, t):
     for i, e in enumerate(objs):
         e.rotation_euler.x = 0.012 * drift(t, 300 + i, 0.25)
         e.rotation_euler.y = 0.018 * drift(t, 320 + i, 0.22)
+
+
+class Rain:
+    """Slanted streaks that fall continuously, with small splashes on the ground."""
+
+    def __init__(self, coll, seed=0, n=1500):
+        r = np.random.default_rng(seed + 77)
+        self.n, self.p, self.v = n, np.stack([r.uniform(-5, 5, n), r.uniform(-3.5, 13, n), r.uniform(0, 5, n)], -1), r.uniform(6.5, 9.0, n)
+        self.len = r.uniform(0.10, 0.24, n)
+        f = np.arange(n * 4).reshape(n, 4)
+        self.o = G.mesh("rain", self._verts(0), f, flat("NP_Rain", "#dfe8ee", 0.55), coll, smooth=False)
+        self.o.visible_shadow = False
+        ring, rf = G.lathe([(0.7, 0.0), (1.0, 0.25), (1.05, 0.0)], 8)
+        self.m, self.ring = 260, ring
+        self.sp, self.sph = np.stack([r.uniform(-3, 3, self.m), r.uniform(-3, 8, self.m), np.full(self.m, 0.01)], -1), r.uniform(0, 1, self.m)
+        self.rf = rf
+        self.s = G.mesh("splash", *G.scatter(ring, rf, self.sp, np.full(self.m, 0.01), np.zeros(self.m))[:2], flat("NP_Splash", "#d9e2e8", 0.5), coll)
+        self.s.visible_shadow = False
+
+    def _verts(self, t):
+        q = self.p.copy()
+        q[:, 2] = (q[:, 2] - self.v * t) % 5.0
+        d = np.stack([np.full(self.n, 0.10), np.full(self.n, 0.04), np.ones(self.n)], -1) * self.len[:, None]
+        w = np.array([0.0016, 0, 0])
+        return np.stack([q - w, q + w, q + d + w, q + d - w], 1).reshape(-1, 3)
+
+    def pose(self, t):
+        self.o.data.vertices.foreach_set("co", self._verts(t).astype(np.float32).ravel())
+        self.o.data.update()
+        k = (t * 3.1 + self.sph) % 1.0
+        v = G.scatter(self.ring, self.rf, self.sp, np.stack([0.006 + 0.03 * k, 0.006 + 0.03 * k, 0.03 * k * (1 - k) + 0.0005], -1), np.zeros(self.m))[0]
+        self.s.data.vertices.foreach_set("co", v.astype(np.float32).ravel())
+        self.s.data.update()

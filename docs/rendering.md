@@ -3,11 +3,20 @@
 | Mode | Size | Use |
 |---|---|---|
 | draft | 216×384 | motion checks |
-| preview | 540×960 | first review |
-| review | 720×1280 | closer review |
+| preview | 540×960 | first look |
+| review | 810×1440 | private drafts, scaled to 1080×1920 |
 | production | 1080×1920 | final |
-| gpu | 1080×1920 | final, on a machine with a GPU |
-| eevee | 1080×1920 | final, only with a GPU |
+| master | 1080×1920 | final with more samples |
+| gpu / eevee | 1080×1920 | only with a GPU |
+
+**Private draft on your own machine:**
+
+```bash
+E=~/naa-prayanam-private/episodes/<name>.yaml
+python -m studio render $E --mode draft      # check motion first
+python -m studio render $E --mode review
+python -m studio assemble $E && python -m studio qc $E --allow-silent
+```
 
 ## Measured
 
@@ -22,6 +31,8 @@ On 2 CPU cores with no GPU, 28 December 2026:
 | Village set, preview, 8 samples, simpler shaders (current) | 13 s |
 
 | Village set, production, on a GitHub runner with 4 cores | 47 to 86 s, including setup |
+
+**Phase 2 village (1.7 million points, three characters), same 2 cores:** 810×1440 review about 21 s; 1080×1920 production 33 to 41 s. Turning off the light tree cut a 720×1280 frame from 29 to 18 s with no visible change, because there are only two lights.
 
 Halving the samples made no visible difference after denoising.
 

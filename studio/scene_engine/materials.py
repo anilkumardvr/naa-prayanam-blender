@@ -116,7 +116,7 @@ def _pattern(nt, p):
 
 
 def painted(name, base, dark=None, light=None, scale=6.0, stretch=(1, 1, 1), amount=0.55, toon=0.35, rim=0.25, rim_color="#ffd9a0",
-            use_attr=False, haze=True, gloss=0.0, translucent=0.0, coords="Object", glow=0.0, random=0.0, pattern=None):
+            use_attr=False, haze=True, gloss=0.0, translucent=0.0, coords="Object", glow=0.0, random=0.0, pattern=None, bump=None, strands=False, rough=0.38):
     """Main material. `dark`/`light` are the brush tones that break up the base colour."""
     m = bpy.data.materials.get(name)
     if m:
@@ -163,8 +163,30 @@ def painted(name, base, dark=None, light=None, scale=6.0, stretch=(1, 1, 1), amo
         at = N("ShaderNodeAttribute")
         at.attribute_name = "col"
         c = _mix(nt, 1.0, c, at.outputs["Color"], "MULTIPLY")
+    normal = None
+    if strands:  # fine combed hairs along every lock: colour and relief, no extra geometry
+        ua, um, un = N("ShaderNodeAttribute"), N("ShaderNodeMapping"), N("ShaderNodeTexNoise")
+        ua.attribute_name = "puv"
+        um.inputs["Scale"].default_value = (620, 16, 1)
+        un.inputs["Scale"].default_value, un.inputs["Detail"].default_value = 1.0, 1.0
+        L(ua.outputs["Vector"], um.inputs[0]); L(um.outputs[0], un.inputs["Vector"])
+        c = _mix(nt, _math(nt, "MULTIPLY", _math(nt, "SUBTRACT", un.outputs[0], 0.38), 2.4), _mix(nt, 1.0, c, (0.42, 0.40, 0.42, 1), "MULTIPLY"), _mix(nt, 1.0, c, (1.75, 1.60, 1.50, 1), "MULTIPLY"))
+        bp = N("ShaderNodeBump")
+        bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = 0.55, 0.0016
+        L(un.outputs[0], bp.inputs["Height"])
+        normal = bp.outputs[0]
+    elif bump:  # (scale, strength, distance): cloth weave, skin grain, rough plaster
+        bm, bn, bp = N("ShaderNodeMapping"), N("ShaderNodeTexNoise"), N("ShaderNodeBump")
+        bm.inputs["Scale"].default_value = (bump[0],) * 3
+        L(mp.inputs[0].links[0].from_socket, bm.inputs[0])
+        bn.inputs["Scale"].default_value, bn.inputs["Detail"].default_value = 1.0, 1.0
+        L(bm.outputs[0], bn.inputs["Vector"]); L(bn.outputs[0], bp.inputs["Height"])
+        bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = bump[1], bump[2]
+        normal = bp.outputs[0]
     diff = N("ShaderNodeBsdfDiffuse")
     L(c, diff.inputs["Color"])
+    if normal:
+        L(normal, diff.inputs["Normal"])
     sh = diff.outputs[0]
     if toon:
         t, mx = N("ShaderNodeBsdfToon"), N("ShaderNodeMixShader")
@@ -181,7 +203,9 @@ def painted(name, base, dark=None, light=None, scale=6.0, stretch=(1, 1, 1), amo
         sh = mx.outputs[0]
     if gloss:
         g, mx = N("ShaderNodeBsdfGlossy"), N("ShaderNodeMixShader")
-        g.inputs["Roughness"].default_value = 0.38
+        g.inputs["Roughness"].default_value = rough
+        if normal:
+            L(normal, g.inputs["Normal"])
         mx.inputs[0].default_value = gloss
         L(sh, mx.inputs[1]); L(g.outputs[0], mx.inputs[2])
         sh = mx.outputs[0]

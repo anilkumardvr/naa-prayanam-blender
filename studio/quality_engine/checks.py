@@ -93,11 +93,12 @@ def motion_checks(ep):
 
     from ..animation_engine.performance import Performance
     from ..character_engine.skeleton import Pose
+    from ..storyboard_engine.loader import load_character
 
     pose, fps, pops, under = Pose(), ep["video"]["fps"], [], []
     for s in ep["shots"]:
         for a in s.get("actors", []):
-            p, prev = Performance(a, s["duration"], ep["video"].get("seed", 0)), None
+            p, prev = Performance(a, s["duration"], ep["video"].get("seed", 0), motion=load_character(a["character"]).get("motion")), None
             for i in range(round(s["duration"] * fps)):
                 _, G, P = pose.solve(p.at(i / fps))
                 lim = 0.16 * 24 / fps
