@@ -16,7 +16,7 @@ from .storyboard_engine import loader
 def _out(a, ep):
     if a.out:
         return inside(a.out, REPO / "build", private_root())
-    return (REPO / "build" if ep["source"]["kind"] == "fictional_demo" else private_root() / "build") / ep["id"]
+    return (REPO / "build" if ep["source"]["kind"] == "fictional_demo" or ep["source"].get("public_release") else private_root() / "build") / ep["id"]
 
 
 def _client():
@@ -57,7 +57,7 @@ def main(argv=None):
     c = cmd("publish", "publish an approved episode")
     c.add_argument("--platform", choices=["youtube", "instagram"], required=True); c.add_argument("--metadata", required=True); c.add_argument("--confirm", required=True, help='type: PUBLISH <episode id>')
     cmd("repo-check", "secrets and licence checks for CI", ep=False)
-    cmd("credits", "show the live ElevenLabs balance", ep=False)
+    cmd("credits", "show the live ElevenLabs balance", ep=False).add_argument("--quiet", action="store_true", help="only say whether the key works")
     cmd("memory-new", "start a private memory file", ep=False).add_argument("name")
     c = cmd("memory-check", "list what is still missing from a memory", ep=False); c.add_argument("file")
     c = cmd("draft", "draft a storyboard with an approved paid API", ep=False); c.add_argument("file")
@@ -77,7 +77,8 @@ def run(a):
         _say(r)
         return int(any(x["status"] == "fail" for x in r))
     if a.cmd == "credits":
-        _say(_client().subscription())
+        r = _client().subscription()
+        _say("The ElevenLabs key works." if a.quiet else r)
         return 0
     if a.cmd.startswith("memory") or a.cmd == "draft":
         from .story_engine import memory
@@ -162,10 +163,11 @@ def run(a):
 
         cues = [c for ln in plan["lines"] for c in ass.chunks(ass.words(ln["alignment"], ln["start"]))] if plan else []
         prev = {}
-        for d in (REPO / "examples/episodes", private_root() / "episodes"):
+        for d in (REPO / "examples/episodes", REPO / "episodes", private_root() / "episodes"):
             for f in d.glob("*.yaml") if d.exists() else []:
                 o = yaml.safe_load(f.read_text("utf-8"))
-                prev[o["id"]] = o
+                if isinstance(o, dict) and "shots" in o:
+                    prev[o["id"]] = o
         r = report(ep, out / "final.mp4", cues, prev, expect_audio=not a.allow_silent)
         (out / "quality.json").write_text(json.dumps(r, indent=2, ensure_ascii=False), "utf-8")
         for x in r["checks"]:

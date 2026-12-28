@@ -6,13 +6,13 @@ An animation studio in code. It turns real memories, told in Telugu, into stylis
 
 *Stills from the fictional demo episode. The character and the village are generated entirely by this repository.*
 
-> **This repository is public.** It holds the engine and one fictional demo. Real stories, photographs, voices and unpublished videos live in a separate private vault. See [Privacy](docs/privacy.md).
+> **This repository is public.** It holds the engine, a fictional demo and, by their owner's choice, episode scripts. Photographs, voice recordings, raw notes and keys never belong here. See [Privacy](docs/privacy.md).
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  M[Your memory<br/>private vault] --> S[Storyboard YAML<br/>validated]
+  M[Your memory<br/>notes stay private] --> S[Storyboard YAML<br/>validated]
   S --> A[Audio<br/>ElevenLabs, cached]
   A -->|timings| L[Lip sync + subtitles]
   S --> P[Performance<br/>clips blended per frame]

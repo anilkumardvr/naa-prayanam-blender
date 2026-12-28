@@ -41,8 +41,8 @@ def validate(ep, *, public=False):
     if out:
         return out
     src = ep["source"]
-    if public and src["kind"] != "fictional_demo":
-        out.append("source: real personal stories must not be stored or rendered in the public repository")
+    if public and src["kind"] != "fictional_demo" and not src.get("public_release"):
+        out.append("source: a real story needs public_release: true before it can be stored or rendered in the public repository")
     if src["kind"] == "personal_memory":
         if not src.get("memory_ref"):
             out.append("source: personal_memory needs memory_ref, the private file holding your own words")

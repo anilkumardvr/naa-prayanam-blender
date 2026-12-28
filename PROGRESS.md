@@ -8,6 +8,8 @@ Last updated: 28 December 2026
 |---|---|
 | Storyboard schema and validation | rejects unknown fields, unsafe names, unbuilt sets, unconfirmed facts, pending consent |
 | Stylised child character with rig, face shapes, ink outline | rendered in the demo |
+| Three life stages from one body: child, teenager, young adult | rendered; tests for feet, reach and joints at each size |
+| Clothes and hair: patterns, sleeves, trousers, shoes, four hair styles | rendered |
 | Village lane at sunset | rendered in the demo |
 | walk, look, wave, think, anticipate, breathing, blinking | demo and test stills; automatic checks for sliding feet and joint jumps |
 | Emotions: neutral, happy, wonder, joy, sad, angry, thinking | rendered |
@@ -23,12 +25,12 @@ Last updated: 28 December 2026
 
 - nod clip in motion; tracking camera; indoor lighting (there is no indoor set yet)
 - ElevenLabs with a real key; real Telugu lip sync
-- Private episode and publishing workflows (linted, never run)
+- Episode and publishing workflows (linted, never run)
 - macOS and GPU rendering
 
 ## Known limits
 
-- One character age, one environment. The demo is a **proof of concept**, not the final standard.
+- Three character ages, one environment. The demo is a **proof of concept**, not the final standard.
 - Hair and clothes do not move on their own. Hands have one finger bone each, so detailed gestures are not possible.
 - Characters cannot touch yet: no hugging, holding or sitting. Running and crying are also missing.
 - A strongly bent arm can poke slightly through the sleeve.
@@ -37,8 +39,8 @@ Last updated: 28 December 2026
 
 ## Roadmap
 
-1. **Proof of concept**: the 12-second demo. *Waiting for review.*
-2. **Character studio.** Needs reference photos (shared privately). Main character at school age first, then the other ages. Previews before anything is final.
+1. **Proof of concept**: the 12-second demo. *Approved 28 December 2026.*
+2. **Character studio.** *Drafts of three ages made; waiting for approval before they are added here.*
 3. **Voice.** One real Telugu line end to end, with lip sync checked by eye.
 4. **More to act with.** sit, run, talk gestures, hold, hug; school classroom and house interior; cloth and hair follow-through.
 5. **First episode**, 60-90 seconds, from a memory you provide.

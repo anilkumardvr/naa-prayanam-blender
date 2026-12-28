@@ -8,19 +8,18 @@ An upload needs all of these:
 2. You approved this exact video and this exact metadata. Changing either voids the approval.
 3. The platform is `enabled` in `config/publishing.yaml`, with the new channel's `account_id`.
 4. The platform confirms the credentials belong to that account, and it is not in `never_publish_to`. **Add your older channels' IDs there.**
-5. You type `PUBLISH ep_001` and approve the `publication` environment.
+5. You type the line from the draft release, such as `PUBLISH ep_001 1a2b3c4d5e6f`, and approve the `publication` environment. The code comes from the video itself, so it cannot approve a different one.
 
 Each upload is recorded before it starts. An interrupted one resumes the same upload session. If the outcome is unknown, the studio stops and asks you to look, because a repeat is worse than a delay.
 
 ## Approving
 
-```bash
-python -m studio approve <episode> --out <folder> --reviewer "Anil" --metadata <file> --yes-to-all-human-checks
-gh release upload ep_001-r12 <folder>/approval.json --repo <your vault>
-```
+1. **Render episode** creates a draft release. Watch `final.mp4` and read `quality.json`.
+2. Write `episodes/ep_001.meta.yaml`, shown below.
+3. Run **Publish approved episode** with the tag and the line from the release. Typing it confirms that you reviewed truth, people, acting, wording and sound.
 
 ```yaml
-# metadata/ep_001.yaml
+# episodes/ep_001.meta.yaml
 title: "..."
 description: "..."
 tags: [telugu]

@@ -10,7 +10,9 @@ A character is a YAML design (`config/characters/`) plus sculpted parts (`charac
 
 To change the design, edit the palette and wardrobe in the YAML. For a new body or face, add part functions in `body.py`. For someone based on a real person, keep the YAML in the private folder and get their consent.
 
-**Life stages.** Only the school-age child exists. Other ages need their own proportions, clothes and hair, while keeping the same eye shape, brows, nose and hair pattern. That work starts from your reference photos.
+**Life stages.** Every part is sculpted once, then `proportions` in the YAML ages it: leg, torso, arm, shoulders, head and so on. The same map moves the mesh, skeleton and face, so clips and expressions work at every age. `face` holds the features that keep one person recognisable (nose, jaw, brows, lids, lips, stubble).
+
+**Wardrobe.** `top`: shirt or henley. `sleeve`: short, rolled or long. `bottom`: shorts or trousers. `feet`: sandals, shoes or bare. `pattern`: stripes, plaid or dots, which follow the cloth. `hair.style`: cropped, fluffy, long_fringe or quiff.
 
 ## Rig
 

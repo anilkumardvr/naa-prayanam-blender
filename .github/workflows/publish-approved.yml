@@ -1,12 +1,13 @@
-# Manual only. Needs: a typed confirmation, an approval file that matches the exact video, a platform switched on in
-# config/publishing.yaml, credentials that belong to the new channel, and approval of the "publication" environment.
+# Manual only. The typed code is taken from the exact video you reviewed, so nothing else can be published.
+# Also required: approval of the "publication" environment, a platform switched on in config/publishing.yaml,
+# and credentials that belong to the new channel.
 name: Publish approved episode
 on:
   workflow_dispatch:
     inputs:
-      release: {description: "Vault release tag you approved, for example ep_001-r12", required: true}
+      release: {description: "Draft release tag you reviewed, for example ep_001-r12", required: true}
       platform: {description: Platform, type: choice, options: [youtube, instagram], required: true}
-      confirm: {description: "Type: PUBLISH ep_001", required: true}
+      confirm: {description: "Copy the line from the draft release: PUBLISH ep_001 1a2b3c4d5e6f", required: true}
 permissions: {contents: read}
 concurrency: {group: publish, cancel-in-progress: false}
 jobs:
@@ -15,39 +16,44 @@ jobs:
     environment: publication
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    permissions: {contents: write}
     env:
       TAG: ${{ inputs.release }}
       CONFIRM: ${{ inputs.confirm }}
       PLATFORM: ${{ inputs.platform }}
-      NP_PRIVATE_DIR: ${{ github.workspace }}/../vault
-      R: ${{ vars.NP_VAULT_REPO }}
+      NP_PRIVATE_DIR: /tmp/np-private
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
-      - name: Fetch the approved release
-        env: {GH_TOKEN: "${{ secrets.NP_VAULT_TOKEN }}"}
-        run: |
-          [[ "$TAG" =~ ^(ep_[0-9]{3})-r[0-9]+$ ]] || { echo "bad release tag"; exit 1; }
-          echo "ID=${BASH_REMATCH[1]}" >> "$GITHUB_ENV"
-          gh repo clone "$R" "$NP_PRIVATE_DIR" -- -q --depth 1
-          mkdir -p "$NP_PRIVATE_DIR/build/current"
-          gh release download "$TAG" --repo "$R" --dir "$NP_PRIVATE_DIR/build/current"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: {python-version: "3.13", cache: pip, cache-dependency-path: requirements-dev.txt}
       - run: pip install -q -r requirements-dev.txt
-      - name: Publish
+      - name: Fetch the reviewed video and match the code
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          [[ "$TAG" =~ ^([a-z][a-z0-9_]{1,40})-r[0-9]+$ ]] || { echo "bad release tag"; exit 1; }
+          ID="${BASH_REMATCH[1]}"; echo "ID=$ID" >> "$GITHUB_ENV"
+          mkdir -p "build/$ID" "$NP_PRIVATE_DIR"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "build/$ID"
+          CODE=$(sha256sum "build/$ID/final.mp4" | cut -c1-12)
+          [ "$CONFIRM" = "PUBLISH $ID $CODE" ] || { echo "The confirmation does not match this video. Nothing was published."; exit 1; }
+          if [ -f episodes/publications.json ]; then cp episodes/publications.json "$NP_PRIVATE_DIR/"; fi
+      - name: Record approval and publish
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
-          python -m studio publish "$NP_PRIVATE_DIR/episodes/$ID.yaml" --out "$NP_PRIVATE_DIR/build/current" --platform "$PLATFORM" --metadata "$NP_PRIVATE_DIR/metadata/$ID.yaml" --confirm "$CONFIRM"
+          python -m studio approve "episodes/$ID.yaml" --reviewer "$GITHUB_ACTOR" --metadata "episodes/$ID.meta.yaml" --yes-to-all-human-checks
+          python -m studio publish "episodes/$ID.yaml" --platform "$PLATFORM" --metadata "episodes/$ID.meta.yaml" --confirm "PUBLISH $ID"
       - name: Save publication history
         if: always()
-        env: {GH_TOKEN: "${{ secrets.NP_VAULT_TOKEN }}"}
+        env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          cd "$NP_PRIVATE_DIR"; [ -f publications.json ] || exit 0
+          [ -f "$NP_PRIVATE_DIR/publications.json" ] || exit 0
+          cp "$NP_PRIVATE_DIR/publications.json" episodes/publications.json
           gh auth setup-git
           git config user.name "$GITHUB_REPOSITORY_OWNER"; git config user.email "$GITHUB_REPOSITORY_OWNER@users.noreply.github.com"
-          git add publications.json; git diff --cached --quiet || { git commit -qm "Update publication history"; git push -q; }
+          git add episodes/publications.json
+          if ! git diff --cached --quiet; then git commit -qm "Update publication history" && git push -q; fi

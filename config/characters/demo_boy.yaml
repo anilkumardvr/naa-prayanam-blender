@@ -16,5 +16,5 @@ palette:
   sandal: "#5d3420"
 wardrobe:
   school_bag: true
-  sandals: true
-  hair: {seed: 3}
+  feet: sandals
+  hair: {style: cropped, seed: 3}

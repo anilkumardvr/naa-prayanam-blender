@@ -10,11 +10,12 @@ credentials*.json
 # private material must never enter this public repository
 /private/
 /memories/
-/episodes/
 /photos/
 /references/
 /reference_photos/
 /voice_samples/
+IMG_*
+PHOTO-*
 *.heic
 *.m4a
 *.mp3

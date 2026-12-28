@@ -30,12 +30,14 @@ class Stage:
             sc.collection.children.link(colls[n])
         self.handles = environments.build(key[0], colls["ENV"], {"seed": 11})
         self.lights = lighting.apply(sc, colls["LIGHTS"], key[1], seed)
+        self.fill_energy = self.lights["fill"].data.energy
         self.shots = [x for x in timeline(ep) if set_key(x[0]) == key]
-        self.cast, self.pose = {}, Pose()
+        self.cast = {}
         for s, _, _ in self.shots:
             for a in s.get("actors", []):
                 if a["character"] not in self.cast:
-                    self.cast[a["character"]] = Character(load_character(a["character"]), colls["CAST"])
+                    self.cast[a["character"]] = c = Character(load_character(a["character"]), colls["CAST"])
+                    c.solver = Pose(c.skeleton)
         speech = speech or {}
         self.perf = {(s["id"], a["character"]): Performance(a, s["duration"], seed, speech.get((s["id"], a["character"]))) for s, _, _ in self.shots for a in s.get("actors", [])}
         self.kites = {(s["id"], i): props.Kite(colls["PROPS"], p, f"{s['id']}_{i}") for s, _, _ in self.shots for i, p in enumerate(s.get("props", []))}
@@ -78,8 +80,8 @@ class Stage:
         return ch.members
 
     def apply_pose(self, ch, c, key=None):
-        R, G, P = self.pose.solve(c)
-        for n, (par, h, _) in self.pose.b.items():
+        R, G, P = ch.solver.solve(ch.prop.retarget(c))
+        for n, (par, h, _) in ch.solver.b.items():
             pb = ch.arm.pose.bones[n]
             B = np.array(pb.bone.matrix_local.to_3x3())
             M = G[n] if par is None else R[n]
@@ -107,14 +109,16 @@ class Stage:
         spec = s["camera"]
         who = spec.get("subject") or (s["actors"][0]["character"] if s.get("actors") else None)
         subj = self.perf[(s["id"], who)].position if who else (lambda _t: np.zeros(3))
-        pos, look, lens = cameras.camera_at(spec, t, s["duration"], subj)
+        k = self.cast[who].prop.eye_height / 1.083 if who else 1.0  # frame a taller subject the same way
+        pos, look, lens = cameras.camera_at(spec, t, s["duration"], subj, k)
         q = (Vector(look) - Vector(pos)).to_track_quat("-Z", "Y")
         self.cam.location, self.cam.rotation_quaternion, self.cam.data.lens = pos, q, lens
         # soft key fill rides near camera so that faces read even against a bright sky
-        head = np.asarray(subj(t)) + (0, 0, 1.05)
+        head = np.asarray(subj(t)) + (0, 0, 1.05 * k)
         d = np.asarray(pos) - head
         d = d / np.linalg.norm(d)
         fp = head + d * 2.1 + np.cross((0, 0, 1.0), d) * -1.3 + (0, 0, 0.9)
+        self.lights["fill"].data.energy = self.fill_energy * (1 + 0.45 * max(len(s.get("actors", [])) - 1, 0))  # light the whole group
         self.lights["fill"].matrix_world = Matrix.Translation(Vector(fp)) @ (Vector(head) - Vector(fp)).to_track_quat("-Z", "Y").to_matrix().to_4x4()
 
     def save_blend(self, path):

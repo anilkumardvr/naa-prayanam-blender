@@ -43,7 +43,7 @@ def test_real_stories_need_confirmed_facts_consent_and_privacy(ep):
     ep["source"] = {"kind": "personal_memory", "open_questions": ["Which year?"]}
     ep["consent"] = [{"person": "Friend", "relationship": "friend", "status": "pending"}]
     p = "\n".join(loader.validate(ep, public=True))
-    for needle in ("public repository", "memory_ref", "facts_confirmed", "Which year?", "still pending"):
+    for needle in ("public_release", "memory_ref", "facts_confirmed", "Which year?", "still pending"):
         assert needle in p
 
 
@@ -60,3 +60,8 @@ def test_private_folder_must_be_outside_repo(monkeypatch):
     monkeypatch.setenv("NP_PRIVATE_DIR", str(REPO / "stories"))
     with pytest.raises(ValueError):
         private_root()
+
+
+def test_owner_can_choose_to_make_a_story_public(ep):
+    ep["source"] = {"kind": "personal_memory", "memory_ref": "m", "facts_confirmed": True, "public_release": True}
+    assert loader.validate(ep, public=True) == []

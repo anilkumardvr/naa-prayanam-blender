@@ -13,24 +13,35 @@ HC = np.array([0.0, 0.0, 1.080])  # centre of the head
 D = np.array([S45, 0, -S45])
 
 
-def head_core(p, jaw=1.0):
+FACE = dict(jaw=1.0, cheek=1.0, chin=1.0, chin_drop=0.0, nose=1.0, nose_len=0.0, ear=1.0, brow_ridge=0.0)
+
+
+def head_core(p, f=None):
+    """f: face shape numbers (see FACE). One set per age keeps the same person recognisable."""
+    f = {**FACE, **(f or {})}
+    jaw, ck, ch, dr = f["jaw"], f["cheek"], f["chin"], f["chin_drop"]
     d = S.ellipsoid(p, HC + (0, 0.012, 0.026), (0.146, 0.150, 0.138))
-    d = S.smin(d, S.ellipsoid(p, HC + (0, -0.030, -0.062), (0.125 * jaw, 0.106, 0.088)), 0.055)
+    d = S.smin(d, S.ellipsoid(p, HC + (0, -0.030, -0.062 - dr * 0.5), (0.125 * jaw, 0.106, 0.088 + dr * 0.5)), 0.055)
     for m in (1, -1):
-        d = S.smin(d, S.ellipsoid(p, HC + (m * 0.066, -0.070, -0.056), (0.052, 0.046, 0.048)), 0.035)
-    return S.smin(d, S.ellipsoid(p, HC + (0, -0.084, -0.116), (0.044, 0.030, 0.024)), 0.050)
+        d = S.smin(d, S.ellipsoid(p, HC + (m * 0.066 * jaw, -0.070, -0.056), (0.052 * ck, 0.046 * ck, 0.048 * ck)), 0.035)
+    return S.smin(d, S.ellipsoid(p, HC + (0, -0.084, -0.116 - dr), (0.044 * ch, 0.030, 0.024)), 0.050)
 
 
-def head(p, jaw=1.0):
-    d = head_core(p, jaw)
+def head(p, f=None):
+    f = {**FACE, **(f or {})}
+    d = head_core(p, f)
+    n, nl, er = f["nose"], f["nose_len"], f["ear"]
+    if f["brow_ridge"]:
+        for m in (1, -1):
+            d = S.smin(d, S.capsule(p, HC + (m * 0.022, -0.137, 0.058), HC + (m * 0.080, -0.116, 0.056), 0.010 * f["brow_ridge"], 0.006), 0.022)
     for m in (1, -1):  # shallow sockets so that eyes sit in the face, not on it
         d = S.smax(d, -S.ellipsoid(p, HC + (m * 0.057, -0.150, 0.004), (0.043, 0.030, 0.046)), 0.022)
-    d = S.smin(d, S.capsule(p, HC + (0, -0.128, 0.012), HC + (0, -0.147, -0.030), 0.008, 0.013), 0.024)
-    d = S.smin(d, S.ellipsoid(p, HC + (0, -0.153, -0.034), (0.0175, 0.0165, 0.0145)), 0.010)
+    d = S.smin(d, S.capsule(p, HC + (0, -0.128 - nl * 0.3, 0.016), HC + (0, -0.147 - nl * 0.4, -0.030 - nl), 0.0085 * n, 0.013 * n), 0.024)
+    d = S.smin(d, S.ellipsoid(p, HC + (0, -0.153 - nl * 0.4, -0.034 - nl), (0.0175 * n, 0.0165 * n, 0.0145 * n)), 0.010)
     for m in (1, -1):
-        d = S.smin(d, S.ellipsoid(p, HC + (m * 0.0135, -0.142, -0.038), (0.0085, 0.0105, 0.0080)), 0.007)
+        d = S.smin(d, S.ellipsoid(p, HC + (m * 0.0150 * n, -0.142 - nl * 0.3, -0.038 - nl), (0.0092 * n, 0.0110 * n, 0.0085 * n)), 0.007)
         R = S.rot(rx=0.12, rz=m * 0.42)
-        e = S.ellipsoid(p, HC + (m * 0.150, 0.016, -0.014), (0.015, 0.031, 0.043), R)
+        e = S.ellipsoid(p, HC + (m * 0.150, 0.016, -0.014), (0.015 * er, 0.031 * er, 0.043 * er), R)
         e = S.smax(e, -S.ellipsoid(p, HC + (m * 0.163, 0.006, -0.008), (0.010, 0.018, 0.026), R), 0.006)
         d = S.smin(d, e, 0.012)
     neck = S.capsule(p, (0, 0.014, 0.985), (0, 0.016, 0.84), 0.042, 0.048)
@@ -49,25 +60,40 @@ def _tint(v, spots):
     return c
 
 
-def make_head(res=0.0042):
-    v, f = S.polygonise(head, (-0.19, -0.19, 0.86), (0.19, 0.19, 1.26), res, 2)
+def make_head(face=None, beard=0.0, lips=0.0, res=0.0040):
+    v, f = S.polygonise(lambda q: head(q, face), (-0.19, -0.19, 0.86), (0.19, 0.19, 1.26), res, 2)
     warm = (1.35, 0.72, 0.62)
     spots = [((m * 0.072, -0.115, 1.028), 0.036, warm, 0.55) for m in (1, -1)]
     spots += [((m * 0.16, 0.0, 1.066), 0.045, (1.25, 0.75, 0.68), 0.5) for m in (1, -1)]
     spots += [((0, -0.165, 1.046), 0.020, warm, 0.45)]
     spots += [((m * 0.057, -0.12, 1.128), 0.026, (0.80, 0.70, 0.70), 0.35) for m in (1, -1)]
     spots += [((0, -0.05, 0.955), 0.05, (0.72, 0.62, 0.62), 0.6)]
+    col = _tint(v, spots)
+    if lips:  # fuller painted lips around the drawn mouth line
+        q = (v - HC - np.array([0, 0, -0.0835])) / np.array([0.034, 1, 0.0125])
+        k = (np.clip(1.25 - np.hypot(q[:, 0], q[:, 2]), 0, 0.45) / 0.45 * (v[:, 1] < -0.09) * lips)[:, None]
+        col = col * (1 - k) + np.array([1.02, 0.60, 0.60]) * k
+    if beard:  # soft stubble painted along the jaw, chin and upper lip; the lips and cheeks stay clear
+        q = v - HC
+        az = np.abs(np.arctan2(q[:, 0], -q[:, 1]))
+        edge = np.interp(az, [0, 0.45, 0.8, 1.15, 1.5], [-0.098, -0.090, -0.074, -0.046, 0.0])
+        jaw = np.clip((edge - q[:, 2]) / 0.022, 0, 1) * np.clip((q[:, 2] + 0.158) / 0.02, 0, 1) * np.clip((1.62 - az) / 0.16, 0, 1)
+        lip = np.exp(-((q[:, 2] + 0.0615) / 0.0062) ** 2) * np.clip((0.036 - np.abs(q[:, 0])) / 0.012, 0, 1) * (q[:, 1] < -0.09)
+        goatee = _gauss(v, HC + (0, -0.115, -0.108), 0.022) * 0.7
+        grain = 0.92 + 0.10 * np.random.default_rng(4).standard_normal(len(v))
+        k = (np.clip(np.maximum.reduce([jaw, lip * 0.95, goatee]), 0, 1) * beard * grain).clip(0, 0.92)[:, None]
+        col = col * (1 - k) + np.array([0.16, 0.13, 0.14]) * k
     w = np.clip((v[:, 2] - 0.885) / 0.075, 0, 1)
     w = w * w * (3 - 2 * w)
-    return dict(verts=v, faces=f, col=_tint(v, spots), weights={"head": w, "neck": (1 - w) * 0.6, "chest": (1 - w) * 0.4})
+    return dict(verts=v, faces=f, col=col, weights={"head": w, "neck": (1 - w) * 0.6, "chest": (1 - w) * 0.4})
 
 
-def scalp_radius(dirs):
+def scalp_radius(dirs, face=None):
     """Distance from the head centre to the head surface along unit directions."""
     lo, hi = np.zeros(len(dirs)), np.full(len(dirs), 0.25)
     for _ in range(24):
         mid = (lo + hi) / 2
-        inside = head_core((HC + dirs * mid[:, None]).astype(np.float32)) < 0
+        inside = head_core((HC + dirs * mid[:, None]).astype(np.float32), face) < 0
         lo, hi = np.where(inside, mid, lo), np.where(inside, hi, mid)
     return lo
 
@@ -77,24 +103,48 @@ def _dir(az, el):
     return np.array([np.sin(az) * np.cos(el), -np.cos(az) * np.cos(el), np.sin(el)])
 
 
-def make_hair(seed=3, res=0.0036, length=1.0, side_part=0.35):
-    """Layered, combed locks radiating from a crown swirl: sculpted, not a helmet."""
+# Hair styles: hairline (elevation in degrees at |azimuth| 0,38,62,80,100,118,150,180), lock layers and fringe.
+# under/upper: count, radius, lift, sideways bend. fringe rows: azimuth, elevation, bend, radius, lift, tip-out.
+HAIR = {
+    "cropped": dict(line=(44, 41, 26, 10, 14, -12, -24, -27), ends=(40, 36, 20, 4, 6, -20, -30), under=(26, 0.021, 0.010, 0.10), upper=(17, 0.023, 0.019, 0.16), crown=(150, 66),
+                    fringe=((-56, 24, .26, .021, .022, .012), (-38, 28, .30, .024, .022, .012), (-20, 31, .33, .026, .022, .012), (-2, 32, .32, .025, .022, .012), (15, 34, .26, .022, .022, .012), (31, 35, .16, .019, .022, .012), (47, 29, .05, .018, .022, .012)), cowlick=True),
+    # drape: count, start (az, el) first and last, end first and last, radius, lift, tip-out. Combed from a parting.
+    # thick, springy and full on top, parted on the left
+    "fluffy": dict(line=(46, 42, 28, 11, 15, -10, -22, -25), ends=(46, 40, 24, 8, 9, -17, -27), under=(28, 0.022, 0.018, 0.08), upper=(16, 0.027, 0.036, 0.14), crown=(168, 70),
+                   drape=((9, (46, 50), (34, 82), (10, 33), (-72, 17), 0.0225, 0.044, 0.012), (6, (44, 58), (24, 86), (-4, 38), (-62, 40), 0.0215, 0.058, 0.014), (5, (50, 56), (74, 74), (52, 30), (82, 12), 0.020, 0.026, 0.008)), cowlick=False),
+    # long and straight: smooth fringe falling from a left parting across the right brow, ear tops and nape covered
+    "long_fringe": dict(line=(40, 36, 20, 2, 4, -26, -38, -42), ends=(38, 30, 10, -6, -4, -38, -46), under=(38, 0.019, 0.014, 0.04), upper=(20, 0.025, 0.022, 0.06), crown=(-172, 76),
+                        drape=((13, (46, 46), (30, 84), (12, 27), (-80, -9), 0.0190, 0.022, 0.001), (9, (44, 56), (0, 86), (-10, 30), (-78, 14), 0.0185, 0.032, 0.002), (7, (50, 54), (84, 76), (50, 24), (88, -2), 0.0180, 0.018, 0.003)), cowlick=False),
+    # short sides, front combed up and across with volume
+    "quiff": dict(line=(49, 44, 32, 13, 16, -10, -22, -25), ends=(56, 49, 31, 10, 12, -16, -26), under=(34, 0.0150, 0.004, 0.05), upper=(18, 0.022, 0.024, 0.12), crown=(170, 60), cowlick=False,
+                  drape=((7, (-52, 40), (6, 53), (30, 72), (84, 40), 0.0255, 0.052, 0.006), (6, (-34, 58), (24, 53), (62, 78), (80, 36), 0.0235, 0.062, 0.010), (5, (12, 53), (48, 41), (74, 50), (92, 28), 0.0190, 0.030, 0.006))),
+}
+
+
+def make_hair(style="cropped", seed=3, res=0.0036, face=None):
+    """Layered, combed locks: sculpted, not a helmet."""
+    st = HAIR[style]
     rng = np.random.default_rng(seed)
-    crown = _dir(np.radians(150), np.radians(66))
-    lo, hi = np.array([-0.225, -0.225, 0.95]), np.array([0.225, 0.235, 1.31])
+    crown = _dir(*np.radians(st["crown"]))
+    lo, hi = np.array([-0.245, -0.250, 0.90]), np.array([0.245, 0.245, 1.35])
     n = np.ceil((hi - lo) / res).astype(int) + 1
     ax = [lo[i] + np.arange(n[i]) * res for i in range(3)]
     grid = np.stack(np.meshgrid(*ax, indexing="ij"), -1).astype(np.float32)
     q = grid - HC
     rad = np.linalg.norm(q, axis=-1) + 1e-6
     az, el = np.arctan2(q[..., 0], -q[..., 1]), np.arcsin(np.clip(q[..., 2] / rad, -1, 1))
-    a = np.abs(az)
-    line = np.interp(a, np.radians([0, 38, 62, 80, 100, 118, 150, 180]), np.radians([44, 41, 26, 10, 14, -12, -24, -27]))
-    cap = np.maximum(head_core(grid) - 0.012, (line - el) * 0.13)
+    line = np.interp(np.abs(az), np.radians([0, 38, 62, 80, 100, 118, 150, 180]), np.radians(st["line"]))
+    cap = np.maximum(head_core(grid, face) - 0.012, (line - el) * 0.13)
     vol = np.where(cap > 0.02, 0.02, cap)
 
-    def lock(end_az, end_el, r0, lift, bend, tip_out):
+    def stroke(P, radii, k=0.0045):
         nonlocal vol
+        a0 = np.maximum(((P.min(0) - 0.050 - lo) / res).astype(int), 0)
+        b0 = np.minimum(((P.max(0) + 0.050 - lo) / res).astype(int) + 1, n)
+        sl = tuple(slice(i, j) for i, j in zip(a0, b0))
+        vol[sl] = S.smin(vol[sl], S.path(grid[sl], P, radii, 0.004), k)
+
+    def lock(end_az, end_el, r0, lift, bend, tip_out):
         e = _dir(end_az, end_el)
         t = np.linspace(0, 1, 9)
         om = np.arccos(np.clip(crown @ e, -1, 1))
@@ -103,26 +153,31 @@ def make_hair(seed=3, res=0.0036, length=1.0, side_part=0.35):
         side /= np.linalg.norm(side)
         pts = pts + side * (np.sin(t * np.pi * 0.9) * bend)[:, None] + side * (bend * -0.6 * t ** 3)[:, None]
         pts /= np.linalg.norm(pts, axis=1)[:, None]
-        r = scalp_radius(pts) + 0.006 + lift * np.sin(np.pi * np.clip(t * 0.95 + 0.05, 0, 1)) + tip_out * t ** 3
-        P = HC + pts * r[:, None]
-        radii = r0 * np.interp(t, [0, 0.35, 0.75, 1], [0.55, 1.0, 0.72, 0.10])
-        a0 = np.maximum(((P.min(0) - 0.045 - lo) / res).astype(int), 0)
-        b0 = np.minimum(((P.max(0) + 0.045 - lo) / res).astype(int) + 1, n)
-        sl = tuple(slice(i, j) for i, j in zip(a0, b0))
-        d = S.path(grid[sl], P, radii, 0.004)
-        vol[sl] = S.smin(vol[sl], d, 0.0045)
+        r = scalp_radius(pts, face) + 0.006 + lift * np.sin(np.pi * np.clip(t * 0.95 + 0.05, 0, 1)) + tip_out * t ** 3
+        stroke(HC + pts * r[:, None], r0 * np.interp(t, [0, 0.35, 0.75, 1], [0.55, 1.0, 0.72, 0.10]))
 
-    for az0 in np.linspace(-180, 180, 26, endpoint=False):  # under layer around the sides and back
-        z = np.degrees(np.interp(abs(np.radians(az0)), np.radians([0, 40, 65, 82, 105, 130, 180]), np.radians([40, 36, 20, 4, 6, -20, -30])))
-        lock(np.radians(az0 + rng.uniform(-5, 5)), np.radians(z + rng.uniform(-5, 4)), rng.uniform(0.018, 0.024) * length,
-             rng.uniform(0.008, 0.013), rng.uniform(-0.10, 0.10), rng.uniform(0.001, 0.007))
-    for az0 in np.linspace(-165, 165, 17):  # upper layer: volume
-        lock(np.radians(az0), np.radians(rng.uniform(40, 54)), rng.uniform(0.020, 0.026), rng.uniform(0.016, 0.022),
-             rng.uniform(-0.16, 0.16), rng.uniform(0.004, 0.011))
-    for az0, e0, b0, r0 in ((-56, 24, 0.26, 0.021), (-38, 28, 0.30, 0.024), (-20, 31, 0.33, 0.026), (-2, 32, 0.32, 0.025),
-                            (15, 34, 0.26, 0.022), (31, 35, 0.16, 0.019), (47, 29, 0.05, 0.018)):  # swept fringe
-        lock(np.radians(az0), np.radians(e0), r0, 0.022, b0, 0.012)
-    lock(np.radians(-165), np.radians(62), 0.010, 0.020, 0.25, 0.034)  # cowlick
+    c, r0, lift, bend = st["under"]
+    for az0 in np.linspace(-180, 180, c, endpoint=False):
+        z = np.interp(abs(az0), [0, 40, 65, 82, 105, 130, 180], st["ends"])
+        lock(np.radians(az0 + rng.uniform(-4, 4)), np.radians(z + rng.uniform(-4, 4)), r0 * rng.uniform(0.86, 1.14), lift * rng.uniform(0.8, 1.25), rng.uniform(-bend, bend), rng.uniform(0.001, 0.007))
+    c, r0, lift, bend = st["upper"]
+    for az0 in np.linspace(-165, 165, c):
+        lock(np.radians(az0), np.radians(rng.uniform(40, 54)), r0 * rng.uniform(0.87, 1.13), lift * rng.uniform(0.84, 1.16), rng.uniform(-bend, bend), rng.uniform(0.004, 0.011))
+    for a, e, b, r, li, tip in st.get("fringe", ()):
+        lock(np.radians(a), np.radians(e), r, li, b, tip)
+    for num, s0, s1, e0, e1, r, li, tip in st.get("drape", ()):
+        for u in np.linspace(0, 1, num):
+            j = rng.uniform(-1, 1, 4)
+            p0 = _dir(*np.radians(np.array(s0) * (1 - u) + np.array(s1) * u + j[:2] * 2))
+            p1 = _dir(*np.radians(np.array(e0) * (1 - u) + np.array(e1) * u + j[2:] * 1.6))
+            t = np.linspace(0, 1, 11)
+            om = np.arccos(np.clip(p0 @ p1, -1, 1))
+            pts = (np.sin((1 - t) * om)[:, None] * p0 + np.sin(t * om)[:, None] * p1) / np.sin(om)
+            rr = scalp_radius(pts, face) + 0.005 + li * np.sin(np.pi * np.clip(t * 0.86 + 0.10, 0, 1)) ** 0.8 + tip * t ** 3
+            rr += rng.uniform(-0.0045, 0.0055)  # locks overlap instead of melting together
+            stroke(HC + pts * rr[:, None], k=0.0016, radii=r * rng.uniform(0.78, 1.18) * np.interp(t, [0, 0.3, 0.72, 1], [0.60, 1.0, 0.80, 0.14]))
+    if st["cowlick"]:
+        lock(np.radians(-165), np.radians(62), 0.010, 0.020, 0.25, 0.034)
     from skimage.measure import marching_cubes
 
     v, f, _, _ = marching_cubes(vol, 0.0, spacing=(res,) * 3)
@@ -131,50 +186,168 @@ def make_hair(seed=3, res=0.0036, length=1.0, side_part=0.35):
     return dict(verts=v, faces=f, col=np.repeat(np.clip(tone, 0.5, 1.7), 3, 1), rigid="head")
 
 
-def make_shirt(res=0.0048):
-    sh = np.array([0.092, 0.005, 0.846])
+SH = np.array([0.092, 0.005, 0.846])
+SLEEVES = {"short": 0.112, "rolled": 0.190, "long": 0.300}
+
+
+def cloth_uv(v):
+    """Metres across / along the cloth for the torso and for the sleeve, plus where the shoulder seam runs.
+    The material picks a side per pixel, so patterns bend with the garment and the seam stays clean."""
+    m = np.where(v[:, 0] < 0, -1.0, 1.0)
+    x = np.abs(v[:, 0]) - SH[0]
+    along, across = (x - (v[:, 2] - SH[2])) * S45, (x + (v[:, 2] - SH[2])) * S45
+    seam = np.minimum(along - 0.030, np.abs(v[:, 0]) - 0.112)
+    torso = np.stack([np.arctan2(v[:, 0], -v[:, 1] * 1.25) * 0.105, v[:, 2], seam], -1)
+    return torso, np.stack([m * (np.arctan2(across, -v[:, 1]) * 0.050 + 0.30), along + 0.4, seam * 0], -1)
+
+
+def make_shirt(sleeve="short", res=0.0046):
+    L = SLEEVES[sleeve]
 
     def fn(p):
         d = S.loft(p, [0.515, 0.60, 0.70, 0.80, 0.850, 0.892], [0.122, 0.112, 0.112, 0.114, 0.092, 0.046],
                    [0.094, 0.086, 0.084, 0.080, 0.066, 0.044], [0, -0.004, -0.004, 0.0, 0.006, 0.012])
         q = p.copy()
         q[..., 0] = np.abs(q[..., 0])
-        a = S.capsule(q, sh, sh + D * 0.130, 0.042, 0.058)
-        a = S.smax(a, S.plane(q, sh + D * 0.112, D), 0.004)
+        if sleeve == "short":
+            a = S.capsule(q, SH, SH + D * 0.130, 0.042, 0.058)
+        else:
+            a = S.path(q, [SH, SH + D * 0.10, SH + D * 0.20, SH + D * 0.33], [0.042, 0.047, 0.042, 0.034], 0.004)
+            r = q - (SH + D * 0.17)
+            t = r @ D.astype(np.float32)
+            a = a + 0.0020 * np.sin(t * 190 + r[..., 1] * 30) * np.exp(-(t / 0.05) ** 2)  # creases at the elbow
+        a = S.smax(a, S.plane(q, SH + D * L, D), 0.004)
+        if sleeve == "rolled":  # two turns of folded cloth
+            c = S.capsule(q, SH + D * (L - 0.030), SH + D * L, 0.0475, 0.0465)
+            c = S.smax(S.smax(c, S.plane(q, SH + D * L, D), 0.004), S.plane(q, SH + D * (L - 0.030), -D), 0.004)
+            a = np.minimum(a, c)
         d = S.smin(d, a, 0.026)
-        # hand-sculpted cloth folds: radiate from the armpit, gather at the hem
         r = np.linalg.norm(q - np.array([0.10, 0, 0.80]), axis=-1)
         folds = 0.0022 * np.sin(r * 150 + 2 * np.sin(q[..., 1] * 40)) * np.exp(-((r - 0.085) / 0.05) ** 2)
         hem = 0.0011 * np.sin(np.arctan2(p[..., 0], -p[..., 1]) * 9 + 1.3) * np.clip((0.63 - p[..., 2]) / 0.11, 0, 1)
         return d + folds + hem
 
-    v, f = S.polygonise(fn, (-0.24, -0.13, 0.50), (0.24, 0.13, 0.91), res, 2)
-    n = S.value_noise(v, 38, 2)[:, None]
-    col = np.repeat(1 + 0.07 * n, 3, 1)
+    v, f = S.polygonise(fn, (-0.36, -0.13, 0.50), (0.36, 0.13, 0.91), res, 2)
+    col = np.repeat(1 + 0.07 * S.value_noise(v, 38, 2)[:, None], 3, 1)
     low = np.clip((0.60 - v[:, 2]) / 0.1, 0, 1)[:, None]
-    col *= 1 - low * np.array([0.05, 0.10, 0.16])  # dust picked up at the hem
-    return dict(verts=v, faces=f, col=col, bones=[("hips", .10), ("spine", .10), ("chest", .10), ("shoulder.L", .05), ("shoulder.R", .05),
-                                                  ("upper_arm.L", .05), ("upper_arm.R", .05)], sigma=0.020)
+    col *= 1 - low * np.array([0.05, 0.10, 0.16]) * (sleeve == "short")
+    b = [("hips", .10), ("spine", .10), ("chest", .10), ("shoulder.L", .05), ("shoulder.R", .05), ("upper_arm.L", .05), ("upper_arm.R", .05)]
+    if sleeve != "short":
+        b += [("forearm.L", .045), ("forearm.R", .045)]
+    return dict(verts=v, faces=f, col=col, uv=cloth_uv(v), bones=b, sigma=0.020 if sleeve == "short" else 0.014)
 
 
-def make_trim(res=0.0030):
-    """Collar, placket, pocket and buttons."""
+def _flat_uv(u, w):
+    t = np.stack([u, w, np.full(len(u), -1.0)], -1)
+    return t, t
+
+
+def _front(z):
+    """How far forward the chest is at height z."""
+    return np.interp(z, [0.54, 0.60, 0.70, 0.80, 0.85, 0.892], [-0.094, -0.091, -0.0885, -0.081, -0.062, -0.034])
+
+
+def make_collar(kind="pointed", res=0.0028):
     def fn(p):
         q = p.copy()
         q[..., 0] = np.abs(q[..., 0])
-        ring = np.sqrt((np.linalg.norm((p[..., :2] - np.array([0, 0.010])) / np.array([1.06, 1.0]), axis=-1) - 0.052) ** 2
-                       + ((p[..., 2] - (0.884 + 0.25 * (p[..., 1] - 0.01))) * 0.42) ** 2) - 0.0065
+        rr = np.linalg.norm((p[..., :2] - np.array([0, 0.010])) / np.array([1.06, 1.0]), axis=-1) - 0.052
+        ring = np.sqrt(rr ** 2 + ((p[..., 2] - (0.884 + 0.25 * (p[..., 1] - 0.01))) * 0.42) ** 2) - 0.0065
+        if kind == "band":
+            return S.smax(ring, -S.capsule(p, (0, -0.02, 0.905), (0, -0.09, 0.862), 0.0095), 0.003)
         ring = S.smax(ring, -S.capsule(p, (0, -0.02, 0.89), (0, -0.09, 0.875), 0.011), 0.003)
-        flap = S.convex_plate(q, [(0.004, 0.878), (0.018, 0.845), (0.047, 0.838), (0.060, 0.868), (0.046, 0.892), (0.022, 0.896)],
-                              lambda w: -0.0625 - (0.878 - w[..., 2]) * 0.42 + np.maximum(w[..., 0] - 0.02, 0) * 0.62 + np.maximum(w[..., 2] - 0.872, 0) * 0.35, 0.0040, 0.003)
-        d = S.smin(ring, flap, 0.005)
-        for z in (0.80, 0.735, 0.67, 0.605):
-            y = np.interp(z, [0.60, 0.70, 0.80], [-0.091, -0.089, -0.081])
-            d = np.minimum(d, S.ellipsoid(p, (0.0, y, z), (0.0062, 0.0035, 0.0062)))
+        flap = S.convex_plate(q, [(0.004, 0.880), (0.022, 0.829), (0.031, 0.827), (0.060, 0.868), (0.046, 0.892), (0.022, 0.896)],
+                              lambda w: -0.0625 - (0.878 - w[..., 2]) * 0.42 + np.maximum(w[..., 0] - 0.02, 0) * 0.62 + np.maximum(w[..., 2] - 0.872, 0) * 0.35, 0.0036, 0.004)
+        return S.smin(ring, flap, 0.005)
+
+    v, f = S.polygonise(fn, (-0.08, -0.11, 0.80), (0.08, 0.08, 0.92), res, 2)
+    return dict(verts=v, faces=f, col=np.ones((len(v), 3)), uv=_flat_uv(v[:, 0] * 0.9 + 0.013, v[:, 2] * 0.9), bones=[("chest", .10)], sigma=0.020)
+
+
+def make_placket(kind="full", res=0.0028):
+    """The button strip: full length on a shirt, short on a henley."""
+    lo = 0.522 if kind == "full" else 0.775
+
+    def fn(p):
+        x0 = 0.0 if kind == "full" else 0.35 * (p[..., 2] - 0.775) * 0.10
+        d = np.abs(p[..., 0] - x0) - 0.0095
+        d = S.smax(d, np.abs(p[..., 1] - _front(p[..., 2]) + 0.0010) - 0.0034, 0.002)
+        return S.smax(S.smax(d, lo - p[..., 2], 0.002), p[..., 2] - 0.872, 0.002)
+
+    v, f = S.polygonise(fn, (-0.03, -0.11, lo - 0.02), (0.03, -0.02, 0.89), res, 2)
+    return dict(verts=v, faces=f, col=np.ones((len(v), 3)), uv=_flat_uv(v[:, 0], v[:, 2]), bones=[("hips", .10), ("spine", .10), ("chest", .10)], sigma=0.020)
+
+
+def make_buttons(zs, res=0.0022):
+    def fn(p):
+        d = np.full(p.shape[:-1], 1.0, np.float32)
+        for z in zs:
+            y = float(_front(z)) - 0.0040
+            b = S.ellipsoid(p, (0.0, y, z), (0.0062, 0.0030, 0.0062))
+            d = np.minimum(d, S.smax(b, -S.ellipsoid(p, (0.0, y - 0.0032, z), (0.0032, 0.0016, 0.0032)), 0.001))
         return d
 
-    v, f = S.polygonise(fn, (-0.08, -0.11, 0.58), (0.08, 0.08, 0.92), res, 1)
+    v, f = S.polygonise(fn, (-0.012, -0.112, min(zs) - 0.015), (0.012, -0.03, max(zs) + 0.015), res, 1)
     return dict(verts=v, faces=f, col=np.ones((len(v), 3)), bones=[("hips", .10), ("spine", .10), ("chest", .10)], sigma=0.020)
+
+
+def make_pocket(res=0.0028):
+    def fn(p):
+        x, z = p[..., 0], p[..., 2]
+        y = -0.0815 + np.maximum(np.abs(x) - 0.02, 0) ** 2 * 7.0 - (0.80 - z) * 0.075
+        d = S.smax(np.abs(x - 0.052) - 0.0235, np.abs(z - 0.752) - 0.0270, 0.005)
+        d = S.smax(d, np.abs(p[..., 1] - y) - 0.0036, 0.002)
+        return S.smax(d, -(np.abs(z - 0.7705) - 0.0008), 0.0006)
+
+    v, f = S.polygonise(fn, (0.015, -0.11, 0.70), (0.09, -0.02, 0.80), res, 1)
+    return dict(verts=v, faces=f, col=np.full((len(v), 3), 0.93), uv=_flat_uv(np.arctan2(v[:, 0], -v[:, 1] * 1.25) * 0.105, v[:, 2]), bones=[("spine", .10), ("chest", .10)], sigma=0.020)
+
+
+def make_tilak():
+    c = HC + np.array([0, -0.1375, 0.047])
+    v, f = S.polygonise(lambda p: S.ellipsoid(p, c, (0.0042, 0.0050, 0.0058)), c - 0.012, c + 0.012, 0.0012, 0)
+    return dict(verts=v, faces=f, col=np.ones((len(v), 3)), rigid="head")
+
+
+def make_trousers(res=0.0052):
+    def fn(p):
+        q = p.copy()
+        q[..., 0] = np.abs(q[..., 0])
+        d = S.loft(p, [0.455, 0.52, 0.60], [0.110, 0.112, 0.102], [0.084, 0.086, 0.077])
+        a = S.path(q, [(0.056, 0, 0.51), (0.067, -0.006, 0.315), (0.068, 0.004, 0.20), (0.069, 0.008, 0.030)], [0.059, 0.049, 0.044, 0.044], 0.010)
+        a = S.smax(a, 0.052 - p[..., 2], 0.004)
+        a = np.maximum(a, 0.0035 - q[..., 0])
+        d = S.smin(d, a, 0.014)
+        z, th = q[..., 2], np.arctan2(q[..., 0] - 0.066, q[..., 1])
+        d = d + 0.0024 * np.sin(z * 170 + th * 1.5) * np.exp(-((z - 0.31) / 0.035) ** 2)  # knee creases
+        return d + 0.0030 * np.sin(z * 210 + th * 2) * np.exp(-((z - 0.085) / 0.028) ** 2)  # cloth stacking at the ankle
+
+    v, f = S.polygonise(fn, (-0.16, -0.12, 0.03), (0.16, 0.12, 0.62), res, 2)
+    seam = (np.abs(np.abs(v[:, 0]) - 0.066 - 0.045) < 0.0045)[:, None]
+    col = np.repeat(1 + 0.10 * S.value_noise(v, 40, 9)[:, None], 3, 1)
+    fade = np.exp(-((v[:, 2] - 0.40) / 0.07) ** 2)[:, None] * (v[:, 1:2] < -0.02) * 0.22  # worn thighs
+    return dict(verts=v, faces=f, col=np.where(seam, col * 0.82, col + fade),
+                bones=[("hips", .085), ("thigh.L", .052), ("thigh.R", .052), ("shin.L", .044), ("shin.R", .044)], sigma=0.016)
+
+
+def make_shoe(side=1, res=0.0036):
+    def fn(p):
+        up = S.capsule(p, (0.068, 0.026, 0.040), (0.071, -0.062, 0.028), 0.033, 0.031)
+        up = S.smin(up, S.ellipsoid(p, (0.071, -0.072, 0.026), (0.035, 0.034, 0.024)), 0.014)
+        up = S.smin(up, S.capsule(p, (0.068, 0.014, 0.05), (0.068, 0.012, 0.088), 0.031, 0.028), 0.016)
+        up = S.smax(up, p[..., 2] - 0.090, 0.004)
+        sole = S.smin(S.ellipsoid(p, (0.073, -0.056, 0.005), (0.042, 0.062, 0.03)), S.ellipsoid(p, (0.068, 0.022, 0.005), (0.036, 0.044, 0.03)), 0.03)
+        sole = S.smax(sole, np.abs(p[..., 2] - 0.009) - 0.0088, 0.002)
+        for y in (-0.020, -0.036, -0.052):  # laces
+            up = np.minimum(up, S.capsule(p, (0.056, y, 0.066 + y * 0.42), (0.086, y, 0.066 + y * 0.42), 0.0040))
+        return np.minimum(S.smax(up, 0.006 - p[..., 2], 0.002), sole)
+
+    v, f = S.polygonise(fn, (0.018, -0.15, -0.003), (0.128, 0.085, 0.10), res, 1)
+    col = np.where(v[:, 2:3] < 0.0185, 3.2, 1.0) * np.ones(3)
+    s = "L"
+    if side < 0:
+        v, f, s = v * np.array([-1, 1, 1]), f[:, ::-1], "R"
+    return dict(verts=v, faces=f, col=col, rigid=f"foot.{s}")
 
 
 def make_shorts(res=0.0052):
@@ -285,12 +458,22 @@ def make_bag(res=0.0050):
     return dict(verts=v, faces=f, col=col, bones=[("chest", .1), ("spine", .06)], sigma=0.05)
 
 
+def _catmull(y, t):
+    y = np.concatenate([[2 * y[0] - y[1]], y, [2 * y[-1] - y[-2]]])
+    i = np.minimum(t.astype(int), len(y) - 4)
+    f = t - i
+    a, b, c, d = y[i], y[i + 1], y[i + 2], y[i + 3]
+    return 0.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f ** 2 + (3 * b - a - 3 * c + d) * f ** 3)
+
+
 def make_straps(res=0.0036):
     def fn(p):
         q = p.copy()
         q[..., 0] = np.abs(q[..., 0])
         pts = np.array([(0.058, 0.098, 0.800), (0.062, 0.058, 0.880), (0.064, 0.012, 0.900), (0.066, -0.044, 0.872), (0.070, -0.081, 0.812),
                         (0.080, -0.086, 0.745), (0.102, -0.060, 0.690), (0.121, 0.0, 0.665), (0.104, 0.062, 0.645), (0.085, 0.100, 0.635)])
+        t = np.linspace(0, len(pts) - 1, 28)  # resample to a smooth ribbon
+        pts = np.stack([_catmull(pts[:, k], t) for k in range(3)], -1)
         d = None
         for i in range(len(pts) - 1):
             a, b = pts[i], pts[i + 1]
@@ -300,8 +483,8 @@ def make_straps(res=0.0036):
             out = out - u * (out @ u)
             out /= np.linalg.norm(out)
             R = np.stack([u, np.cross(out, u), out], 1)
-            s = S.rounded_box(q, m, (np.linalg.norm(b - a) / 2 + 0.006, 0.0125, 0.0045), 0.0035, R)
-            d = s if d is None else S.smin(d, s, 0.007)
+            s = S.rounded_box(q, m, (np.linalg.norm(b - a) / 2 + 0.005, 0.0125, 0.0042), 0.0030, R)
+            d = s if d is None else S.smin(d, s, 0.004)
         return d
 
     v, f = S.polygonise(fn, (-0.14, -0.11, 0.61), (0.14, 0.12, 0.92), res, 2)
@@ -318,11 +501,30 @@ def capsule_weights(v, spec, bone_table, sigma):
 
 
 def build_parts(spec):
-    """spec: wardrobe flags from the character YAML."""
-    parts = {"head": make_head(), "hair": make_hair(**spec.get("hair", {})), "shirt": make_shirt(), "trim": make_trim(), "shorts": make_shorts(),
-             "arm_L": make_arm(1), "arm_R": make_arm(-1), "leg_L": make_leg(1), "leg_R": make_leg(-1)}
-    if spec.get("sandals", True):
-        parts |= {"sandal_L": make_sandal(1), "sandal_R": make_sandal(-1)}
-    if spec.get("school_bag", False):
+    """spec: the whole character design. Everything is sculpted at one size; `proportions` then ages it."""
+    w, face = spec.get("wardrobe", {}), spec.get("face", {})
+    shape = {k: v for k, v in face.items() if k in FACE}
+    top = w.get("top", "shirt")
+    parts = {"head": make_head(shape, face.get("beard", 0.0), face.get("lips", 0.0)), "hair": make_hair(**w.get("hair", {}), face=shape), "shirt": make_shirt(w.get("sleeve", "short")),
+             "arm_L": make_arm(1), "arm_R": make_arm(-1)}
+    parts["collar"] = make_collar("band" if top == "henley" else "pointed")
+    parts["placket"] = make_placket("henley" if top == "henley" else "full")
+    parts["buttons"] = make_buttons((0.848, 0.806) if top == "henley" else (0.80, 0.735, 0.67, 0.605))
+    if w.get("pocket"):
+        parts["pocket"] = make_pocket()
+    if w.get("bottom", "shorts") == "trousers":
+        parts["trousers"] = make_trousers()
+    else:
+        parts["shorts"] = make_shorts()
+    feet = w.get("feet", "sandals")
+    if feet == "shoes":
+        parts |= {"shoe_L": make_shoe(1), "shoe_R": make_shoe(-1)}
+    else:
+        parts |= {"leg_L": make_leg(1), "leg_R": make_leg(-1)}
+        if feet == "sandals":
+            parts |= {"sandal_L": make_sandal(1), "sandal_R": make_sandal(-1)}
+    if face.get("tilak"):
+        parts["tilak"] = make_tilak()
+    if w.get("school_bag", False):
         parts |= {"bag": make_bag(), "straps": make_straps()}
     return parts

@@ -11,12 +11,13 @@
     "hook": {"$ref": "#/$defs/bilingual"},
     "takeaway": {"$ref": "#/$defs/bilingual"},
     "source": {
-      "description": "Where the facts come from. A real story needs a private memory file and stays out of this public repository.",
+      "description": "Where the facts come from. A real story names the memory it comes from and needs its owner's agreement to be public.",
       "type": "object", "additionalProperties": false, "required": ["kind"],
       "properties": {
         "kind": {"enum": ["fictional_demo", "personal_memory"]},
         "memory_ref": {"type": "string", "maxLength": 120},
         "facts_confirmed": {"type": "boolean"},
+        "public_release": {"type": "boolean", "description": "The owner of the story agrees that this file may be public before the video is."},
         "open_questions": {"type": "array", "items": {"type": "string", "maxLength": 400}}
       }
     },

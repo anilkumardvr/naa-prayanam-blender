@@ -11,7 +11,7 @@ from .sdf import rot
 S45 = 0.70710678
 
 
-def bones(scale=1.0):
+def bones():
     """name -> (parent, head, tail)"""
     d = np.array([S45, 0, -S45])
     sh = np.array([0.105, 0.005, 0.852])
@@ -34,7 +34,7 @@ def bones(scale=1.0):
         b[f"thigh.{s}"] = ("hips", f * (0.06, 0, 0.56), f * (0.066, -0.006, 0.315))
         b[f"shin.{s}"] = (f"thigh.{s}", f * (0.066, -0.006, 0.315), f * (0.068, 0.012, 0.075))
         b[f"foot.{s}"] = (f"shin.{s}", f * (0.068, 0.012, 0.075), f * (0.072, -0.085, 0.02))
-    return {k: (p, np.array(h, float) * scale, np.array(t, float) * scale) for k, (p, h, t) in b.items()}
+    return {k: (p, np.array(h, float), np.array(t, float)) for k, (p, h, t) in b.items()}
 
 
 def _frame(d, hint):
@@ -60,8 +60,8 @@ def two_bone_ik(hip, target, l1, l2, pole):
 class Pose:
     """Solve a channel dictionary into per-bone local delta rotations and joint positions."""
 
-    def __init__(self, scale=1.0):
-        self.b = bones(scale)
+    def __init__(self, table=None):
+        self.b = table or bones()
 
     def solve(self, ch):
         """ch: '<bone>' -> (rx, ry, rz) radians; 'root' -> (x, y, z, yaw); 'hips_loc' -> offset;

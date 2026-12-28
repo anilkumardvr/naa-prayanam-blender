@@ -8,12 +8,13 @@ from mathutils.bvhtree import BVHTree
 
 from ..scene_engine import materials as M
 from . import body, face
+from .proportions import Proportions
 from .skeleton import bones
 
 INK = 0.0021
 
 
-def _mesh(name, v, f, coll, col=None, smooth=True):
+def _mesh(name, v, f, coll, col=None, smooth=True, rest=None, uv=None):
     me = bpy.data.meshes.new(name)
     me.from_pydata(np.asarray(v).tolist(), [], np.asarray(f).tolist() if isinstance(f, np.ndarray) else f)
     if smooth:
@@ -21,6 +22,9 @@ def _mesh(name, v, f, coll, col=None, smooth=True):
     if col is not None:
         a = me.color_attributes.new("col", "FLOAT_COLOR", "POINT")
         a.data.foreach_set("color", np.concatenate([col, np.ones((len(col), 1))], 1).astype(np.float32).ravel())
+    for key, val in (("rest", rest), ("puv", uv and uv[0]), ("puv2", uv and uv[1])):
+        if val is not None:
+            me.attributes.new(key, "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.asarray(val, np.float32).ravel())
     me.update()
     o = bpy.data.objects.new(name, me)
     coll.objects.link(o)
@@ -96,37 +100,43 @@ class Character:
 
     def _build(self):
         n, pal, coll = self.name, self.spec["palette"], self.coll
-        table = bones()
+        self.prop = pr = Proportions(self.spec.get("proportions"))
+        self.face = self.spec.get("face", {})
+        self.skeleton = table = pr.skeleton()
         self.arm = arm = _armature(f"{n}_rig", table, coll)
-        skin = M.painted(f"{n}_skin", pal["skin"], scale=9, amount=0.22, toon=0.45, rim=0.40, rim_color="#ffb070", use_attr=True, haze=False, glow=0.045)
+        kw = dict(use_attr=True, haze=False, coords="Rest")
+        cloth = self.spec.get("wardrobe", {}).get("pattern")
+        skin = M.painted(f"{n}_skin", pal["skin"], scale=9, amount=0.22, toon=0.45, rim=0.40, rim_color="#ffb070", glow=0.045, **kw)
+        shirt = M.painted(f"{n}_shirt", pal["shirt"], scale=12, stretch=(1, 1, 0.5), amount=0.30, toon=0.4, rim=0.25, pattern=cloth, **kw)
+        plain = M.painted(f"{n}_trim", pal["trim"], scale=10, amount=0.15, toon=0.4, rim=0.25, **kw)
+        same = shirt if self.spec.get("wardrobe", {}).get("collar_matches", False) else plain
+        foot = M.painted(f"{n}_sandal", pal["sandal"], scale=16, amount=0.4, rim=0.15, **kw)
+        pants = M.painted(f"{n}_shorts", pal["shorts"], scale=14, amount=0.4, toon=0.4, rim=0.2, **kw)
+        bag = M.painted(f"{n}_bag", pal.get("bag", "#b5432a"), scale=10, amount=0.5, toon=0.35, rim=0.3, **kw)
         mats = dict(
-            head=skin, arm_L=skin, arm_R=skin, leg_L=skin, leg_R=skin,
-            hair=M.painted(f"{n}_hair", pal["hair"], light=pal.get("hair_light"), scale=22, stretch=(1, 1, 0.25), amount=0.7, toon=0.3, rim=0.28, rim_color="#ff9a50",
-                           use_attr=True, haze=False, gloss=0.018),
-            shirt=M.painted(f"{n}_shirt", pal["shirt"], scale=12, stretch=(1, 1, 0.5), amount=0.30, toon=0.4, rim=0.25, use_attr=True, haze=False),
-            trim=M.painted(f"{n}_trim", pal["trim"], scale=10, amount=0.15, toon=0.4, rim=0.25, use_attr=True, haze=False),
-            shorts=M.painted(f"{n}_shorts", pal["shorts"], scale=14, amount=0.4, toon=0.4, rim=0.2, use_attr=True, haze=False),
-            bag=M.painted(f"{n}_bag", pal["bag"], scale=10, amount=0.5, toon=0.35, rim=0.3, use_attr=True, haze=False),
-            straps=M.painted(f"{n}_bag", pal["bag"]),
-            sandal_L=M.painted(f"{n}_sandal", pal["sandal"], scale=16, amount=0.4, rim=0.15, use_attr=True, haze=False),
+            head=skin, arm=skin, leg=skin, shirt=shirt, shorts=pants, trousers=pants, sandal=foot, shoe=foot, bag=bag, straps=bag, pocket=shirt, collar=same,
+            hair=M.painted(f"{n}_hair", pal["hair"], light=pal.get("hair_light"), scale=22, stretch=(1, 1, 0.25), amount=0.42, toon=0.3, rim=0.24, rim_color="#ff9a50", gloss=0.018, **kw),
+            placket=M.painted(f"{n}_placket", pal["placket"], scale=10, amount=0.2, toon=0.4, rim=0.2, **kw) if "placket" in pal else shirt,
+            buttons=M.painted(f"{n}_button", pal.get("button", pal["trim"]), scale=30, amount=0.1, toon=0.3, rim=0.3, **kw),
+            tilak=M.painted(f"{n}_tilak", "#b3241c", scale=30, amount=0.1, rim=0.0, **kw),
         )
-        mats["sandal_R"] = mats["sandal_L"]
         objs = {}
-        for part, d in body.build_parts(self.spec.get("wardrobe", {})).items():
-            o = _mesh(f"{n}_{part}", d["verts"], d["faces"], coll, d["col"])
-            o.data.materials.append(mats[part])
+        for part, d in body.build_parts(self.spec).items():
+            v0 = d["verts"]
+            o = _mesh(f"{n}_{part}", pr.part(part, v0), d["faces"], coll, d["col"], rest=v0, uv=d.get("uv"))
+            o.data.materials.append(mats[part.split("_")[0]])
             if "rigid" in d:
-                w = {d["rigid"]: np.ones(len(d["verts"]))}
+                w = {d["rigid"]: np.ones(len(v0))}
             else:
-                w = d.get("weights") or body.capsule_weights(d["verts"], d["bones"], table, d["sigma"])
+                w = d.get("weights") or body.capsule_weights(v0, d["bones"], bones(), d["sigma"])
             _bind(o, arm, w)
             objs[part] = o
             if part == "head":
-                v = d["verts"]
-                self.bvh = BVHTree.FromPolygons([Vector(x) for x in v], d["faces"].tolist())
-                _keys(o, v, {k: v + face.head_offsets(v, k) for k in face.MOUTHS if k != "neutral"})
+                self.bvh = BVHTree.FromPolygons([Vector(x) for x in v0], d["faces"].tolist())
+                _keys(o, pr.part("head", v0), {k: pr.part("head", v0 + face.head_offsets(v0, k)) for k in face.MOUTHS if k != "neutral"})
                 self._own(o, "mouth")
-            _outline(o, arm, coll, INK * (0.75 if part in ("trim", "arm_L", "arm_R", "straps", "sandal_L", "sandal_R") else 1))
+            thin = part.split("_")[0] in ("collar", "placket", "buttons", "pocket", "tilak", "arm", "straps", "sandal")
+            _outline(o, arm, coll, INK * (0.45 if part in ("buttons", "tilak") else 0.75 if thin else 1))
         self.objs = objs
         self._eyes(skin, pal)
         self._mouth()
@@ -144,17 +154,21 @@ class Character:
 
     def _eyes(self, skin, pal):
         n, coll = self.name, self.coll
-        S = face.eye_scale()
+        k = self.face.get("eye", 1.0)
+        S = face.eye_scale(k, self.face.get("eye_tall", 1.0))
+        up_t, lo_t = face.lids(*self.face.get("lids", (0.0, 0.0)))
+        slant = self.face.get("slant", 0.05)
+        W = self.prop.head
         eye_m = M.eye(f"{n}_eye", pal["iris"])
         lash = M.flat(f"{n}_lash", "#1c0d09")
         glint = M.flat("NP_Glint", "#ffffff", 1.6)
         lidm = skin
         for m, s in ((1, "L"), (-1, "R")):
-            c = np.array([m * face.EYE["x"], face.EYE["y"], face.EYE["z"]])
+            c = np.array([m * face.EYE["x"], face.EYE["y"] - (1 - k) * 0.034, face.EYE["z"]])
             hold = bpy.data.objects.new(f"{n}_eyesocket_{s}", None)
             coll.objects.link(hold)
             hold.parent, hold.parent_type, hold.parent_bone = self.arm, "BONE", "head"
-            hold.matrix_world = __import__("mathutils").Matrix.LocRotScale(Vector(c), None, Vector(S))
+            hold.matrix_world = __import__("mathutils").Matrix.LocRotScale(Vector(W(c)), None, Vector(S * self.prop.hs))
             bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=24, radius=1)
             e = bpy.context.object
             e.name = f"{n}_eyeball_{s}"
@@ -178,24 +192,24 @@ class Character:
                 g.location, g.scale = (gx, y, gz), (gr, 0.03, gr)
                 g.data.materials.append(glint)
                 g.visible_shadow = False
-            for table, up in ((face.UPPER, True), (face.LOWER, False)):
-                P = {k: face.lid_points(a, up, slant=(0.05 if k != "sad" else -0.12), side=m).reshape(-1, 3) * S + c for k, a in table.items()}
+            for table, up in ((up_t, True), (lo_t, False)):
+                P = {q: face.lid_points(a, up, slant=(slant if q != "sad" else -0.12), side=m).reshape(-1, 3) * S + c for q, a in table.items()}
                 nel, naz = 10, 28
                 F = [(i * naz + j, i * naz + j + 1, (i + 1) * naz + j + 1, (i + 1) * naz + j) for i in range(nel - 1) for j in range(naz - 1)]
                 if not up:
                     F = [q[::-1] for q in F]
-                o = _mesh(f"{n}_lid{'U' if up else 'L'}_{s}", P["open"], F, coll, np.ones((len(P["open"]), 3)) * np.array([0.97, 0.93, 0.92]))
+                o = _mesh(f"{n}_lid{'U' if up else 'L'}_{s}", W(P["open"]), F, coll, np.ones((len(P["open"]), 3)), rest=P["open"])
                 o.data.materials.append(lidm)
                 sol = o.modifiers.new("thick", "SOLIDIFY")
                 sol.thickness, sol.offset = 0.0022, 1
-                _keys(o, P["open"], {k: v for k, v in P.items() if k != "open"})
+                _keys(o, W(P["open"]), {q: W(v) for q, v in P.items() if q != "open"})
                 self._own(o, "lid")
                 self._headbind(o)
                 # lash line follows the lid edge: heavier on top
-                th = 0.0052 if up else 0.0009
+                th = 0.0052 * self.face.get("lash", 1.0) if up else 0.0009
                 E = {}
-                for k, a in table.items():
-                    ed = face.lid_points(a, up, slant=(0.05 if k != "sad" else -0.12), side=m, grow=1.125 if up else 1.10)[0]
+                for q, a in table.items():
+                    ed = face.lid_points(a, up, slant=(slant if q != "sad" else -0.12), side=m, grow=1.125 if up else 1.10)[0]
                     keep = ed[3:-3]
                     t = np.linspace(-1, 1, len(keep))
                     w = th * (1 - np.abs(t) ** 3) + 0.0006
@@ -204,11 +218,11 @@ class Character:
                     a_[:, 0] += m * wing * 0.05
                     a_[:, 2] += wing * 0.03
                     b_ = a_ + np.stack([0 * w, -0.0012 + 0 * w, w if up else -w], -1)
-                    E[k] = np.concatenate([a_, b_])
-                q = len(keep)
-                lo = _mesh(f"{n}_lash{'U' if up else 'L'}_{s}", E["open"], [(j, j + 1, q + j + 1, q + j) for j in range(q - 1)], coll)
+                    E[q] = W(np.concatenate([a_, b_]))
+                nk = len(keep)
+                lo = _mesh(f"{n}_lash{'U' if up else 'L'}_{s}", E["open"], [(j, j + 1, nk + j + 1, nk + j) for j in range(nk - 1)], coll)
                 lo.data.materials.append(lash)
-                _keys(lo, E["open"], {k: v for k, v in E.items() if k != "open"})
+                _keys(lo, E["open"], {q: v for q, v in E.items() if q != "open"})
                 self._own(lo, "lid")
                 self._headbind(lo)
 
@@ -216,11 +230,12 @@ class Character:
         n, coll = self.name, self.coll
 
         def place(spec, name):
-            r = face.mouth_grid(spec)
+            mw = self.face.get("mouth", 1.0)
+            r = face.mouth_grid((spec[0] * mw, *spec[1:]), 0.0027 * self.face.get("lip_line", 1.0))
             v = np.array([[self._surface(x, face.MOUTH_Z + z, 0.0016) for x, z in row] for row in r]).reshape(-1, 3)
             # follow the cheeks/chin as the head's own shape key moves them
             d = face.head_offsets(v, name) if name != "neutral" else np.zeros_like(v)
-            return v + d * np.array([0.6, 1, 0.35]) + np.array([0, -0.0010, 0])
+            return self.prop.head(v + d * np.array([0.6, 1, 0.35]) + np.array([0, -0.0010, 0]))
 
         P = {k: place(s, k) for k, s in face.MOUTHS.items()}
         F, mi = face.mouth_faces()
@@ -237,8 +252,8 @@ class Character:
         m_ = M.flat(f"{n}_brow", pal["hair"])
         for side, s in ((1, "L"), (-1, "R")):
             def place(spec):
-                q = face.brow_points(spec, side)
-                return np.array([[self._surface(x, z, th + 0.0008) for x, z, th in row] for row in q]).reshape(-1, 3)
+                q = face.brow_points(spec, side, **self.face.get("brow", {}))
+                return self.prop.head(np.array([[self._surface(x, z, th + 0.0020) for x, z, th in row] for row in q]).reshape(-1, 3))
 
             P = {k: place(sp) for k, sp in face.BROWS.items()}
             a, b = 16, 6

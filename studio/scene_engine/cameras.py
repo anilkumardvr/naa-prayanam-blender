@@ -30,15 +30,15 @@ TEMPLATES = {
 }
 
 
-def camera_at(spec, t, dur, subject):
+def camera_at(spec, t, dur, subject, tall=1.0):
     """subject(t) -> world position of the character's root. spec: template + overrides."""
     p = {**TEMPLATES[spec["template"]], **{k: v for k, v in spec.items() if k != "template"}}
     u = ease(t, 0, dur) * 0.75 + 0.25 * t / dur  # soft start/stop without a dead hold
     yaw = math.radians(p.get("yaw", 20)) + p["orbit"] * (u - 0.5) * 2
     s = np.asarray(subject(t if p.get("follow", spec["template"] == "tracking") else p.get("anchor_time", dur)), float)
     offx = p.get("shift", 0.0)
-    pos = _polar(s, p["dist"] * (1 - p["push"] * u), yaw, p["height"] + p["crane"] * u)
-    look = _v(s[0] + offx, s[1] + p.get("look_ahead", 0.0), p["look"] + p.get("tilt", 0.0) * u)
+    pos = _polar(s, p["dist"] * (1 - p["push"] * u), yaw, (p["height"] + p["crane"] * u) * tall)
+    look = _v(s[0] + offx, s[1] + p.get("look_ahead", 0.0), (p["look"] + p.get("tilt", 0.0) * u) * tall)
     sway = 0.006 * p["dist"] * p.get("handheld", 0.5)
     pos = pos + _v(drift(t, 71, 0.22), drift(t, 72, 0.2), drift(t, 73, 0.25)) * sway
     return pos, look, p["lens"]

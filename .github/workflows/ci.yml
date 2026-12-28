@@ -20,7 +20,7 @@ jobs:
       - name: Secrets and asset licences
         run: python -m studio repo-check
       - name: Validate public episodes
-        run: for f in examples/episodes/*.yaml; do python -m studio validate "$f" --public; done
+        run: shopt -s nullglob; for f in examples/episodes/*.yaml episodes/ep_???.yaml; do python -m studio validate "$f" --public; done
       - name: Tests
         run: python -m pytest -q
   blender:

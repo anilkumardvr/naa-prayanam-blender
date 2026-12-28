@@ -71,8 +71,52 @@ def _mix(nt, fac, a, b, mode="MIX"):
     return m.outputs[2]
 
 
+def _ramp(nt, fac, stops, mode="CONSTANT"):
+    r = nt.nodes.new("ShaderNodeValToRGB")
+    r.color_ramp.interpolation = mode
+    e = r.color_ramp.elements
+    while len(e) < len(stops):
+        e.new(0.5)
+    for x, (pos, c) in zip(e, sorted(stops, key=lambda q: q[0])):
+        x.position, x.color = pos, rgba(c)
+    nt.links.new(fac, r.inputs[0])
+    return r.outputs[0]
+
+
+def _pattern(nt, p):
+    """Woven or printed cloth in garment coordinates (metres).
+    stripes: period + bands [[start 0-1, colour]]; plaid: dark, light, period; dots: base, colours (2), period, radius."""
+    a, a2, sep, sep0, pick = (nt.nodes.new(f"ShaderNode{t}") for t in ("Attribute", "Attribute", "SeparateXYZ", "SeparateXYZ", "Mix"))
+    a.attribute_name, a2.attribute_name, pick.data_type = "puv", "puv2", "VECTOR"
+    nt.links.new(a.outputs["Vector"], sep0.inputs[0])
+    nt.links.new(_math(nt, "GREATER_THAN", sep0.outputs[2], 0.0), pick.inputs[0])
+    nt.links.new(a.outputs["Vector"], pick.inputs[4])
+    nt.links.new(a2.outputs["Vector"], pick.inputs[5])
+    nt.links.new(pick.outputs[1], sep.inputs[0])
+    per = p["period"]
+    u, v = (_math(nt, "ADD", _math(nt, "DIVIDE", sep.outputs[i], per), 100.0) for i in (0, 1))
+    if p["kind"] == "stripes":
+        return _ramp(nt, _math(nt, "FRACT", u, 0), [tuple(x) for x in p["bands"]])
+    if p["kind"] == "plaid":
+        lum = ((0, 0.0), (.06, .30), (.26, .36), (.32, .04), (.44, 0.0), (.50, 0.0), (.52, 1.0), (.545, 1.0), (.565, .08), (.60, .08), (.62, 1.0), (.645, 1.0), (.665, .08), (.70, .08), (.72, 1.0), (.745, 1.0), (.77, 0.0), (1.0, 0.0))
+        g = [_ramp(nt, _math(nt, "FRACT", x, 0), [(q, (y, y, y)) for q, y in lum], "LINEAR") for x in (u, v)]
+        bw = [nt.nodes.new("ShaderNodeRGBToBW") for _ in g]
+        for n, x in zip(bw, g):
+            nt.links.new(x, n.inputs[0])
+        k = _math(nt, "MULTIPLY", _math(nt, "ADD", bw[0].outputs[0], bw[1].outputs[0]), 0.5)
+        return _mix(nt, k, rgba(p["dark"]), rgba(p["light"]))
+    if p["kind"] == "dots":
+        row = _math(nt, "FLOOR", v, 0)
+        u = _math(nt, "ADD", u, _math(nt, "MULTIPLY", _math(nt, "MODULO", row, 2.0), 0.5))
+        dx, dy = (_math(nt, "SUBTRACT", _math(nt, "FRACT", x, 0), 0.5) for x in (u, v))
+        r = _math(nt, "SQRT", _math(nt, "ADD", _math(nt, "MULTIPLY", dx, dx), _math(nt, "MULTIPLY", dy, dy)), 0)
+        odd = _math(nt, "MODULO", _math(nt, "ADD", _math(nt, "FLOOR", u, 0), row), 2.0)
+        return _mix(nt, _math(nt, "LESS_THAN", r, p["radius"] / per), rgba(p["base"]), _mix(nt, odd, rgba(p["colours"][0]), rgba(p["colours"][1])))
+    raise ValueError(f"unknown pattern {p['kind']}")
+
+
 def painted(name, base, dark=None, light=None, scale=6.0, stretch=(1, 1, 1), amount=0.55, toon=0.35, rim=0.25, rim_color="#ffd9a0",
-            use_attr=False, haze=True, gloss=0.0, translucent=0.0, coords="Object", glow=0.0, random=0.0):
+            use_attr=False, haze=True, gloss=0.0, translucent=0.0, coords="Object", glow=0.0, random=0.0, pattern=None):
     """Main material. `dark`/`light` are the brush tones that break up the base colour."""
     m = bpy.data.materials.get(name)
     if m:
@@ -87,7 +131,12 @@ def painted(name, base, dark=None, light=None, scale=6.0, stretch=(1, 1, 1), amo
     lt = rgba(light) if light else (min(b[0] * 1.3 + 0.02, 1), min(b[1] * 1.25 + 0.015, 1), min(b[2] * 1.12 + 0.01, 1), 1)
     tc, mp = N("ShaderNodeTexCoord"), N("ShaderNodeMapping")
     mp.inputs["Scale"].default_value = [scale * s for s in stretch]
-    L(tc.outputs[coords], mp.inputs[0])
+    if coords == "Rest":  # paint sticks to the character instead of swimming as it moves
+        ra = N("ShaderNodeAttribute")
+        ra.attribute_name = "rest"
+        L(ra.outputs["Vector"], mp.inputs[0])
+    else:
+        L(tc.outputs[coords], mp.inputs[0])
     n1, n2 = N("ShaderNodeTexNoise"), N("ShaderNodeTexNoise")
     for n, s, d, r in ((n1, 1.0, 1.0, 0.55), (n2, 3.7, 0.0, 0.5)):
         n.inputs["Scale"].default_value, n.inputs["Detail"].default_value, n.inputs["Roughness"].default_value = s, d, r
@@ -98,6 +147,10 @@ def painted(name, base, dark=None, light=None, scale=6.0, stretch=(1, 1, 1), amo
         r.inputs["From Min"].default_value, r.inputs["From Max"].default_value = lo, hi
         L(n.outputs["Fac"] if "Fac" in n.outputs else n.outputs[0], r.inputs["Value"])
         ramps.append(r.outputs["Result"])
+    if pattern:
+        b = _pattern(nt, pattern)
+        dk = _mix(nt, 1.0, b, (0.66, 0.62, 0.66, 1), "MULTIPLY")
+        lt = _mix(nt, 0.10, b, (1, 1, 1, 1))
     c = _mix(nt, _math(nt, "MULTIPLY", ramps[0], amount), b, dk)
     c = _mix(nt, _math(nt, "MULTIPLY", ramps[1], amount * 0.75), c, lt)
     if random:
@@ -147,7 +200,7 @@ def painted(name, base, dark=None, light=None, scale=6.0, stretch=(1, 1, 1), amo
         sh = g.outputs[0]
     out = N("ShaderNodeOutputMaterial")
     L(sh, out.inputs[0])
-    m.diffuse_color = b
+    m.diffuse_color = rgba(base)
     return m
 
 

@@ -69,8 +69,15 @@ def mouth_faces():
     return F, mi
 
 
-def eye_scale():
-    return np.array(EYE["scale"]) * EYE["r"]
+def eye_scale(size=1.0, tall=1.0):
+    return np.array(EYE["scale"]) * EYE["r"] * size * np.array([1, 1, tall])
+
+
+def lids(upper=0.0, lower=0.0):
+    """Edge tables with the resting lids lowered (almond or tired eyes). Blinks still close fully."""
+    keep = ("blink", "blink_half")
+    share = {"squint": 0.15, "sad": 0.5}  # already half closed: lowering these fully would look sly, not happy
+    return ({k: v if k in keep else v - upper * share.get(k, 1) for k, v in UPPER.items()}, {k: v if k in keep else v + lower * share.get(k, 1) for k, v in LOWER.items()})
 
 
 def lid_points(edge, upper=True, n_az=28, n_el=10, grow=1.05, slant=0.0, side=1):
@@ -93,18 +100,18 @@ LOWER = {"open": -0.80, "blink_half": -0.62, "blink": -0.45, "wide": -0.90, "squ
 BROWS = {"neutral": (0, 0, 0), "up": (0.017, 0.015, 0), "sad": (0.015, -0.008, 0.004), "angry": (-0.012, 0.006, 0.007)}
 
 
-def brow_points(spec, side=1, n=16, m=6):
+def brow_points(spec, side=1, n=16, m=6, thick=1.0, drop=0.0, arch=1.0, length=1.0):
     """Tapered brow stroke: (n, m, 3) offsets as x, z on the face plus radial thickness."""
     inn, out, sq = spec
     t = np.linspace(0, 1, n)
-    x = 0.022 - sq + t * 0.066
-    z = 1.150 + 0.012 * np.sin(t * np.pi * 0.78) - 0.006 * t + inn * (1 - t) + out * t
-    w = 0.0075 * (np.sin(np.clip(t * 0.94 + 0.06, 0, 1) * np.pi) ** 0.5) * (1 - 0.45 * t)
+    x = 0.022 - sq + t * 0.066 * length
+    z = 1.150 - drop + 0.012 * arch * np.sin(t * np.pi * 0.78) - 0.006 * t + inn * (1 - t) + out * t
+    w = 0.0075 * thick * (np.sin(np.clip(t * 0.94 + 0.06, 0, 1) * np.pi) ** 0.5) * (1 - 0.45 * t)
     a = np.linspace(0, 2 * np.pi, m, endpoint=False)
     zz = z[:, None] + w[:, None] * np.sin(a)
     xx = x[:, None] + 0.25 * w[:, None] * np.cos(a)
-    thick = 0.0015 + 0.45 * w[:, None] * (np.cos(a) + 1) / 2 * 1.2
-    return np.stack([side * xx, zz, np.broadcast_to(thick, xx.shape)], -1)
+    lift = 0.0015 + 0.45 * w[:, None] * (np.cos(a) + 1) / 2 * 1.2
+    return np.stack([side * xx, zz, np.broadcast_to(lift, xx.shape)], -1)
 
 
 def head_offsets(v, name):
