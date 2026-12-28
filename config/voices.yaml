@@ -4,6 +4,7 @@
 voices:
   narrator:        # grown-up Anil remembering. Srirama V, warm
     voice_id: EohubqvAiTiSkWCp1vu7
+    tempo: 1.035
     seed: 11
   child:           # Anil at seven or eight. Piku, an Indian child character
     voice_id: EeQEodFZVtBkjtgK3HBc

@@ -110,6 +110,16 @@ def tuned(mp3, al, voice):
     return out, {**al, **{n: [x * k for x in al[n]] for n in ("character_start_times_seconds", "character_end_times_seconds")}}
 
 
+def spoken(f, al):
+    """Seconds until the voice really stops: recordings often end with a stretch of silence."""
+    total = duration(f)
+    t = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(f), "-af", "silencedetect=n=-42dB:d=0.12", "-f", "null", "-"], capture_output=True, text=True).stderr
+    a, b = re.findall(r"silence_start: ([\d.]+)", t), re.findall(r"silence_end: ([\d.]+)", t)
+    if a and (len(b) < len(a) or float(b[-1]) > total - 0.05) and float(a[-1]) > 0.2:
+        total = min(total, float(a[-1]) + 0.10)
+    return total
+
+
 def generate(ep, client):
     """Create (or reuse) all audio. Returns a plan the mixer, lip sync and subtitles share."""
     vs, plan, made = voices(), {"lines": [], "sounds": [], "music": []}, {}
@@ -117,7 +127,7 @@ def generate(ep, client):
         for ln in s.get("lines", []):
             v = vs[ln["voice"]]
             f, al = tuned(*client.speech(ep["id"], v, ln["text"], ln.get("delivery")), v)
-            made[id(ln)] = (f, al, duration(f))
+            made[id(ln)] = (f, al, spoken(f, al))
     changed = fit(ep, lambda ln: made[id(ln)][2], limit=1e9)
     plan["seconds"] = round(sum(s["duration"] for s in ep["shots"]), 2)
     if changed:
