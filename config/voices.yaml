@@ -6,6 +6,7 @@ voices:
     voice_id_env: NP_VOICE_NARRATOR
     cloned: true
     consent: granted
+    tempo: 1.03
     seed: 11
   child:           # Anil at seven or eight. Piku, an Indian child character
     voice_id: EeQEodFZVtBkjtgK3HBc

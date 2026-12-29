@@ -1116,7 +1116,7 @@ shots:
     at: 1.75
 - id: s04b_got_it
   description: He got it. Dusty hands in the air.
-  duration: 2.2
+  duration: 2.0
   environment: school_yard
   lighting: afternoon
   camera:
@@ -1237,7 +1237,7 @@ shots:
   technique: full3d
 - id: s05a_guard
   description: He taps the bat, looks round an imaginary field, nods to nobody.
-  duration: 2.4
+  duration: 2.2
   environment: school_yard
   lighting: afternoon
   camera:
@@ -1773,7 +1773,7 @@ shots:
   technique: limited
 - id: s05h_leaves
   description: Silence. He walks out of the frame with the bat. Nobody moves but their eyes.
-  duration: 3.1
+  duration: 2.9
   environment: school_yard
   lighting: afternoon
   camera:
@@ -1917,7 +1917,7 @@ shots:
     at: 1.9
 - id: s05i_returns
   description: He comes back. Hope! He pulls out the last standing stump, tucks it under his arm, and leaves again.
-  duration: 5.2
+  duration: 4.9
   environment: school_yard
   lighting: afternoon
   camera:
@@ -2779,7 +2779,7 @@ shots:
     at: 2.4
 - id: s07d_glance
   description: Mother watches them eat before she starts.
-  duration: 1.8
+  duration: 1.6
   environment: home_interior
   lighting: home_evening
   camera:
@@ -3128,7 +3128,7 @@ shots:
     at: 1.9
 - id: s08c_backs
   description: 'From behind them: a small screen, a full room.'
-  duration: 1.8
+  duration: 1.5
   environment: neighbour_tv
   lighting: tv_night
   camera:
@@ -3854,7 +3854,7 @@ shots:
     at: 2.5
 - id: s10e_end
   description: Off to school together. The question stays on the screen.
-  duration: 4.2
+  duration: 3.9
   environment: school_yard
   lighting: sunrise
   camera:
