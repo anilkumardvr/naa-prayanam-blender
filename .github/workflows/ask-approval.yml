@@ -1,0 +1,18 @@
+# By hand: ask for approval of a version that was rendered earlier. New final renders ask by themselves. Publishes nothing.
+name: Ask for approval
+on:
+  workflow_dispatch:
+    inputs:
+      release: {description: "Draft release tag, for example ep01-r9", required: true}
+permissions: {contents: read}
+jobs:
+  ask:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {contents: write, issues: write}   # draft releases are visible only with contents: write
+    env: {TAG: "${{ inputs.release }}", GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: bash scripts/ask_approval.sh "$TAG"

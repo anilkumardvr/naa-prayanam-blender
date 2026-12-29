@@ -9,7 +9,7 @@ The demo, the tests and the preview need **no credentials**.
 | `ELEVENLABS_API_KEY` | secret | – | voice, music, sound | ElevenLabs → Developers → API keys. Restrict it to speech, sound and music, and set a credit limit |
 | `NP_VOICE_NARRATOR` | secret | – | narrator | ElevenLabs → Voices → copy voice ID |
 | `NP_VOICE_CHILD` | secret | – | child's lines | same |
-| `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | secret | publication | YouTube, later | a new Google Cloud project, signed in as the new channel |
+| `YOUTUBE_SIGNIN` | secret | – | YouTube | `python3 scripts/connect_youtube.py <client file>`; it accepts only the Naa Prayanam channel |
 | `IG_ACCESS_TOKEN` | secret | publication | Instagram, later | a new Meta app, with the new professional account |
 
-Do not reuse keys from your other channels: separate keys are what make a mix-up impossible.
+Do not reuse sign-ins from your other channels: separate keys are what make a mix-up impossible.

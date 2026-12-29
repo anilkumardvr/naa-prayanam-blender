@@ -1,5 +1,6 @@
 """No network: a fake platform proves that uploads cannot repeat, go to an old channel, or skip approval."""
 import json
+from datetime import datetime, timezone
 
 import pytest
 
@@ -18,9 +19,11 @@ def folder(tmp_path):
     return tmp_path
 
 
-def test_publishing_ships_disabled():
+def test_only_the_new_channel_can_receive_uploads():
     c = guard.config()
-    assert not any(p["enabled"] for p in c["platforms"].values())
+    assert c["platforms"]["youtube"]["account_id"] == "UCin4V4QhxcGc0kCoD5TkSgw"
+    assert len(c["never_publish_to"]) == 3 and c["platforms"]["youtube"]["account_id"] not in c["never_publish_to"]
+    assert not c["platforms"]["instagram"]["enabled"]
 
 
 def test_approval_required_and_voided_by_change(folder):
@@ -112,3 +115,48 @@ def test_instagram_publishes_once(folder):
     for _ in range(2):
         r = instagram.publish(folder / "final.mp4", None, META, CFG["platforms"]["instagram"], CFG, guard.Ledger(folder / "l.json"), "e1", "sha", tok="t", send=fake, sleep=lambda s: None)
     assert r["state"] == "published" and n["publish"] == 1
+
+
+SLOT = {"privacy": "public", "schedule": {"time": "19:30", "timezone": "Asia/Kolkata", "notice_minutes": 60}}
+
+
+def test_slot_is_the_next_free_evening_in_india(tmp_path):
+    led = guard.Ledger(tmp_path / "l.json")
+    t = lambda h, m=0: datetime(2026, 12, 29, h, m, tzinfo=timezone.utc)
+    assert guard.next_slot(SLOT, led, t(9)) == "2026-12-29T14:00:00Z"
+    assert guard.next_slot(SLOT, led, t(13, 30)) == "2026-12-30T14:00:00Z"  # less than an hour left
+    led.d["youtube:ep01"] = {"state": "published", "publish_at": "2026-12-29T14:00:00Z"}
+    assert guard.next_slot(SLOT, led, t(9)) == "2026-12-30T14:00:00Z"  # one episode an evening
+    assert guard.next_slot(SLOT | {"privacy": "private"}, led, t(9)) is None
+
+
+def test_scheduled_upload_stays_private_until_its_time(folder):
+    seen = {}
+    fake = FakeYouTube()
+
+    def send(method, url, headers, body):
+        if "uploadType=resumable" in url:
+            seen.update(body["status"])
+        return fake(method, url, headers, body)
+
+    r = youtube.publish(folder / "final.mp4", None, META, CFG["platforms"]["youtube"] | SLOT, CFG, guard.Ledger(folder / "l.json"), "ep01", guard.sha256(folder / "final.mp4"), tok="t", send=send, sleep=lambda s: None)
+    assert seen["privacyStatus"] == "private" and seen["publishAt"] == r["publish_at"]
+
+
+def test_episodes_go_out_in_order(tmp_path):
+    led = guard.Ledger(tmp_path / "l.json")
+    guard.in_order("youtube", "ep01", led)
+    with pytest.raises(guard.Blocked, match="ep01"):
+        guard.in_order("youtube", "ep02", led)
+    led.d["youtube:ep01"] = {"state": "published"}
+    guard.in_order("youtube", "ep02", led)
+
+
+def test_instagram_version_is_covered_by_the_approval(tmp_path):
+    (tmp_path / "final.mp4").write_bytes(b"a")
+    (tmp_path / guard.INSTAGRAM).write_bytes(b"b")
+    guard.approve(tmp_path, "Anil", META, HUMAN_ITEMS, {"ok": True})
+    assert guard.verify(tmp_path, META, "instagram", CFG)
+    (tmp_path / guard.INSTAGRAM).write_bytes(b"c")
+    with pytest.raises(guard.Blocked, match="Instagram version"):
+        guard.verify(tmp_path, META, "instagram", CFG)
