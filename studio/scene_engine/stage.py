@@ -1,12 +1,15 @@
 """Build one set (environment + lighting) and pose everything for any frame of its shots."""
 from __future__ import annotations
 
+import zlib
+
 import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 from ..animation_engine.performance import Performance
 from ..character_engine.character import Character
+from ..character_engine.pets import Pet, PetPerformance
 from ..character_engine.skeleton import Pose, to_quat
 from ..storyboard_engine.loader import load_character, timeline
 from . import cameras, environments, lighting, props
@@ -41,6 +44,8 @@ class Stage:
         speech = speech or {}
         self.perf = {(s["id"], a["character"]): Performance(a, s["duration"], seed, speech.get((s["id"], a["character"])), self.cast[a["character"]].spec.get("motion")) for s, _, _ in self.shots for a in s.get("actors", [])}
         self.kites = {(s["id"], i): (props.Kite(colls["PROPS"], p, f"{s['id']}_{i}") if p["kind"] == "kite" else props.Prop(colls["PROPS"], p, i, f"{s['id']}_")) for s, _, _ in self.shots for i, p in enumerate(s.get("props", []))}
+        self.pet_perf = {(s["id"], a["kind"]): PetPerformance(a, 0, seed + zlib.crc32(s["id"].encode()) % 7) for s, _, _ in self.shots for a in s.get("animals", [])}
+        self.pets = {k: Pet(colls["CAST"], {"kind": k, "at": (0, 0)}, 0) for k in sorted({k for _, k in self.pet_perf})}
         self.air = props.Atmosphere(colls["PROPS"], seed)
         self.rain = props.Rain(colls["PROPS"], seed) if key[1] == "rain" else None
         cam = bpy.data.cameras.new("camera")
@@ -68,13 +73,19 @@ class Stage:
             k.hide(sid != s["id"])
             if sid == s["id"]:
                 k.pose(t, s["duration"], *([] if isinstance(k, props.Kite) else [self.hands]))
+        for kind, pet in self.pets.items():
+            perf = self.pet_perf.get((s["id"], kind))
+            pet.hide(perf is None)
+            if perf:
+                pet.perf = perf
+                pet.pose(t)
         for f in self.handles.get("state", []):  # doors and other things a shot can set
             f(s.get("set", {}), t)
-        g = (frame - 1) / self.fps
+        g = self.wind_start(s) + t  # never the place in the episode: a finished shot stays valid when others change
         still = s.get("technique", "full3d") != "full3d"  # background stands still here, so that it needs drawing only once
         self.air.pose(g)
         self.air.hide(still, self.handles.get("indoors", False))
-        props.sway(self.handles.get("sway", []), self.shot_start(s) if still else g)
+        props.sway(self.handles.get("sway", []), self.wind_start(s) if still else g)
         for f in self.handles.get("animate", []):
             f(g)
         if self.rain:
@@ -82,8 +93,9 @@ class Stage:
         self._camera(s, s["duration"] / 2 if still else t)
         return s, t
 
-    def shot_start(self, s):
-        return next(f0 for x, f0, _ in self.shots if x is s) / self.fps
+    @staticmethod
+    def wind_start(s):
+        return zlib.crc32(s["id"].encode()) % 600 / 10
 
     @staticmethod
     def _members(ch):

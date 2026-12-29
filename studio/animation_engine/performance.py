@@ -72,7 +72,7 @@ class Performance:
                 C.add(ch, getattr(C, k["clip"])(t, s, e, m))
             elif k["clip"] == "sit":
                 C.add(ch, C.sit(t, s, k.get("seat", 0.36)))
-            elif k["clip"] in ("cheer", "swagger"):
+            elif k["clip"] in ("cheer", "swagger", "recoil"):
                 C.add(ch, getattr(C, k["clip"])(t, s, e))
             elif k["clip"] == "bowl":
                 C.add(ch, C.bowl(t, s, k.get("side", "R")))

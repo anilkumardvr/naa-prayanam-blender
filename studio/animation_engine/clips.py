@@ -436,6 +436,16 @@ def cheer(t, t0, t1, amount=1.0):
     return out
 
 
+def recoil(t, t0, t1, amount=1.0):
+    """Startled: the body jerks away, both hands come up in front of the chest, then slowly settle."""
+    k = ease(t, t0, t0 + 0.24) * (1 - 0.45 * ease(t, t0 + 0.8, t0 + 2.0)) * (1 - ease(t, t1 - 0.5, t1)) * amount
+    j = math.sin(TAU * 4.5 * (t - t0)) * math.exp(-2.2 * max(t - t0, 0)) * k
+    out = {"hips_loc": (0, 0.10 * k, -0.035 * k), "chest": (-0.20 * k, 0, 0), "head": (0.06 * k, 0.05 * j, 0)}
+    for s, m in (("L", 1), ("R", -1)):
+        out[f"upper_arm.{s}"], out[f"forearm.{s}"], out[f"hand.{s}"] = (-0.75 * k, -m * 0.40 * k, 0), (-1.45 * k + 0.05 * j, 0, 0), (-0.55 * k, 0, 0)
+    return out
+
+
 def bowl(t, t0, side="R"):
     """Street-cricket bowling: arm goes back, whips over the top, body follows through. Release is 0.62 s after t0."""
     m = 1 if side == "L" else -1

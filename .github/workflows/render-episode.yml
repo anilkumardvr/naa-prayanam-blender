@@ -6,7 +6,7 @@ on:
     inputs:
       episode: {description: "File in episodes/, without .yaml (for example ep_001)", required: true}
       mode: {description: Quality, type: choice, options: [half, preview, review, final, production], default: half}
-      runners: {description: Parallel runners, type: choice, options: ["8", "16", "20"], default: "16"}
+      runners: {description: Parallel runners, type: choice, options: ["8", "16", "20"], default: "20"}
       generate_audio: {description: Spend ElevenLabs credits for audio that is not cached, type: boolean, default: false}
       audio_only: {description: "Stop after the audio, to check timing first", type: boolean, default: false}
 permissions: {contents: read}
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions: {contents: write}
-    outputs: {shards: "${{ steps.p.outputs.shards }}"}
+    outputs: {parts: "${{ steps.p.outputs.parts }}"}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -57,37 +57,57 @@ jobs:
           bash scripts/push_media.sh /tmp/out "$EPISODE audio"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: {name: prepared, path: "build/${{ inputs.episode }}/*.*", retention-days: 3}
-      - id: p
-        run: python -c "import json,os;print('shards='+json.dumps(list(range(int(os.environ['RUNNERS'])))))" >> "$GITHUB_OUTPUT"
+      - name: Sculpted characters
+        id: cast
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: {path: /tmp/np-private/asset_cache, key: "cast-${{ inputs.episode }}-${{ hashFiles('studio/character_engine/*.py', 'config/characters/*.yaml') }}"}
+      - if: steps.cast.outputs.cache-hit != 'true' && !inputs.audio_only
+        run: python -m studio sculpt "episodes/$EPISODE.yaml"
+      - name: List the pieces of work, longest first
+        id: p
+        run: echo "parts=$(python -m studio parts "episodes/$EPISODE.yaml" --mode "$MODE")" >> "$GITHUB_OUTPUT"
   render:
+    # A queue of small pieces: a free runner takes the next one. A piece whose pictures already exist is only copied,
+    # so changing one shot renders one shot.
     needs: prepare
     if: ${{ !inputs.audio_only }}
+    name: ${{ matrix.piece.shot }} ${{ matrix.piece.part }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 340
-    strategy: {fail-fast: false, matrix: {shard: "${{ fromJSON(needs.prepare.outputs.shards) }}"}}
-    env: {SHARD: "${{ matrix.shard }}"}
+    timeout-minutes: 120
+    strategy: {fail-fast: false, max-parallel: "${{ fromJSON(inputs.runners) }}", matrix: {piece: "${{ fromJSON(needs.prepare.outputs.parts) }}"}}
+    env: {SHOT: "${{ matrix.piece.shot }}", PART: "${{ matrix.piece.part }}"}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {persist-credentials: false}
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with: {python-version: "3.13", cache: pip, cache-dependency-path: requirements.txt}
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libxrender1 libsm6
-      - run: pip install -q -r requirements.txt
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: {name: prepared, path: "build/${{ inputs.episode }}"}
-      - name: Reuse sculpted characters
+      - name: Pictures from an earlier run
+        id: done
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with: {path: /tmp/np-private/asset_cache, key: "assets-${{ hashFiles('studio/character_engine/*.py', 'config/characters/*.yaml') }}"}
-      - name: Continue from frames that an earlier attempt finished
+        with: {path: parts, key: "part-${{ matrix.piece.key }}"}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.done.outputs.cache-hit != 'true'
+        with: {persist-credentials: false, path: repo}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.done.outputs.cache-hit != 'true'
+        with: {python-version: "3.13", cache: pip, cache-dependency-path: repo/requirements.txt}
+      - if: steps.done.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libxrender1 libsm6
+          pip install -q -r repo/requirements.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.done.outputs.cache-hit != 'true'
+        with: {name: prepared, path: "repo/build/${{ inputs.episode }}"}
+      - name: Sculpted characters
+        if: steps.done.outputs.cache-hit != 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with: {path: "build/${{ inputs.episode }}/frames", key: "none", restore-keys: "frames-${{ inputs.episode }}-${{ inputs.mode }}-${{ inputs.runners }}-${{ matrix.shard }}-"}
-      - run: python -m studio render "episodes/$EPISODE.yaml" --mode "$MODE" --shard "$SHARD/$RUNNERS"
-      - name: Keep unfinished work for the next attempt
-        if: failure() || cancelled()
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with: {path: "build/${{ inputs.episode }}/frames", key: "frames-${{ inputs.episode }}-${{ inputs.mode }}-${{ inputs.runners }}-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}"}
+        with: {path: /tmp/np-private/asset_cache, key: "cast-${{ inputs.episode }}-${{ hashFiles('repo/studio/character_engine/*.py', 'repo/config/characters/*.yaml') }}", restore-keys: "cast-${{ inputs.episode }}-"}
+      - name: Render
+        if: steps.done.outputs.cache-hit != 'true'
+        working-directory: repo
+        run: |
+          python -m studio render "episodes/$EPISODE.yaml" --mode "$MODE" --part "$SHOT:$PART"
+          mkdir -p ../parts && cp -r "build/$EPISODE/parts/." ../parts/
+      - id: name
+        run: echo "id=$SHOT-${PART%/*}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: {name: "frames-${{ matrix.shard }}", path: "build/${{ inputs.episode }}/frames", retention-days: 1, if-no-files-found: error}
+        with: {name: "frames-${{ steps.name.outputs.id }}", path: parts, retention-days: 1, compression-level: 0, if-no-files-found: error}
   assemble:
     needs: render
     runs-on: ubuntu-24.04
@@ -103,11 +123,9 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: {name: prepared, path: "build/${{ inputs.episode }}"}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: {pattern: "frames-*", merge-multiple: true, path: "build/${{ inputs.episode }}/frames"}
-      - run: python -m studio assemble "episodes/$EPISODE.yaml"
-      - name: Instagram ending
-        run: |
-          if grep -q "end_card:" "episodes/$EPISODE.yaml"; then python -m studio assemble "episodes/$EPISODE.yaml" --platform instagram; fi
+        with: {pattern: "frames-*", merge-multiple: true, path: "build/${{ inputs.episode }}/parts"}
+      - name: Build both versions
+        run: python -m studio assemble "episodes/$EPISODE.yaml" --platform both
       - name: Quality report
         run: python -m studio qc "episodes/$EPISODE.yaml" || echo "::warning::Some quality checks failed. This video cannot be approved until they pass."
       - name: Draft release for review
@@ -123,7 +141,7 @@ jobs:
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           O="/tmp/out/$EPISODE"; B="build/$EPISODE"; mkdir -p "$O"
-          ffmpeg -v error -y -i "$B/final.mp4" -vf scale=720:-2 -c:v libx264 -crf 27 -preset slow -c:a aac -b:a 128k -movflags +faststart "$O/review_$MODE.mp4"
+          ffmpeg -v error -y -i "$B/final.mp4" -vf scale=720:-2 -c:v libx264 -crf 27 -preset fast -c:a aac -b:a 128k -movflags +faststart "$O/review_$MODE.mp4"
           ffmpeg -v error -y -i "$B/final.mp4" -vf "fps=1,scale=180:-1,tile=20x9" -frames:v 1 -q:v 4 "$O/sheet_$MODE.jpg"
           cp "$B/quality.json" "$B/thumbnail.jpg" "$O/"
           if [ -f "$B/subtitles.srt" ]; then cp "$B/subtitles.srt" "$O/"; fi

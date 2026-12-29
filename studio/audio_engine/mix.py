@@ -141,11 +141,11 @@ def generate(ep, client):
         for x in s.get("sounds", []):
             until = finish[x["until"]] if "until" in x else None
             t = begin[s["id"]] + x.get("at", 0)
-            plan["sounds"].append({"file": str(client.sound(ep["id"], x["prompt"], x.get("duration", 4))), "start": t, "gain_db": x.get("gain_db", -14), "length": until - t if until else None})
+            plan["sounds"].append({"file": str(client.sound(ep["id"], x["prompt"], x.get("duration", 4))), "start": t, "gain_db": x.get("gain_db", -14), "level": x.get("level"), "length": until - t if until else None})
     m = ep.get("music")
     for c in (m if isinstance(m, list) else [m] if m else []):
         a, b = begin[c["from"]] if "from" in c else 0.0, finish[c["to"]] if "to" in c else tl[-1][1] / fps + tl[-1][2] / fps
-        plan["music"].append({"file": str(client.music(ep["id"], c["prompt"], c.get("duration", b - a))), "gain_db": c.get("gain_db", -20), "start": a + c.get("at", 0), "end": b, "fade": c.get("fade", 1.4)})
+        plan["music"].append({"file": str(client.music(ep["id"], c["prompt"], c.get("duration", b - a))), "gain_db": c.get("gain_db", -20), "level": c.get("level"), "start": a + c.get("at", 0), "end": b, "fade": c.get("fade", 1.4)})
     return plan
 
 
@@ -172,14 +172,14 @@ def mix(plan, total, out, c=None):
         loop = s.get("length")
         inp += (["-stream_loop", "-1"] if loop else []) + ["-i", s["file"]]
         cut = f"atrim=0:{loop:.3f},afade=t=in:d=0.6,afade=t=out:st={max(loop - 0.7, 0):.3f}:d=0.7," if loop else "afade=t=in:d=0.02,"
-        fl.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,volume={s['gain_db']}dB,{cut}adelay={int(s['start'] * 1000)}:all=1[s{n}]")
+        fl.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,volume={bed_gain(s):.2f}dB,{cut}adelay={int(s['start'] * 1000)}:all=1[s{n}]")
         bed.append(f"[s{n}]")
         n += 1
     m = plan["music"]
     for q in (m if isinstance(m, list) else [{**m, "start": 0.0, "end": total, "fade": 1.6}] if m else []):
         d = q["end"] - q["start"]
         inp += ["-stream_loop", "-1", "-i", q["file"]]
-        fl.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{d:.3f},volume={q['gain_db'] + c['music_base_gain_db']}dB,afade=t=in:d={min(q['fade'], d / 3):.2f},afade=t=out:st={max(d - q['fade'], 0):.3f}:d={min(q['fade'], d):.2f},adelay={int(q['start'] * 1000)}:all=1[s{n}]")
+        fl.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{d:.3f},volume={bed_gain(q) + c['music_base_gain_db']:.2f}dB,afade=t=in:d={min(q['fade'], d / 3):.2f},afade=t=out:st={max(d - q['fade'], 0):.3f}:d={min(q['fade'], d):.2f},adelay={int(q['start'] * 1000)}:all=1[s{n}]")
         bed.append(f"[s{n}]")
         n += 1
     if not voice and not bed:
@@ -194,7 +194,7 @@ def mix(plan, total, out, c=None):
         bus(bed, "B")
     if voice and bed:
         fl.append("[V]asplit=2[Va][Vk]")
-        fl.append(f"[B][Vk]sidechaincompress=threshold=0.02:ratio={c['duck_ratio']}:attack=80:release=450[Bd]")
+        fl.append(f"[B][Vk]sidechaincompress=threshold={c.get('duck_threshold', 0.02)}:ratio={c['duck_ratio']}:attack=60:release=500[Bd]")
         fl.append("[Va][Bd]amix=inputs=2:normalize=0[X]")
     else:
         fl.append(f"[{'V' if voice else 'B'}]anull[X]")
@@ -206,6 +206,15 @@ def mix(plan, total, out, c=None):
     ff(["-i", raw, "-af", f"volume={_gain(raw, c['target_lufs']):.2f}dB,aresample=192000,alimiter=limit={ceiling:.4f}:attack=4:release=60:level=0,aresample=48000", "-c:a", "pcm_s16le", out])
     raw.unlink()
     return Path(out)
+
+
+def bed_gain(x):
+    """`level` is the loudness we want to hear (LUFS): recordings arrive anywhere between -6 and -55, so a fixed gain says nothing.
+    Very quiet room sounds may be lifted a lot, but peaks stay below -3 dB."""
+    if x.get("level") is None:
+        return x["gain_db"]
+    m = loudness(x["file"])
+    return min(x["level"] - m["lufs"], -3 - m["true_peak"]) if m["lufs"] > -69 else 0.0
 
 
 def _gain(p, target):

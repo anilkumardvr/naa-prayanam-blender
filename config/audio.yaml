@@ -10,4 +10,4 @@ max_credits_per_episode: 8000   # voice, room sounds and about 95 seconds of ori
 target_lufs: -14
 true_peak_db: -1.5
 music_base_gain_db: 0
-duck_ratio: 8
+duck_ratio: 2.6     # music steps back under the voice but stays audible

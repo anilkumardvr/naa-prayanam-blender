@@ -295,6 +295,12 @@
         "until": {
           "$ref": "#/$defs/id",
           "description": "Repeat softly to the end of this shot"
+        },
+        "level": {
+          "type": "number",
+          "minimum": -50,
+          "maximum": -8,
+          "description": "Loudness to play it at, in LUFS. Better than gain_db: recordings differ by up to 50 dB"
         }
       }
     },
@@ -470,6 +476,7 @@
             "tiptoe",
             "lie",
             "cheer",
+            "recoil",
             "bowl",
             "swagger",
             "reach"
@@ -901,6 +908,109 @@
             "limited",
             "environment"
           ]
+        },
+        "animals": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "at"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "dog",
+                  "cat"
+                ]
+              },
+              "at": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number",
+                  "minimum": -200,
+                  "maximum": 200
+                }
+              },
+              "facing": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "height": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "asleep": {
+                "type": "boolean"
+              },
+              "actions": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "clip"
+                  ],
+                  "properties": {
+                    "clip": {
+                      "enum": [
+                        "walk",
+                        "trot",
+                        "sit",
+                        "lie",
+                        "look",
+                        "wag",
+                        "pant",
+                        "bark"
+                      ]
+                    },
+                    "start": {
+                      "type": "number",
+                      "minimum": -10,
+                      "maximum": 60
+                    },
+                    "end": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 60
+                    },
+                    "to": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number",
+                        "minimum": -200,
+                        "maximum": 200
+                      }
+                    },
+                    "yaw": {
+                      "type": "number",
+                      "minimum": -80,
+                      "maximum": 80
+                    },
+                    "pitch": {
+                      "type": "number",
+                      "minimum": -40,
+                      "maximum": 40
+                    },
+                    "amount": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -938,6 +1048,12 @@
           "type": "number",
           "minimum": 0.1,
           "maximum": 6
+        },
+        "level": {
+          "type": "number",
+          "minimum": -50,
+          "maximum": -8,
+          "description": "Loudness to play it at, in LUFS. Better than gain_db: recordings differ by up to 50 dB"
         }
       }
     }

@@ -72,6 +72,93 @@ def fingerprint(ep, mode, extra=None):
     return h.hexdigest()[:16]
 
 
+UNSEEN = ("lines", "sounds", "title_card", "end_card", "description", "transition")  # these never change a rendered picture
+PART_SECONDS = 420  # aim: one part is about seven minutes on a free GitHub runner
+
+
+def _sources(shot):
+    """Only the code that draws this shot: a change to one place or one animal leaves all other shots valid."""
+    import re
+
+    st = REPO / "studio"
+    env, todo, seen = st / "scene_engine/environments", [shot["environment"], "__init__", "common"], set()
+    while todo:
+        n = todo.pop()
+        f = env / f"{n}.py"
+        if n not in seen and f.exists():
+            seen.add(n)
+            if n != "__init__":
+                todo += re.findall(r"^from \.(\w+) import", f.read_text("utf-8"), re.M)
+    files = [env / f"{n}.py" for n in seen] + [*st.glob("scene_engine/*.py"), *st.glob("animation_engine/*.py"), Path(__file__), Path(__file__).with_name("layers.py")]
+    return sorted(files + [f for f in st.glob("character_engine/*.py") if f.name != "pets.py" or shot.get("animals")])
+
+
+def shot_key(ep, shot, mode, speech=None):
+    """The same key means the same pictures, wherever the shot stands in the episode."""
+    from ..storyboard_engine.loader import character_path
+
+    seen = {k: v for k, v in shot.items() if k not in UNSEEN}
+    cues = [[c, v] for (sid, c), v in sorted((speech or {}).items()) if sid == shot["id"]]
+    h = hashlib.sha256(json.dumps([seen, cues, ep["video"], MODES[mode]], sort_keys=True, default=str).encode())
+    for p in [*_sources(shot), *(character_path(c) for c in sorted({a["character"] for a in shot.get("actors", [])}))]:
+        h.update(p.read_bytes())
+    return h.hexdigest()[:20]
+
+
+def parts(ep, mode, speech=None):
+    """The episode as independent pieces of work, the longest first, for a queue of runners."""
+    from ..storyboard_engine.loader import timeline
+
+    out = []
+    for s, _, n in timeline(ep):
+        full = s.get("technique", "full3d") == "full3d" or not MODES[mode].get("layered")
+        cost = n * (11.0 if full else 4.5)
+        k = max(1, round(cost / PART_SECONDS))
+        key = shot_key(ep, s, mode, speech)
+        out += [{"shot": s["id"], "part": f"{i}/{k}", "key": f"{key}-{i}of{k}", "cost": round(cost / k)} for i in range(k)]
+    return sorted(out, key=lambda x: -x["cost"])
+
+
+def render_part(ep, mode, out, shot, part, speech=None, log=print):
+    """Render one piece into out/parts/<shot>, numbered from the start of the shot."""
+    from ..scene_engine.stage import Stage, set_key
+    from ..storyboard_engine.loader import timeline
+
+    m = MODES[mode]
+    s, a, n = next(x for x in timeline(ep) if x[0]["id"] == shot)
+    i, k = map(int, part.split("/"))
+    fd = Path(out) / "parts" / shot
+    fd.mkdir(parents=True, exist_ok=True)
+    ext = m.get("frames", "png")
+    edge = [round(n * j / k / 2) * 2 if j < k else n for j in range(k + 1)]  # even: a drawing is held for two frames
+    todo = [f for f in range(edge[i], edge[i + 1]) if not (fd / f"{f:05d}.{ext}").exists()]
+    stats = {"rendered": 0, "reused": edge[i + 1] - edge[i] - len(todo), "seconds": 0.0, "build_seconds": 0.0}
+    if todo:
+        t0 = time.time()
+        stage = Stage(ep, set_key(s), speech, only={shot})
+        configure(stage.scene, mode)
+        stats["build_seconds"] = time.time() - t0
+        tech = s.get("technique", "full3d") if m.get("layered") else "full3d"
+        (_full if tech == "full3d" else _layered)(stage, m, s, a, n, [a + f for f in todo], fd, tech, stats, log, len(todo), a)
+    return stats
+
+
+def collect(ep, out):
+    """Put the finished parts in their places in the episode."""
+    from ..storyboard_engine.loader import timeline
+
+    src, fd = Path(out) / "parts", Path(out) / "frames"
+    if not src.exists():
+        return
+    fd.mkdir(exist_ok=True)
+    for s, a, n in timeline(ep):
+        for f in (src / s["id"]).glob("[0-9]*.*"):
+            if int(f.stem) < n:
+                t = fd / f"{a + int(f.stem):05d}{f.suffix}"
+                t.unlink(missing_ok=True)
+                os.link(f, t)
+
+
 def render_frames(ep, mode, out, frames=None, shard=(0, 1), speech=None, log=print, speech_key=None):
     """Render missing frames into out/frames. Interrupted runs continue where they stopped."""
     from ..scene_engine.stage import Stage, set_key
@@ -130,7 +217,7 @@ def _save(fd, f, img, ext="png"):
     tmp.replace(fd / f"{f:05d}.{ext}")  # atomic: a killed job never leaves half a frame
 
 
-def _full(stage, m, s, a, n, todo, fd, tech, stats, log, total):
+def _full(stage, m, s, a, n, todo, fd, tech, stats, log, total, zero=0):
     r = stage.scene.render
     r.use_border = r.use_crop_to_border = False
     r.resolution_percentage = m.get("full_scale", 100)
@@ -138,11 +225,11 @@ def _full(stage, m, s, a, n, todo, fd, tech, stats, log, total):
         t0 = time.time()
         stage.set_frame(f)
         img = _picture(stage, fd / f"tmp_{os.getpid()}.png")
-        _save(fd, f, enlarge(img, m["width"], m["height"]), m.get("frames", "png"))
+        _save(fd, f - zero, enlarge(img, m["width"], m["height"]), m.get("frames", "png"))
         _tick(stats, log, f, time.time() - t0, total)
 
 
-def _layered(stage, m, s, a, n, todo, fd, tech, stats, log, total):
+def _layered(stage, m, s, a, n, todo, fd, tech, stats, log, total, zero=0):
     """One full drawing, then only the area that differs from it."""
     r, tmp = stage.scene.render, fd / f"tmp_{os.getpid()}.png"
     t0 = time.time()
@@ -174,7 +261,7 @@ def _layered(stage, m, s, a, n, todo, fd, tech, stats, log, total):
                 for b in area:
                     pic = paste(pic, shoot(a + d, b), b)
             last = (d, pic)
-        _save(fd, f, move(last[1], tech, (f - a) / stage.fps, n / stage.fps, seed), m.get("frames", "png"))
+        _save(fd, f - zero, move(last[1], tech, (f - a) / stage.fps, n / stage.fps, seed), m.get("frames", "png"))
         _tick(stats, log, f, time.time() - t0 + setup, total)
         setup = 0.0
 
