@@ -28,7 +28,7 @@ A voice memo can be transcribed with `memory.transcribe` (uses ElevenLabs credit
   lines:
     - {voice: child, character: demo_boy, text: "అదిగో! గాలిపటం!", delivery: excited}
   sounds:
-    - {prompt: "evening birds, light breeze", duration: 4, gain_db: -22}
+    - {prompt: "evening birds, light breeze", duration: 4, level: -33}
 ```
 
 A line with `character` moves that character's lips. Without it, the line is narration.
@@ -46,6 +46,10 @@ A line with `character` moves that character's lips. Without it, the line is nar
 **Focus.** Close shots blur the background. Set `fstop` (0 keeps everything sharp) or `focus_shift`.
 
 **Title.** `title_card: {text: "...", subtitle: "...", at: 0.5, y: 0.25}` on a shot fades a title in.
+
+**Loudness.** Give sounds and music a `level` in LUFS, not `gain_db`: recordings arrive anywhere between -6 and -55. The voice plays at -17. Good values: music -24, room sounds -33, single sounds -23. Music steps back by itself while somebody speaks.
+
+**Animals.** `animals: [{kind: dog, at: [x, y], facing: 20, actions: [...]}]`, at most one `dog` and one `cat` in a shot. Actions: `walk` and `trot` (with `to`), `sit`, `lie`, `look`, `wag`, `pant` and `bark` (the cat opens its mouth to mew). `asleep: true` closes the eyes, `height` puts it on a cot or wall.
 
 **Hands and props.** `{clip: reach, side: R, points: [[time, sideways, forward, height], ...]}` puts the palm at real places in metres. A prop with `hold: {character, side}` stays in that hand; with `until` it is let go and follows `path`.
 

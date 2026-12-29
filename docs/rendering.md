@@ -75,3 +75,13 @@ The 12.75-second demo at 1080×1920 took **29 minutes from start to finish on 16
 ## Reused assets
 
 Character sculpts are stored in `asset_cache/` in the private folder (on GitHub, in the Actions cache) and are rebuilt only when their shape or the sculpting code changes. Colours, proportions, clips, lights and cameras are applied on top, so a new episode reuses them all.
+
+## Rendering on GitHub, piece by piece
+
+`python -m studio parts <episode>` cuts an episode into pieces of about seven minutes, the longest first. The "Render episode" workflow puts them in a queue that up to 20 free runners empty. Each piece is stored under a key made from everything that can change its pictures: the shot, its lip sync, the characters in it, and only the code that draws it. **A shot whose key is unchanged is never drawn again**, even if it moves to another place in the episode. Captions, sounds, music and end screens are added later and never cause new drawing.
+
+- Change one shot: only that shot is drawn.
+- Change the music or a caption: nothing is drawn.
+- Change a shared file in `studio/character_engine` or `studio/animation_engine`: everything is drawn again.
+
+GitHub keeps stored pictures for seven days after their last use, 10 GB in all.
