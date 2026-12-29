@@ -1,0 +1,57 @@
+id: friend_tall
+display_name: Friend 1
+fictional: true
+likeness_consent: imagined
+life_stage: early_school
+palette:
+  skin: '#8a5230'
+  hair: '#17100f'
+  hair_light: '#4a3226'
+  iris: '#2e1609'
+  sandal: '#4b2b1c'
+  trim: '#4f8a6a'
+  button: '#d8cfc0'
+  shirt: '#4f8a6a'
+  shorts: '#6a5a42'
+proportions:
+  leg: 1.1
+  torso: 1.03
+  neck: 1.05
+  shoulders: 0.95
+  waist: 0.88
+  hips: 0.92
+  limb: 0.88
+  arm: 1.04
+  head: 0.98
+  face_long: 1.05
+motion:
+  style: schoolboy
+  phase: 0.25
+face:
+  jaw: 0.86
+  cheek: 0.82
+  chin: 0.95
+  chin_drop: 0.005
+  nose: 1.0
+  ear: 1.22
+  eye: 0.92
+  lids:
+  - 0.05
+  - 0.05
+  brow:
+    thick: 0.9
+    arch: 1.1
+wardrobe:
+  top: shirt
+  sleeve: short
+  collar_matches: true
+  bottom: shorts
+  feet: sandals
+  hair:
+    style: cropped
+    seed: 21
+  pattern:
+    kind: plaid
+    dark: '#2f6a52'
+    light: '#dfe6c8'
+    period: 0.05

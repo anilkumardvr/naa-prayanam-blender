@@ -121,13 +121,26 @@
     "characters": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 6,
+      "maxItems": 16,
       "items": {
         "$ref": "#/$defs/id"
       }
     },
     "music": {
-      "$ref": "#/$defs/sound"
+      "description": "One piece for the whole episode, or a list of pieces, each from one shot to another",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/music_cue"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/music_cue"
+          }
+        }
+      ]
     },
     "shots": {
       "type": "array",
@@ -180,6 +193,29 @@
         "conclusion": {
           "type": "string",
           "maxLength": 600
+        }
+      }
+    },
+    "cliffhanger": {
+      "description": "Every real episode ends on an unanswered question. The next episode names it in `answers`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "leads_to"
+      ],
+      "properties": {
+        "question": {
+          "$ref": "#/$defs/bilingual"
+        },
+        "leads_to": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "answers": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "The question of the previous episode, and where this one answers it"
         }
       }
     }
@@ -255,6 +291,16 @@
           "type": "number",
           "minimum": -60,
           "maximum": 6
+        },
+        "until": {
+          "$ref": "#/$defs/id",
+          "description": "Repeat softly to the end of this shot"
+        },
+        "level": {
+          "type": "number",
+          "minimum": -50,
+          "maximum": -8,
+          "description": "Loudness to play it at, in LUFS. Better than gain_db: recordings differ by up to 50 dB"
         }
       }
     },
@@ -288,6 +334,15 @@
           "type": "string",
           "maxLength": 60,
           "pattern": "^[A-Za-z ,-]*$"
+        },
+        "together": {
+          "type": "boolean",
+          "description": "Spoken at the same moment as the line before it, by somebody else"
+        },
+        "gain_db": {
+          "type": "number",
+          "minimum": -20,
+          "maximum": 6
         }
       }
     },
@@ -415,7 +470,16 @@
             "run",
             "sit",
             "laugh",
-            "cry"
+            "cry",
+            "squat",
+            "floor_sit",
+            "tiptoe",
+            "lie",
+            "cheer",
+            "recoil",
+            "bowl",
+            "swagger",
+            "reach"
           ]
         },
         "start": {
@@ -460,6 +524,42 @@
           "type": "number",
           "minimum": 0.1,
           "maximum": 0.6
+        },
+        "points": {
+          "description": "reach: [time, sideways, forward, height] in metres in front of the character",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": -10,
+              "maximum": 60
+            }
+          }
+        },
+        "grip": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1.5
+        },
+        "blend": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 3
+        },
+        "wrist": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2
+          }
         }
       }
     },
@@ -535,13 +635,26 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "kind",
-        "path"
+        "kind"
       ],
       "properties": {
         "kind": {
           "enum": [
-            "kite"
+            "kite",
+            "bat",
+            "ball",
+            "stump",
+            "plate",
+            "badam",
+            "blanket",
+            "marble_green",
+            "marble_blue",
+            "marble_red",
+            "marble_amber",
+            "ladle",
+            "laddu",
+            "guava",
+            "basket"
           ]
         },
         "path": {
@@ -556,8 +669,79 @@
           "type": "number",
           "minimum": 0.1,
           "maximum": 10
+        },
+        "start": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 60
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "ease_out": {
+          "type": "boolean"
+        },
+        "turn": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": -1080,
+              "maximum": 1080
+            }
+          }
+        },
+        "hold": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "character"
+          ],
+          "properties": {
+            "character": {
+              "$ref": "#/$defs/id"
+            },
+            "side": {
+              "enum": [
+                "L",
+                "R"
+              ]
+            },
+            "since": {
+              "type": "number",
+              "minimum": -10,
+              "maximum": 60
+            },
+            "until": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            },
+            "offset": {
+              "$ref": "#/$defs/vec3"
+            }
+          }
         }
-      }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "path"
+          ]
+        },
+        {
+          "required": [
+            "hold"
+          ]
+        }
+      ]
     },
     "shot": {
       "type": "object",
@@ -596,7 +780,11 @@
             "nostalgic",
             "afternoon",
             "cloudy",
-            "rain"
+            "rain",
+            "home_morning",
+            "home_evening",
+            "home_night",
+            "tv_night"
           ]
         },
         "transition": {
@@ -611,14 +799,14 @@
         },
         "actors": {
           "type": "array",
-          "maxItems": 6,
+          "maxItems": 9,
           "items": {
             "$ref": "#/$defs/actor"
           }
         },
         "props": {
           "type": "array",
-          "maxItems": 10,
+          "maxItems": 24,
           "items": {
             "$ref": "#/$defs/prop"
           }
@@ -660,8 +848,224 @@
               "type": "number",
               "minimum": 0.08,
               "maximum": 0.85
+            },
+            "above": {
+              "type": "string",
+              "maxLength": 60
             }
           }
+        },
+        "set": {
+          "description": "State of the set, for example {door: open}",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "door": {
+              "enum": [
+                "open",
+                "closed"
+              ]
+            },
+            "tv": {
+              "enum": [
+                "on",
+                "off"
+              ]
+            }
+          }
+        },
+        "end_card": {
+          "description": "Closing question plus one call to action per platform; assemble --platform picks which one is shown",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "question",
+            "youtube",
+            "instagram"
+          ],
+          "properties": {
+            "question": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "youtube": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "instagram": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "at": {
+              "$ref": "#/$defs/secs"
+            }
+          }
+        },
+        "technique": {
+          "description": "full3d: everything moves, 3D camera, every frame drawn. limited: camera move added afterwards, characters drawn 12 times a second over one background. environment: as limited, for places and memories",
+          "enum": [
+            "full3d",
+            "limited",
+            "environment"
+          ]
+        },
+        "animals": {
+          "type": "array",
+          "maxItems": 9,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "at"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "dog",
+                  "cat",
+                  "rat"
+                ]
+              },
+              "at": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number",
+                  "minimum": -200,
+                  "maximum": 200
+                }
+              },
+              "facing": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "height": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "asleep": {
+                "type": "boolean"
+              },
+              "actions": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "clip"
+                  ],
+                  "properties": {
+                    "clip": {
+                      "enum": [
+                        "walk",
+                        "trot",
+                        "sit",
+                        "lie",
+                        "look",
+                        "wag",
+                        "pant",
+                        "bark"
+                      ]
+                    },
+                    "start": {
+                      "type": "number",
+                      "minimum": -10,
+                      "maximum": 60
+                    },
+                    "end": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 60
+                    },
+                    "to": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number",
+                        "minimum": -200,
+                        "maximum": 200
+                      }
+                    },
+                    "yaw": {
+                      "type": "number",
+                      "minimum": -80,
+                      "maximum": 80
+                    },
+                    "pitch": {
+                      "type": "number",
+                      "minimum": -40,
+                      "maximum": 40
+                    },
+                    "amount": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              },
+              "young": {
+                "type": "boolean"
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 1.6
+              }
+            }
+          }
+        }
+      }
+    },
+    "music_cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prompt"
+      ],
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "at": {
+          "$ref": "#/$defs/secs"
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 120
+        },
+        "gain_db": {
+          "type": "number",
+          "minimum": -60,
+          "maximum": 6
+        },
+        "from": {
+          "$ref": "#/$defs/id"
+        },
+        "to": {
+          "$ref": "#/$defs/id"
+        },
+        "fade": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 6
+        },
+        "level": {
+          "type": "number",
+          "minimum": -50,
+          "maximum": -8,
+          "description": "Loudness to play it at, in LUFS. Better than gain_db: recordings differ by up to 50 dB"
         }
       }
     }

@@ -47,9 +47,11 @@ def main(argv=None):
     c.add_argument("--mode", default="production"); c.add_argument("--runners", type=int, default=1)
     cmd("audio", "generate voice, sound and music (uses ElevenLabs credits)").add_argument("--approve-credits", action="store_true")
     c = cmd("render", "render missing frames (resumes automatically)")
-    c.add_argument("--mode", default="preview"); c.add_argument("--shard", default="0/1", help="i/n: render every n-th frame"); c.add_argument("--quiet", action="store_true")
+    c.add_argument("--mode", default="preview"); c.add_argument("--shard", default="0/1", help="i/n: render the i-th of n equal parts"); c.add_argument("--quiet", action="store_true"); c.add_argument("--part", help="shot:i/n, one piece from `parts`")
+    cmd("parts", "list independent pieces of rendering work as JSON").add_argument("--mode", default="final")
+    cmd("sculpt", "prepare the characters and animals of an episode, so that no renderer has to")
     c = cmd("assemble", "build the MP4, subtitles and thumbnail")
-    c.add_argument("--label"); c.add_argument("--thumb-at", type=float)
+    c.add_argument("--label"); c.add_argument("--thumb-at", type=float); c.add_argument("--platform", choices=["youtube", "instagram", "both"], default="youtube", help="which closing line the end screen shows")
     cmd("qc", "write the quality report").add_argument("--allow-silent", action="store_true")
     cmd("blend", "save an editable .blend with baked animation")
     c = cmd("approve", "record your approval of the final video and metadata")
@@ -57,6 +59,7 @@ def main(argv=None):
     c = cmd("publish", "publish an approved episode")
     c.add_argument("--platform", choices=["youtube", "instagram"], required=True); c.add_argument("--metadata", required=True); c.add_argument("--confirm", required=True, help='type: PUBLISH <episode id>')
     cmd("repo-check", "secrets and licence checks for CI", ep=False)
+    cmd("voices", "list voice labels (spends nothing)", ep=False).add_argument("--extra", default="")
     cmd("credits", "show the live ElevenLabs balance", ep=False).add_argument("--quiet", action="store_true", help="only say whether the key works")
     cmd("memory-new", "start a private memory file", ep=False).add_argument("name")
     c = cmd("memory-check", "list what is still missing from a memory", ep=False); c.add_argument("file")
@@ -76,6 +79,11 @@ def run(a):
         r = [secret_scan(), licence_checks()]
         _say(r)
         return int(any(x["status"] == "fail" for x in r))
+    if a.cmd == "voices":
+        from .audio_engine.voicelist import show
+
+        show([x for x in a.extra.split(",") if x])
+        return 0
     if a.cmd == "credits":
         r = _client().subscription()
         _say("The ElevenLabs key works." if a.quiet else r)
@@ -110,10 +118,21 @@ def run(a):
 
         _say(report(ep, a.mode, a.runners))
         return 0
+    if a.cmd == "sculpt":
+        from concurrent.futures import ProcessPoolExecutor
+
+        from .character_engine import body, pets
+
+        with ProcessPoolExecutor() as pool:
+            list(pool.map(body.build_parts, [loader.load_character(c) for c in ep["characters"]]))
+            list(pool.map(pets.sculpt_cached, sorted({x["kind"] for s in ep["shots"] for x in s.get("animals", [])})))
+        return 0
     out.mkdir(parents=True, exist_ok=True)
     pf = out / "audio_plan.json"
     has_audio = bool(ep.get("music")) or any(s.get("lines") or s.get("sounds") for s in ep["shots"])
     plan = json.loads(pf.read_text("utf-8")) if pf.exists() else None
+    for s in ep["shots"]:  # shots that were lengthened to hold the recorded words
+        s["duration"] = (plan or {}).get("fitted", {}).get(s["id"], s["duration"])
     if a.cmd == "audio":
         from .audio_engine import elevenlabs, mix
 
@@ -126,12 +145,12 @@ def run(a):
         pf.write_text(json.dumps(plan, ensure_ascii=False), "utf-8")
         mix.mix(plan, sum(n for *_, n in loader.timeline(ep)) / ep["video"]["fps"], out / "mix.wav")
         return 0
-    if a.cmd == "render":
-        from .render_engine.render import MODES, render_frames
+    if a.cmd in ("render", "parts"):
+        from .render_engine.render import MODES, parts, render_frames, render_part
 
         if a.mode not in MODES:
             raise ValueError(f"mode must be one of {', '.join(MODES)}")
-        i, n = map(int, a.shard.split("/"))
+        i, n = map(int, getattr(a, "shard", "0/1").split("/"))
         if not 0 <= i < n <= 256:
             raise ValueError("shard must look like 0/8")
         speech = key = None
@@ -140,25 +159,45 @@ def run(a):
 
             speech = speech_cues(plan)
             key = [[list(k), v] for k, v in speech.items()]
+        if a.cmd == "parts":
+            print(json.dumps(parts(ep, a.mode, speech)))
+            return 0
+        if a.part:
+            shot, _, piece = a.part.partition(":")
+            _say(render_part(ep, a.mode, out, shot, piece or "0/1", speech, (lambda *_: None) if a.quiet else _say))
+            return 0
         _say(render_frames(ep, a.mode, out, shard=(i, n), speech=speech, speech_key=key, log=(lambda *_: None) if a.quiet else _say))
         return 0
     if a.cmd == "assemble":
         from .render_engine.encode import assemble, thumbnail
+        from .render_engine.render import collect
         from .subtitle_engine import ass
 
-        subs = None
-        cards = ass.titles(ep)
-        if cards or (plan and plan["lines"]):
-            subs = out / "subtitles.ass"
-            cs = ass.write(plan, subs, cards)
-            if cs:
-                ass.write_srt(cs, out / "subtitles.srt")
+        collect(ep, out)
+        cards, fps, total = ass.titles(ep), ep["video"]["fps"], sum(n for *_, n in loader.timeline(ep))
         wav = out / "mix.wav"
         if has_audio and not wav.exists():
             _say("note: audio has not been generated, so this video is silent")
-        v = assemble(ep, out / "frames", out / "final.mp4", wav if wav.exists() else None, subs, label=a.label)
-        thumbnail(v, a.thumb_at if a.thumb_at is not None else sum(s["duration"] for s in ep["shots"]) * 0.6, out / "thumbnail.jpg")
-        _say(str(v))
+        shared = out / "segments"
+        for who in ["youtube", "instagram"] if a.platform == "both" else [a.platform]:
+            ends, words = ass.end_cards(ep, who), None
+            if who == "instagram" and a.platform == "both" and not ends:
+                continue
+            if cards or ends or (plan and plan["lines"]):
+                from .subtitle_engine import paint
+
+                cs = ass.write(plan, out / "subtitles.ass", cards, ends)
+                if cs:
+                    ass.write_srt(cs, out / "subtitles.srt")
+                words = out / f"words_{who}"
+                paint.track(words, total / fps, fps, cs, cards, ends)
+            v = assemble(ep, out / "frames", out / ("final.mp4" if who == "youtube" or not ends else f"final_{who}.mp4"), wav if wav.exists() else None, words, label=a.label, shared=shared)
+            if who == "youtube" or a.platform != "both":
+                thumbnail(v, a.thumb_at if a.thumb_at is not None else total / fps * 0.6, out / "thumbnail.jpg")
+            _say(str(v))
+        import shutil
+
+        shutil.rmtree(shared, ignore_errors=True)
         return 0
     if a.cmd == "qc":
         from .quality_engine.checks import report

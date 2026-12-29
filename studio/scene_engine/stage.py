@@ -1,12 +1,15 @@
 """Build one set (environment + lighting) and pose everything for any frame of its shots."""
 from __future__ import annotations
 
+import zlib
+
 import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 from ..animation_engine.performance import Performance
 from ..character_engine.character import Character
+from ..character_engine.pets import Pet, PetPerformance
 from ..character_engine.skeleton import Pose, to_quat
 from ..storyboard_engine.loader import load_character, timeline
 from . import cameras, environments, lighting, props
@@ -17,8 +20,8 @@ def set_key(shot):
 
 
 class Stage:
-    def __init__(self, ep, key, speech=None):
-        """speech: {(shot_id, character): viseme cues} from the audio engine."""
+    def __init__(self, ep, key, speech=None, only=None):
+        """speech: {(shot_id, character): viseme cues} from the audio engine. only: shot ids to prepare (the rest is not built)."""
         bpy.ops.wm.read_factory_settings(use_empty=True)
         self.ep, self.key = ep, key
         self.scene = sc = bpy.context.scene
@@ -28,11 +31,11 @@ class Stage:
         for n in ("ENV", "CAST", "PROPS", "LIGHTS"):
             colls[n] = bpy.data.collections.new(n)
             sc.collection.children.link(colls[n])
-        self.handles = environments.build(key[0], colls["ENV"], {"seed": 11})
+        self.handles = environments.build(key[0], colls["ENV"], {"seed": 11, "lighting": key[1], "lights": colls["LIGHTS"]})
         self.lights = lighting.apply(sc, colls["LIGHTS"], key[1], seed)
         self.fill_energy = self.lights["fill"].data.energy
-        self.shots = [x for x in timeline(ep) if set_key(x[0]) == key]
-        self.cast = {}
+        self.shots = [x for x in timeline(ep) if set_key(x[0]) == key and (only is None or x[0]["id"] in only)]
+        self.cast, self.hands = {}, {}
         for s, _, _ in self.shots:
             for a in s.get("actors", []):
                 if a["character"] not in self.cast:
@@ -40,7 +43,15 @@ class Stage:
                     c.solver = Pose(c.skeleton)
         speech = speech or {}
         self.perf = {(s["id"], a["character"]): Performance(a, s["duration"], seed, speech.get((s["id"], a["character"])), self.cast[a["character"]].spec.get("motion")) for s, _, _ in self.shots for a in s.get("actors", [])}
-        self.kites = {(s["id"], i): props.Kite(colls["PROPS"], p, f"{s['id']}_{i}") for s, _, _ in self.shots for i, p in enumerate(s.get("props", []))}
+        self.kites = {(s["id"], i): (props.Kite(colls["PROPS"], p, f"{s['id']}_{i}") if p["kind"] == "kite" else props.Prop(colls["PROPS"], p, i, f"{s['id']}_")) for s, _, _ in self.shots for i, p in enumerate(s.get("props", []))}
+        self.pet_perf = {}  # (shot, (kind, young, number)): several of a kind may share a shot
+        for s, _, _ in self.shots:
+            n = {}
+            for a in s.get("animals", []):
+                k = (a["kind"], bool(a.get("young")))
+                n[k] = n.get(k, 0) + 1
+                self.pet_perf[(s["id"], (*k, n[k]))] = PetPerformance(a, 0, seed + zlib.crc32(s["id"].encode()) % 7 + 3 * (n[k] - 1))
+        self.pets = {k: Pet(colls["CAST"], {"kind": k[0], "young": k[1], "at": (0, 0)}, 0) for k in sorted({k for _, k in self.pet_perf})}
         self.air = props.Atmosphere(colls["PROPS"], seed)
         self.rain = props.Rain(colls["PROPS"], seed) if key[1] == "rain" else None
         cam = bpy.data.cameras.new("camera")
@@ -67,16 +78,30 @@ class Stage:
         for (sid, _), k in self.kites.items():
             k.hide(sid != s["id"])
             if sid == s["id"]:
-                k.pose(t, s["duration"])
-        g = (frame - 1) / self.fps
+                k.pose(t, s["duration"], *([] if isinstance(k, props.Kite) else [self.hands]))
+        for kind, pet in self.pets.items():
+            perf = self.pet_perf.get((s["id"], kind))
+            pet.hide(perf is None)
+            if perf:
+                pet.perf = perf
+                pet.pose(t)
+        for f in self.handles.get("state", []):  # doors and other things a shot can set
+            f(s.get("set", {}), t)
+        g = self.wind_start(s) + t  # never the place in the episode: a finished shot stays valid when others change
+        still = s.get("technique", "full3d") != "full3d"  # background stands still here, so that it needs drawing only once
         self.air.pose(g)
-        props.sway(self.handles.get("sway", []), g)
+        self.air.hide(still, self.handles.get("indoors", False))
+        props.sway(self.handles.get("sway", []), self.wind_start(s) if still else g)
         for f in self.handles.get("animate", []):
             f(g)
         if self.rain:
             self.rain.pose(g)
-        self._camera(s, t)
+        self._camera(s, s["duration"] / 2 if still else t)
         return s, t
+
+    @staticmethod
+    def wind_start(s):
+        return zlib.crc32(s["id"].encode()) % 600 / 10
 
     @staticmethod
     def _members(ch):
@@ -86,6 +111,7 @@ class Stage:
 
     def apply_pose(self, ch, c, key=None):
         R, G, P = ch.solver.solve(ch.prop.retarget(c))
+        self.hands[ch.name] = {q: P[f"fingers.{q}"] * 0.65 + (P[f"middle.{q}"]) * 0.35 for q in "LR"}
         for n, (par, h, _) in ch.solver.b.items():
             pb = ch.arm.pose.bones[n]
             B = np.array(pb.bone.matrix_local.to_3x3())
@@ -125,7 +151,7 @@ class Stage:
             aim = np.asarray(subj(t)) + (0, 0, 1.02 * k)
             d.aperture_fstop, d.focus_distance = stop, max(float(np.linalg.norm(np.asarray(pos) - aim)) - 0.08 + spec.get("focus_shift", 0.0), 0.2)
         # soft key fill rides near camera so that faces read even against a bright sky
-        head = np.asarray(subj(t)) + (0, 0, 1.05 * k)
+        head = np.asarray(subj(t)) + (0, 0, 1.05 * k if who else spec.get("look", 1.0))  # animals alone are lit at their own height
         d = np.asarray(pos) - head
         d = d / np.linalg.norm(d)
         fp = head + d * 2.1 + np.cross((0, 0, 1.0), d) * -1.3 + (0, 0, 0.9)

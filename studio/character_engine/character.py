@@ -118,6 +118,9 @@ class Character:
             hair=M.painted(f"{n}_hair", pal["hair"], light=pal.get("hair_light"), scale=14, amount=0.25, toon=0.0, rim=0.16, rim_color="#ff9a50", gloss=0.030, rough=0.52, strands=True, **kw),
             placket=M.painted(f"{n}_placket", pal["placket"], scale=10, amount=0.2, toon=0.4, rim=0.2, **kw) if "placket" in pal else shirt,
             buttons=M.painted(f"{n}_button", pal.get("button", pal["trim"]), scale=30, amount=0.1, toon=0.3, rim=0.3, **kw),
+            saree=(sr := M.painted(f"{n}_saree", pal.get("saree", "#7a2f4f"), scale=9, stretch=(1, 1, 0.35), amount=0.32, toon=0.12, rim=0.22, bump=(480, 0.35, 0.0008), **kw)), pallu=sr,
+            cap=M.painted(f"{n}_cap", pal.get("cap", "#e9e6dc"), scale=14, amount=0.25, toon=0.2, rim=0.2, bump=(480, 0.35, 0.0008), **kw),
+            bangles=M.painted(f"{n}_bangles", "#e0a83a", scale=20, amount=0.1, gloss=0.35, rim=0.3, **kw),
             tilak=M.painted(f"{n}_tilak", "#b3241c", scale=30, amount=0.1, rim=0.0, **kw),
         )
         objs = {}
@@ -135,8 +138,8 @@ class Character:
                 self.bvh = BVHTree.FromPolygons([Vector(x) for x in v0], d["faces"].tolist())
                 _keys(o, pr.part("head", v0), {k: pr.part("head", v0 + face.head_offsets(v0, k)) for k in face.MOUTHS if k != "neutral"})
                 self._own(o, "mouth")
-            thin = part.split("_")[0] in ("collar", "placket", "buttons", "pocket", "tilak", "arm", "straps", "sandal")
-            _outline(o, arm, coll, INK * (0.45 if part in ("buttons", "tilak") else 0.75 if thin else 1))
+            thin = part.split("_")[0] in ("collar", "placket", "buttons", "pocket", "tilak", "arm", "straps", "sandal", "bangles", "pallu")
+            _outline(o, arm, coll, INK * (0.45 if part in ("buttons", "tilak", "bangles_L", "bangles_R") else 0.75 if thin else 1))
         self.objs = objs
         self._eyes(skin, pal)
         self._mouth()

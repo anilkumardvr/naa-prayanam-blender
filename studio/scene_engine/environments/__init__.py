@@ -1,10 +1,10 @@
 """Environment registry. An environment is `build(coll, params) -> dict of animatable handles`."""
 from importlib import import_module
 
-REGISTRY = {"village_lane": "village_lane"}
+REGISTRY = {n: n for n in ("village_lane", "school_yard", "school_gate", "home_interior", "neighbour_tv", "village_road", "guava_garden")}
 # Planned; validation rejects these until they are actually built, so an episode can never silently render an empty set.
-PLANNED = ["classroom", "college_campus", "playground", "bus_stop", "railway_station", "indian_city", "airport", "toronto_street",
-           "apartment", "office", "gym", "indian_house_interior"]
+PLANNED = ["classroom", "college_campus", "bus_stop", "railway_station", "indian_city", "airport", "toronto_street",
+           "apartment", "office", "gym"]
 
 
 def build(name, coll, params=None):

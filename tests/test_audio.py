@@ -97,3 +97,23 @@ def test_mix_ducks_music_and_never_clips(tmp_path):
 def test_estimate_counts_everything():
     ep = {"shots": [{"duration": 5, "lines": [{"text": "abcd"}], "sounds": [{"prompt": "x", "duration": 2}]}], "music": {"prompt": "m", "duration": 10}}
     assert E.estimate(ep, CFG)["total"] == 4 + 80 + 300
+
+
+def test_owner_voice_is_never_stored_in_the_open(tmp_path):
+    import base64
+    import json
+
+    from studio.audio_engine.elevenlabs import ElevenLabs
+
+    reply = json.dumps({"audio_base64": base64.b64encode(b"x").decode(), "alignment": {"characters": []}}).encode()
+    c = ElevenLabs(tmp_path, {"max_credits_per_episode": 99, "speech_model": "m", "language": "te", "credits_per_character": 1}, send=lambda *a, **k: (200, {}, reply), key="k")
+    mp3, _ = c.speech("ep", VOICE | {"cloned": True, "consent": "granted"}, "అమ్మ")
+    assert mp3.parent == tmp_path / "private" and not list(tmp_path.glob("*.mp3"))
+
+
+def test_a_second_line_never_stretches_the_shot_before():
+    from studio.audio_engine.mix import fit
+
+    ep = {"video": {"fps": 24}, "shots": [{"id": "s01a_x", "duration": 2.0}, {"id": "s01b_x", "duration": 5.0, "lines": [{"voice": "n", "text": "a", "at": 0}, {"voice": "m", "character": "m", "text": "b", "at": 2.0}]}]}
+    fit(ep, lambda ln: {"a": 4.4, "b": 2.4}[ln["text"]])
+    assert ep["shots"][0]["duration"] == 2.0 and 6.9 < ep["shots"][1]["duration"] < 7.3

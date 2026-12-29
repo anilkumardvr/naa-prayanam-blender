@@ -27,6 +27,15 @@ PRESETS = {
                       fill="#ffe2bd", fill_e=30, haze="#f8d6a2", near=5, far=70, dens=0.85, glow=1.2),
     "indoor": dict(sun="#ffdba8", e=3.0, az=120, el=30, size=3.0, zen="#8a8078", mid="#a89a8a", hor="#c9b8a0", cloud="#c9b8a0", shade="#a89a8a", amb=0.55,
                    fill="#ffe6c8", fill_e=26, haze="#e8d2b0", near=30, far=200, dens=0.2, glow=0.0),
+    # rooms: the set brings its own lamps, these only add the light that spills in around the camera
+    "home_morning": dict(sun="#ffdba8", e=0.0, az=120, el=30, size=3.0, zen="#a8a090", mid="#c4b8a4", hor="#dccbb0", cloud="#dccbb0", shade="#c4b8a4", amb=0.62,
+                         fill="#ffecd2", fill_e=16, haze="#e8d2b0", near=30, far=200, dens=0.2, glow=0.0),
+    "home_evening": dict(sun="#ffb066", e=0.0, az=120, el=30, size=3.0, zen="#4a3a34", mid="#5c463a", hor="#6e5242", cloud="#6e5242", shade="#5c463a", amb=0.55,
+                         fill="#ffd9ae", fill_e=11, haze="#6e5242", near=30, far=200, dens=0.2, glow=0.0),
+    "home_night": dict(sun="#9db8ff", e=0.0, az=120, el=30, size=3.0, zen="#141c38", mid="#1c2648", hor="#263158", cloud="#263158", shade="#1c2648", amb=0.60,
+                       fill="#b8c4ea", fill_e=7, haze="#1b2a52", near=30, far=200, dens=0.2, glow=0.0),
+    "tv_night": dict(sun="#9db8ff", e=0.55, az=-150, el=42, size=1.5, zen="#0b1430", mid="#182a55", hor="#30406e", cloud="#33456f", shade="#141d3c", amb=0.85,
+                     fill="#b9c8f0", fill_e=9, haze="#1b2a52", near=8, far=70, dens=0.72, glow=0.0),
 }
 
 

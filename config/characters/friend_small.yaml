@@ -1,0 +1,52 @@
+id: friend_small
+display_name: Friend 2
+fictional: true
+likeness_consent: imagined
+life_stage: early_school
+palette:
+  skin: '#a5653c'
+  hair: '#17100f'
+  hair_light: '#4a3226'
+  iris: '#2e1609'
+  sandal: '#4b2b1c'
+  trim: '#d98a3a'
+  button: '#d8cfc0'
+  shirt: '#d98a3a'
+  shorts: '#4a4f63'
+proportions:
+  leg: 0.84
+  torso: 0.88
+  neck: 0.75
+  shoulders: 0.9
+  waist: 0.94
+  hips: 0.94
+  limb: 0.92
+  arm: 0.88
+  hand: 0.92
+  foot: 0.92
+  head: 1.04
+motion:
+  style: playful
+  phase: 0.8
+face:
+  jaw: 0.98
+  cheek: 1.1
+  chin: 0.75
+  nose: 0.9
+  ear: 0.95
+  eye: 1.0
+  lids:
+  - 0
+  - 0.02
+  brow:
+    thick: 0.8
+    arch: 1.2
+wardrobe:
+  top: shirt
+  sleeve: short
+  collar_matches: true
+  bottom: shorts
+  feet: bare
+  hair:
+    style: long_fringe
+    seed: 4

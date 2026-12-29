@@ -8,7 +8,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ..net import request
+from ..net import ApiError, request
 
 API = "https://api.elevenlabs.io/v1"
 
@@ -70,11 +70,21 @@ class ElevenLabs:
         if voice.get("settings"):
             body["voice_settings"] = voice["settings"]
         mp3 = self._path([vid, body], ".mp3")
+        if voice.get("cloned"):  # a real person's voice: kept apart, and never stored in public unencrypted
+            mp3 = mp3.parent / "private" / mp3.name
+            mp3.parent.mkdir(exist_ok=True)
         al = mp3.with_suffix(".json")
         if not (mp3.exists() and al.exists()):
             cost = round(len(said) * self.cfg["credits_per_character"])
             self._charge(episode, "speech", cost)
-            _, _, d = request("POST", f"{API}/text-to-speech/{vid}/with-timestamps?output_format=mp3_44100_128", self._headers(), body, where="ElevenLabs speech", **self.kw)
+            url = f"{API}/text-to-speech/{vid}/with-timestamps?output_format=mp3_44100_128"
+            try:
+                _, _, d = request("POST", url, self._headers(), body, where="ElevenLabs speech", **self.kw)
+            except ApiError as e:
+                old = self.cfg.get("fallback_speech_model")
+                if e.status not in (400, 403, 422) or not old or body["model_id"] == old:
+                    raise
+                _, _, d = request("POST", url, self._headers(), {**body, "model_id": old}, where="ElevenLabs speech", **self.kw)
             d = json.loads(d)
             a = d.get("alignment") or d.get("normalized_alignment")
             if not a:
@@ -105,12 +115,18 @@ class ElevenLabs:
 def estimate(ep, cfg):
     """Credits an episode would use before anything is generated."""
     out = {"speech": 0, "sound": 0, "music": 0}
+    heard = set()
     for s in ep["shots"]:
         for ln in s.get("lines", []):
             out["speech"] += len(ln["text"]) + (len(ln["delivery"]) + 3 if ln.get("delivery") else 0)
         for x in s.get("sounds", []):
-            out["sound"] += min(x.get("duration", 4), 22) * cfg["credits_per_sound_second"]
+            k = (x["prompt"], min(x.get("duration", 4), 22))
+            if k not in heard:
+                heard.add(k)
+                out["sound"] += k[1] * cfg["credits_per_sound_second"]
     out["speech"] *= cfg["credits_per_character"]
     if ep.get("music"):
-        out["music"] = max(ep["music"].get("duration") or sum(s["duration"] for s in ep["shots"]), 10) * cfg["credits_per_music_second"]
+        cues = ep["music"] if isinstance(ep["music"], list) else [ep["music"]]
+        once = {(m["prompt"], max(m.get("duration") or sum(s["duration"] for s in ep["shots"]), 10)) for m in cues}  # a cue used twice is paid once
+        out["music"] = sum(d for _, d in once) * cfg["credits_per_music_second"]
     return {k: round(v) for k, v in out.items()} | {"total": round(sum(out.values()))}

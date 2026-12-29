@@ -58,6 +58,9 @@ def validate(ep, *, public=False):
             load_character(c)
         except EpisodeError as e:
             out.append(f"characters: {e}")
+    m = ep.get("music")
+    names = [(q, "music", c.get(q)) for c in (m if isinstance(m, list) else []) for q in ("from", "to")] + [("until", f"shot {s['id']} sound", x.get("until")) for s in ep["shots"] for x in s.get("sounds", [])]
+    out += [f"{w}: '{q}' names no shot: {v}" for q, w, v in names if v and v not in ids]
     for i, s in enumerate(ep["shots"]):
         if s.get("transition") == "fade_in" and i or s.get("transition") == "fade_out" and i != len(ep["shots"]) - 1:
             out.append(f"shot {s['id']}: fades are only supported at the very start and end; use 'cut'")
@@ -73,6 +76,12 @@ def validate(ep, *, public=False):
             for k in a.get("actions", []):
                 if k["clip"] in ("walk", "run") and ("to" not in k or k.get("end", s["duration"]) <= k.get("start", 0)):
                     out.append(f"{w}: walk and run need 'to' and end > start")
+        for k in s.get("props", []):
+            h = k.get("hold")
+            if h and h["character"] not in on:
+                out.append(f"{w}: '{k['kind']}' is held by '{h['character']}', who is not in the shot")
+            if h and "until" in h and "path" not in k:
+                out.append(f"{w}: '{k['kind']}' is let go at {h['until']} s but has no path to follow afterwards")
         for ln in s.get("lines", []):
             if ln.get("character") and ln["character"] not in on:
                 out.append(f"{w}: speaking character '{ln['character']}' is not on screen")
