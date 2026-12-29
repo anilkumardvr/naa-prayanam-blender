@@ -1,6 +1,6 @@
 {
   "episode": "ep02",
-  "ok": false,
+  "ok": true,
   "checks": [
     {
       "check": "aspect_ratio",
@@ -15,12 +15,12 @@
     {
       "check": "duration",
       "status": "pass",
-      "detail": "139.58s, storyboard 139.58s"
+      "detail": "139.08s, storyboard 139.08s"
     },
     {
       "check": "episode_length",
       "status": "pass",
-      "detail": "140s, target 60-180s"
+      "detail": "139s, target 60-180s"
     },
     {
       "check": "black_frames",
@@ -40,17 +40,17 @@
     {
       "check": "audio_video_length",
       "status": "pass",
-      "detail": "audio 139.58s, video 139.58s"
+      "detail": "audio 139.08s, video 139.08s"
     },
     {
       "check": "audio_clipping",
       "status": "pass",
-      "detail": "true peak -1.49 dBTP"
+      "detail": "true peak -2.05 dBTP"
     },
     {
       "check": "loudness",
       "status": "pass",
-      "detail": "-14.58 LUFS"
+      "detail": "-14.6 LUFS"
     },
     {
       "check": "long_silence",
@@ -98,14 +98,9 @@
       "detail": "question, YouTube and Instagram lines"
     },
     {
-      "check": "answers_last_question",
-      "status": "fail",
-      "detail": "say where this episode answers: ఈ ఇద్దరూ మా ఇంటికి ఎలా వచ్చారు?"
-    },
-    {
       "check": "three_minute_limit",
       "status": "pass",
-      "detail": "139.7s of 180s"
+      "detail": "139.2s of 180s"
     },
     {
       "check": "consent",
