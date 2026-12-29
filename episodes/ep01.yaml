@@ -2779,7 +2779,7 @@ shots:
     at: 2.4
 - id: s07d_glance
   description: Mother watches them eat before she starts.
-  duration: 2.2
+  duration: 1.8
   environment: home_interior
   lighting: home_evening
   camera:
@@ -3022,7 +3022,7 @@ shots:
     until: s08c_backs
 - id: s08b_faces
   description: 'What the television sees: five faces, one light, and they all laugh at once.'
-  duration: 6
+  duration: 5.7
   environment: neighbour_tv
   lighting: tv_night
   camera:
@@ -3128,7 +3128,7 @@ shots:
     at: 1.9
 - id: s08c_backs
   description: 'From behind them: a small screen, a full room.'
-  duration: 2.2
+  duration: 1.8
   environment: neighbour_tv
   lighting: tv_night
   camera:
@@ -3512,9 +3512,9 @@ shots:
       start: 2.9
   - kind: cat
     at:
-    - -1.05
-    - 0.5
-    facing: -10
+    - -1.58
+    - 1.02
+    facing: 20
     actions:
     - clip: sit
       start: -1
@@ -3544,7 +3544,7 @@ shots:
     at: 3.1
 - id: s10b_three
   description: The three of them on the floor. He strokes the dog; the cat looks at us.
-  duration: 4
+  duration: 3.5
   environment: home_interior
   lighting: home_morning
   camera:
@@ -3749,9 +3749,9 @@ shots:
       start: 4.2
   - kind: cat
     at:
-    - -0.72
-    - 1.85
-    facing: 40
+    - -0.86
+    - 2.45
+    facing: 50
     actions:
     - clip: sit
       start: -1
