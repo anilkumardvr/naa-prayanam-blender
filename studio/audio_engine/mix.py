@@ -75,7 +75,7 @@ def late_lines(ep, length):
         slip = inside - ln.get("at", 0.15) - 1.3
         if need > 1 / fps:
             out[s["id"]] = max(out.get(s["id"], 0), need)
-        elif slip > 0 and i:
+        elif slip > 0 and i and ln is s["lines"][0]:  # a later line waits for its own shot, not for the one before
             p = tl[i - 1][0]["id"]
             out[p] = max(out.get(p, 0), slip)
     return sorted(out.items(), key=lambda x: pos[x[0]])
