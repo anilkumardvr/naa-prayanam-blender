@@ -23,7 +23,7 @@ def test_only_the_new_channel_can_receive_uploads():
     c = guard.config()
     assert c["platforms"]["youtube"]["account_id"] == "UCin4V4QhxcGc0kCoD5TkSgw"
     assert len(c["never_publish_to"]) == 3 and c["platforms"]["youtube"]["account_id"] not in c["never_publish_to"]
-    assert not c["platforms"]["instagram"]["enabled"]
+    assert c["platforms"]["instagram"]["account_id"] == "17841433766834954"  # @naaprayanamworld
 
 
 def test_approval_required_and_voided_by_change(folder):
@@ -160,3 +160,31 @@ def test_instagram_version_is_covered_by_the_approval(tmp_path):
     (tmp_path / guard.INSTAGRAM).write_bytes(b"c")
     with pytest.raises(guard.Blocked, match="Instagram version"):
         guard.verify(tmp_path, META, "instagram", CFG)
+
+
+def test_instagram_follows_youtube_and_needs_the_saved_approval(tmp_path):
+    led = guard.Ledger(tmp_path / "l.json")
+    t = lambda h, m=0: datetime(2026, 12, 29, h, m, tzinfo=timezone.utc)
+    led.d["youtube:ep01"] = {"state": "published", "publish_at": "2026-12-29T14:00:00Z", "video_sha256": "a"}
+    assert led.due(t(15)) is None  # no saved approval
+    led.approve("ep01", "ep01-r9", {"at": "x", "reviewer": "Anil", "video_sha256": "a", "metadata_sha256": "b", "instagram_sha256": "c", "checklist": []})
+    assert led.due(t(13, 35)) is None
+    assert led.due(t(13, 35), 45) == ("ep01", "ep01-r9", "2026-12-29T14:00:00Z")
+    led.d["instagram:ep01"] = {"state": "published", "video_sha256": "c"}
+    assert led.due(t(15)) is None
+
+
+def test_instagram_uses_the_designed_cover(folder):
+    seen = {}
+
+    def fake(method, url, headers, body):
+        if url.endswith("/media"):
+            seen.update(body)
+        if "fields=id,username" in url:
+            return 200, {}, b'{"id":"999"}'
+        if "status_code" in url:
+            return 200, {}, b'{"status_code":"FINISHED"}'
+        return 200, {}, b'{"id":"c1"}'
+
+    instagram.publish(folder / "final.mp4", None, META | {"cover_url": "https://x/ep01.thumb.jpg"}, CFG["platforms"]["instagram"], CFG, guard.Ledger(folder / "l.json"), "e1", "sha", tok="t", send=fake, sleep=lambda s: None)
+    assert seen["cover_url"].endswith("ep01.thumb.jpg") and "thumb_offset" not in seen

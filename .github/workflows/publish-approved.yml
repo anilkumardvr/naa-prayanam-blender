@@ -31,7 +31,7 @@ jobs:
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           [[ "$TITLE" =~ \((([a-z][a-z0-9_]{1,40})-r[0-9]+)\)$ ]] || { echo "bad issue title"; exit 1; }
-          TAG="${BASH_REMATCH[1]}"; ID="${BASH_REMATCH[2]}"; echo "ID=$ID" >> "$GITHUB_ENV"
+          TAG="${BASH_REMATCH[1]}"; ID="${BASH_REMATCH[2]}"; echo "ID=$ID" >> "$GITHUB_ENV"; echo "TAG=$TAG" >> "$GITHUB_ENV"
           mkdir -p "build/$ID" "$NP_PRIVATE_DIR"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "build/$ID"
           CODE=$(sha256sum "build/$ID/final.mp4" | cut -c1-12)
@@ -41,16 +41,11 @@ jobs:
       - name: Record approval and publish
         env:
           YOUTUBE_SIGNIN: ${{ secrets.YOUTUBE_SIGNIN }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
-          python -m studio approve "episodes/$ID.yaml" --reviewer "$GITHUB_ACTOR" --metadata "episodes/$ID.meta.yaml" --yes-to-all-human-checks
-          ok=0
-          for P in $(python -c "import yaml; print(*[k for k, v in yaml.safe_load(open('config/publishing.yaml'))['platforms'].items() if v['enabled']])"); do
-            echo "**$P**" >> /tmp/result.md; echo '```' >> /tmp/result.md
-            python -m studio publish "episodes/$ID.yaml" --platform "$P" --metadata "episodes/$ID.meta.yaml" --confirm "PUBLISH $ID" 2>&1 | tee -a /tmp/result.md || ok=1
-            echo '```' >> /tmp/result.md
-          done
-          exit $ok
+          python -m studio approve "episodes/$ID.yaml" --reviewer "$GITHUB_ACTOR" --metadata "episodes/$ID.meta.yaml" --yes-to-all-human-checks --release "$TAG"
+          set -o pipefail; echo '```' >> /tmp/result.md
+          python -m studio publish "episodes/$ID.yaml" --platform youtube --metadata "episodes/$ID.meta.yaml" --confirm "PUBLISH $ID" 2>&1 | tee -a /tmp/result.md && ok=0 || ok=1
+          echo '```' >> /tmp/result.md; exit $ok
       - name: Save publication history
         if: always()
         env: {GH_TOKEN: "${{ github.token }}"}
@@ -67,7 +62,7 @@ jobs:
         run: |
           touch /tmp/result.md
           if [ "$STATUS" = success ]; then
-            { echo "Done. \`publish_at\` is when YouTube makes it public (UTC; 14:00 is 7:30 pm in India). Until then it is private in YouTube Studio, where you can still stop it."; echo; cat /tmp/result.md; } > /tmp/msg.md
+            { echo "Done. \`publish_at\` is when YouTube makes it public (UTC; 14:00 is 7:30 pm in India). Until then it is private in YouTube Studio, where you can still stop it. Instagram follows at the same time (instagram.yml)."; echo; cat /tmp/result.md; } > /tmp/msg.md
             gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file /tmp/msg.md; gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY"
           else
             { echo "Not finished. Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo; cat /tmp/result.md; } > /tmp/msg.md

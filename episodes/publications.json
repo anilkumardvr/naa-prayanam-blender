@@ -1,11 +1,18 @@
 {
+  "approved:ep01": {
+    "at": "2026-12-29T13:15:03+00:00",
+    "instagram_sha256": "91c40d003300a31094e07cf25f8397399b29800d567867bbc8f200146d45642a",
+    "metadata_sha256": "f14acf92a1bfda22d33e61a5a752e4aeeb4659e04aa1825f5c49c7558bc91939",
+    "release": "ep01-r9",
+    "reviewer": "anilkumardvr",
+    "video_sha256": "6a64d9bd9174f8a911cf6a992f4da35761418c11346ab02813d21ba6adf2df15"
+  },
   "youtube:ep01": {
     "at": "2026-12-29T13:15:04+00:00",
     "id": "sco8OR6xIcc",
-    "publish_at": "2026-12-30T14:00:00Z",
+    "publish_at": "2026-12-29T14:00:00Z",
     "resume": null,
     "state": "published",
-    "thumbnail_error": "YouTube thumbnail failed with HTTP 403: The authenticated user doesn't have permissions to upload and set custom video thumbnails.",
     "url": "https://youtube.com/shorts/sco8OR6xIcc",
     "video_sha256": "6a64d9bd9174f8a911cf6a992f4da35761418c11346ab02813d21ba6adf2df15"
   }

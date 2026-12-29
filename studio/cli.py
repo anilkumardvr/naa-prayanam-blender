@@ -55,9 +55,10 @@ def main(argv=None):
     cmd("qc", "write the quality report").add_argument("--allow-silent", action="store_true")
     cmd("blend", "save an editable .blend with baked animation")
     c = cmd("approve", "record your approval of the final video and metadata")
-    c.add_argument("--reviewer", required=True); c.add_argument("--metadata", required=True); c.add_argument("--yes-to-all-human-checks", action="store_true", required=True)
+    c.add_argument("--reviewer", required=True); c.add_argument("--metadata", required=True); c.add_argument("--yes-to-all-human-checks", action="store_true", required=True); c.add_argument("--release", default="", help="remember the approval for this release")
     c = cmd("publish", "publish an approved episode")
     c.add_argument("--platform", choices=["youtube", "instagram"], required=True); c.add_argument("--metadata", required=True); c.add_argument("--confirm", required=True, help='type: PUBLISH <episode id>')
+    c = cmd("due", "the next approved episode for Instagram, as: episode release time", ep=False); c.add_argument("--within", type=int, default=0, help="also one that is due within this many minutes")
     cmd("repo-check", "secrets and licence checks for CI", ep=False)
     cmd("voices", "list voice labels (spends nothing)", ep=False).add_argument("--extra", default="")
     cmd("credits", "show the live ElevenLabs balance", ep=False).add_argument("--quiet", action="store_true", help="only say whether the key works")
@@ -73,6 +74,18 @@ def main(argv=None):
 
 
 def run(a):
+    if a.cmd == "due":
+        from .publishing_engine import guard
+        from .quality_engine.checks import HUMAN_ITEMS
+
+        led = guard.Ledger(private_root() / "publications.json")
+        d = led.due(late_minutes=a.within) if guard.config()["platforms"]["instagram"]["enabled"] else None
+        if d:  # put the owner's saved approval back beside the video; publish checks it against the files again
+            f = REPO / "build" / d[0] / "approval.json"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps(led.d[f"approved:{d[0]}"] | {"checklist": HUMAN_ITEMS}))
+            _say(" ".join(d))
+        return 0
     if a.cmd == "repo-check":
         from .quality_engine.checks import licence_checks, secret_scan
 
@@ -229,7 +242,10 @@ def run(a):
     if a.cmd == "approve":
         from .quality_engine.checks import HUMAN_ITEMS
 
-        _say(guard.approve(out, a.reviewer, meta, HUMAN_ITEMS, json.loads((out / "quality.json").read_text("utf-8"))))
+        rec = guard.approve(out, a.reviewer, meta, HUMAN_ITEMS, json.loads((out / "quality.json").read_text("utf-8")))
+        if a.release:
+            guard.Ledger(private_root() / "publications.json").approve(ep["id"], a.release, rec)
+        _say(rec)
         return 0
     if ep["source"]["kind"] == "fictional_demo":
         raise guard.Blocked("the fictional demo is not for publishing")
@@ -242,7 +258,11 @@ def run(a):
     mod = {"youtube": youtube, "instagram": instagram}[a.platform]
     ledger = guard.Ledger(private_root() / "publications.json")
     guard.in_order(a.platform, ep["id"], ledger)
+    thumb, cover = REPO / f"episodes/thumbnails/{ep['id']}.jpg", os.environ.get("NP_COVER_BASE")  # a designed thumbnail replaces the frame
+    thumb = thumb if thumb.exists() else out / "thumbnail.jpg"
+    if a.platform == "instagram" and cover and thumb.parent.name == "thumbnails":
+        meta = meta | {"cover_url": f"{cover}/{thumb.name}"}
     video = out / guard.INSTAGRAM if a.platform == "instagram" and (out / guard.INSTAGRAM).exists() else out / "final.mp4"
-    r = mod.publish(video, out / "thumbnail.jpg", meta, pl, cfg, ledger, ep["id"], guard.sha256(video))
+    r = mod.publish(video, thumb, meta, pl, cfg, ledger, ep["id"], guard.sha256(video))
     _say({k: r[k] for k in ("state", "id", "url", "publish_at", "thumbnail_error") if r.get(k)})
     return 0

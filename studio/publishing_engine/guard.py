@@ -164,3 +164,18 @@ class Ledger:
     def update(self, platform, episode, **kw):
         self.d[f"{platform}:{episode}"].update(kw)
         self._save()
+
+    def approve(self, episode, tag, rec):
+        """Remembers what the owner approved, so that Instagram can post exactly that later, at the same time as YouTube."""
+        self.d[f"approved:{episode}"] = {"release": tag, **{k: rec[k] for k in ("at", "reviewer", "video_sha256", "metadata_sha256", "instagram_sha256") if k in rec}}
+        self._save()
+
+    def due(self, now=None, late_minutes=0):
+        """The oldest approved episode that is public on YouTube (or will be within late_minutes) and not on Instagram yet."""
+        now = (now or datetime.now(timezone.utc)) + timedelta(minutes=late_minutes)
+        for k in sorted(k for k in self.d if k.startswith("approved:")):
+            e = k.split(":", 1)[1]
+            yt, ig = self.d.get(f"youtube:{e}", {}), self.d.get(f"instagram:{e}", {})
+            if yt.get("state") == "published" and (yt.get("publish_at") or "") <= _utc(now) and ig.get("state") != "published":
+                return e, self.d[k]["release"], yt.get("publish_at")
+        return None

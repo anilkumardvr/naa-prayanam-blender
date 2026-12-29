@@ -23,7 +23,7 @@ def publish(video, thumb, meta, p, cfg, ledger, episode, sha, tok=None, sleep=ti
         _, _, d = request("GET", f"{G}/{uid}?fields=id,username", H, where="Instagram account check", sleep=sleep, **kw)
         confirm_account(json.loads(d).get("id"), uid, cfg)
         if state == "new":
-            _, _, d = request("POST", f"{G}/{uid}/media", H, {"media_type": "REELS", "upload_type": "resumable", "caption": meta.get("caption", ""), "share_to_feed": True, "thumb_offset": meta.get("thumb_offset_ms", 0)}, where="Instagram container", sleep=sleep, **kw)
+            _, _, d = request("POST", f"{G}/{uid}/media", H, {"media_type": "REELS", "upload_type": "resumable", "caption": meta.get("caption", ""), "share_to_feed": True, **({"cover_url": meta["cover_url"]} if meta.get("cover_url") else {"thumb_offset": meta.get("thumb_offset_ms", 0)})}, where="Instagram container", sleep=sleep, **kw)
             cid = json.loads(d)["id"]
             data = Path(video).read_bytes()
             request("POST", f"https://rupload.facebook.com/ig-api-upload/{p['graph_version']}/{cid}", {"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(len(data))}, data, where="Instagram upload", sleep=sleep, **kw)
