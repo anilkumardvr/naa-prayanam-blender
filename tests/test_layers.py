@@ -92,7 +92,9 @@ def test_a_real_episode_must_end_on_a_question():
     ep["cliffhanger"] = {"question": {"te": "తర్వాత?"}, "leads_to": "next"}
     ep["shots"][-1]["end_card"] = {"question": "తర్వాత?", "youtube": "సబ్‌స్క్రైబ్", "instagram": "ఫాలో"}
     assert all(c["status"] == "pass" for c in Q.ending_checks(ep))
-    late = Q.ending_checks(ep, {"ep00": {**ep, "id": "ep00"}})
+    ep["id"] = "ep05"
+    assert all(c["status"] == "pass" for c in Q.ending_checks(ep, {"ep06": {**ep, "id": "ep06"}}))  # a later episode asks nothing of this one
+    late = Q.ending_checks(ep, {"ep04": {**ep, "id": "ep04"}})
     assert [c["check"] for c in late if c["status"] == "fail"] == ["answers_last_question"]
 
 

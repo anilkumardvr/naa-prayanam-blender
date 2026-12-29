@@ -10,6 +10,7 @@ takeaway:
 cliffhanger:
   question:
     te: జామ తోటలో ఏం జరిగింది?
+  answers: ఈ ఇద్దరూ మా ఇంటికి ఎలా వచ్చారు? Tommy in s01 to s03, Pinky in s05
   leads_to: the day he and his friends went to steal guavas from the garden nearby
 source:
   kind: personal_memory
@@ -333,7 +334,7 @@ shots:
   - kind: dog
     at:
     - 0.02
-    - 7.3
+    - 7.12
     facing: 0
     actions:
     - clip: trot
@@ -341,7 +342,7 @@ shots:
       end: 2.25
       to:
       - 0.02
-      - 5.72
+      - 5.56
     - clip: sit
       start: 2.4
       end: 3.9
@@ -355,7 +356,7 @@ shots:
       end: 5.95
       to:
       - 0.02
-      - 4.3
+      - 4.16
     - clip: sit
       start: 6.1
     - clip: wag
@@ -752,8 +753,8 @@ shots:
       start: -1
     - clip: look
       start: -1
-      yaw: 3
-      pitch: 30
+      yaw: 5
+      pitch: 15
     young: true
   technique: limited
   sounds:
@@ -886,9 +887,9 @@ shots:
   camera:
     template: wide
     yaw: -6
-    dist: 1.55
-    height: 0.4
-    look: 0.25
+    dist: 1.75
+    height: 0.42
+    look: 0.27
     lens: 30
     push: 0.05
     fstop: 0
@@ -901,73 +902,112 @@ shots:
   animals:
   - kind: rat
     at:
-    - -1.3
-    - 0.35
+    - -1.0
+    - 0.3
     facing: 0
     actions:
     - clip: trot
-      start: 0.5
-      end: 2.6
+      start: 0.2
+      end: 2.4
       to:
-      - 1.5
-      - 0.3
+      - 1.2
+      - 0.25
     scale: 1.32
   - kind: rat
     at:
-    - 1.4
-    - 0.8
+    - 1.1
+    - 0.62
     facing: 0
     actions:
     - clip: trot
-      start: 2.9
-      end: 4.9
+      start: 1.5
+      end: 3.7
       to:
-      - -1.5
-      - 0.95
+      - -1.2
+      - 0.7
     scale: 1.32
   - kind: rat
     at:
-    - -1.4
+    - -1.1
     - 0.05
     facing: 0
     actions:
     - clip: trot
-      start: 3.3
-      end: 5.2
+      start: 2.5
+      end: 4.6
       to:
-      - 1.3
-      - -0.1
+      - 1.1
+      - -0.02
     scale: 1.584
   - kind: rat
     at:
-    - 1.5
-    - 0.45
+    - 1.2
+    - 0.36
     facing: 0
     actions:
     - clip: trot
-      start: 3.8
-      end: 5.9
+      start: 3.0
+      end: 5.2
       to:
-      - -1.3
-      - 0.38
+      - -1.1
+      - 0.42
     scale: 1.32
   - kind: rat
     at:
-    - -1.5
-    - 1.35
+    - -1.2
+    - 0.95
     facing: 0
     actions:
     - clip: trot
-      start: 3.1
+      start: 3.2
       end: 5.6
       to:
       - 1.2
-      - 1.3
+      - 0.9
+    scale: 1.4520000000000002
+  - kind: rat
+    at:
+    - 1.2
+    - 0.16
+    facing: 0
+    actions:
+    - clip: trot
+      start: 4.0
+      end: 6.0
+      to:
+      - -1.1
+      - 0.12
+    scale: 1.1880000000000002
+  - kind: rat
+    at:
+    - -1.1
+    - 0.5
+    facing: 0
+    actions:
+    - clip: trot
+      start: 4.3
+      end: 6.4
+      to:
+      - 1.2
+      - 0.55
     scale: 1.32
   - kind: rat
     at:
-    - 0.3
-    - 1.05
+    - 1.2
+    - 0.8
+    facing: 0
+    actions:
+    - clip: trot
+      start: 4.7
+      end: 6.8
+      to:
+      - -1.1
+      - 0.84
+    scale: 1.32
+  - kind: rat
+    at:
+    - 0.34
+    - 1.1
     facing: -20
     actions:
     - clip: sit
@@ -978,7 +1018,7 @@ shots:
     - clip: bark
       start: 4.4
       end: 4.9
-    scale: 0.9
+    scale: 1.3
   technique: limited
   sounds:
   - prompt: quiet village night, soft crickets, no music
@@ -1701,15 +1741,15 @@ shots:
   technique: limited
 - id: s06d_chase
   description: The whole floor empties from right to left, and after it comes one small kitten.
-  duration: 4
+  duration: 3.5
   environment: home_interior
   lighting: home_evening
   camera:
     template: wide
     yaw: 8
-    dist: 1.6
-    height: 0.38
-    look: 0.25
+    dist: 1.8
+    height: 0.4
+    look: 0.27
     lens: 30
     push: 0
     fstop: 0
@@ -1722,81 +1762,81 @@ shots:
   animals:
   - kind: rat
     at:
-    - 0.9
+    - 0.35
     - 0.3
     facing: 0
     actions:
     - clip: trot
-      start: 0.1
-      end: 1.7
+      start: -0.1
+      end: 1.6
       to:
-      - -1.7
-      - 0.4
+      - -1.5
+      - 0.36
     scale: 1.32
   - kind: rat
     at:
-    - 1.2
+    - 0.65
     - 0.62
     facing: 0
     actions:
     - clip: trot
-      start: 0.15
+      start: 0
       end: 1.9
       to:
-      - -1.7
+      - -1.5
       - 0.7
     scale: 1.584
   - kind: rat
     at:
-    - 1.35
+    - 0.9
     - 0.1
     facing: 0
     actions:
     - clip: trot
-      start: 0.3
+      start: 0.1
       end: 2.1
       to:
-      - -1.7
-      - 0.15
+      - -1.5
+      - 0.12
     scale: 1.32
   - kind: rat
     at:
-    - 1.6
+    - 1.1
     - 0.85
     facing: 0
     actions:
     - clip: trot
-      start: 0.4
-      end: 2.3
+      start: 0.2
+      end: 2.4
       to:
-      - -1.7
-      - 0.95
+      - -1.5
+      - 0.92
     scale: 1.4520000000000002
   - kind: rat
     at:
-    - 1.7
+    - 1.2
     - 0.42
     facing: 0
     actions:
     - clip: trot
-      start: 0.6
-      end: 2.5
+      start: 0.4
+      end: 2.6
       to:
-      - -1.7
+      - -1.5
       - 0.48
     scale: 1.32
   - kind: cat
     at:
-    - 2.3
-    - 0.4
+    - 1.75
+    - 0.28
     facing: 0
     actions:
     - clip: trot
-      start: 0.9
-      end: 3.1
+      start: 0.7
+      end: 3.3
       to:
-      - -1.7
-      - 0.45
+      - -1.4
+      - 0.32
     young: true
   technique: limited
   sounds:

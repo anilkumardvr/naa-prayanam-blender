@@ -139,7 +139,7 @@ def ending_checks(ep, previous=None):
     if c and e and e[-1][0]["end_card"]["question"] != c["question"]["te"]:
         out.append(_r("end_screen_matches", FAIL, "the question on screen is not the cliffhanger question"))
     if previous:  # {id: episode}; the newest one that ended on a question
-        old = [p for k, p in previous.items() if k != ep["id"] and p.get("cliffhanger")]
+        old = [p for k, p in previous.items() if k < ep["id"] and p.get("cliffhanger")]  # only earlier ones
         if old and not (c or {}).get("answers"):
             out.append(_r("answers_last_question", FAIL, f"say where this episode answers: {old[-1]['cliffhanger']['question']['te']}"))
     out.append(_r("three_minute_limit", PASS if total <= 180 else FAIL, f"{total:.1f}s of 180s"))
