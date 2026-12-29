@@ -1917,7 +1917,7 @@ shots:
     at: 1.9
 - id: s05i_returns
   description: He comes back. Hope! He pulls out the last standing stump, tucks it under his arm, and leaves again.
-  duration: 4.9
+  duration: 4.5
   environment: school_yard
   lighting: afternoon
   camera:
@@ -3808,7 +3808,7 @@ shots:
       weight: 0.8
   lines:
   - voice: narrator
-    text: ఇంతకీ ఈ ఇద్దరూ మా ఇంటికి ఎలా వచ్చారు? ఆ కథ తర్వాతి భాగంలో… నా ప్రయాణంలో నాతో కలిసి రండి.
+    text: ఇంతకీ ఈ ఇద్దరూ మా ఇంటికి ఎలా వచ్చారు? ఆ కథ తర్వాతి భాగంలో… నాతో కలిసి రండి.
     at: 0
     delivery: happy, fond
   technique: limited
@@ -3854,7 +3854,7 @@ shots:
     at: 2.5
 - id: s10e_end
   description: Off to school together. The question stays on the screen.
-  duration: 3.9
+  duration: 4.3
   environment: school_yard
   lighting: sunrise
   camera:
