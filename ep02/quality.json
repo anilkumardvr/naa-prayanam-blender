@@ -1,0 +1,166 @@
+{
+  "episode": "ep02",
+  "ok": false,
+  "checks": [
+    {
+      "check": "aspect_ratio",
+      "status": "pass",
+      "detail": "1080x1920"
+    },
+    {
+      "check": "frame_rate",
+      "status": "pass",
+      "detail": "24"
+    },
+    {
+      "check": "duration",
+      "status": "pass",
+      "detail": "139.58s, storyboard 139.58s"
+    },
+    {
+      "check": "episode_length",
+      "status": "pass",
+      "detail": "140s, target 60-180s"
+    },
+    {
+      "check": "black_frames",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "frozen_picture",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "audio_present",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "audio_video_length",
+      "status": "pass",
+      "detail": "audio 139.58s, video 139.58s"
+    },
+    {
+      "check": "audio_clipping",
+      "status": "pass",
+      "detail": "true peak -1.49 dBTP"
+    },
+    {
+      "check": "loudness",
+      "status": "pass",
+      "detail": "-14.58 LUFS"
+    },
+    {
+      "check": "long_silence",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "repeated_shots_in_a_row",
+      "status": "pass",
+      "detail": "longest run 2"
+    },
+    {
+      "check": "shot_variety",
+      "status": "pass",
+      "detail": "most-used framing: 13% of shots"
+    },
+    {
+      "check": "long_static_shots",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "emotional_variation",
+      "status": "pass",
+      "detail": "angry, curious, happy, joy, neutral, wonder, worried"
+    },
+    {
+      "check": "animation_pops",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "feet_through_ground",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "cliffhanger",
+      "status": "pass",
+      "detail": "జామ తోటలో ఏం జరిగింది?"
+    },
+    {
+      "check": "end_screen",
+      "status": "pass",
+      "detail": "question, YouTube and Instagram lines"
+    },
+    {
+      "check": "answers_last_question",
+      "status": "fail",
+      "detail": "say where this episode answers: ఈ ఇద్దరూ మా ఇంటికి ఎలా వచ్చారు?"
+    },
+    {
+      "check": "three_minute_limit",
+      "status": "pass",
+      "detail": "139.7s of 180s"
+    },
+    {
+      "check": "consent",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "telugu_lettering",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "subtitle_overflow",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "subtitle_timing",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "duplicate_story",
+      "status": "pass",
+      "detail": "1% similar to ep01"
+    },
+    {
+      "check": "asset_licences",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "story is true to the memory",
+      "status": "needs_human",
+      "detail": ""
+    },
+    {
+      "check": "real people are shown fairly",
+      "status": "needs_human",
+      "detail": ""
+    },
+    {
+      "check": "acting and lip sync look natural",
+      "status": "needs_human",
+      "detail": ""
+    },
+    {
+      "check": "Telugu wording sounds right",
+      "status": "needs_human",
+      "detail": ""
+    },
+    {
+      "check": "music and sound suit the scene",
+      "status": "needs_human",
+      "detail": ""
+    }
+  ]
+}
