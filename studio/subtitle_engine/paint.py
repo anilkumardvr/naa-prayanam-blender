@@ -15,7 +15,7 @@ from ..paths import REPO
 
 W, H = 1080, 1920
 FONTS = {"caption": (REPO / "assets/fonts/NotoSansTelugu.ttf", 700), "title": (REPO / "assets/fonts/Ramabhadra.ttf", None)}
-CAPTION = dict(font="caption", size=64, fill="#fffbf4", edge="#382018", stroke=6, shadow=(3, 4, 5, 0.55))
+CAPTION = dict(font="caption", size=68, fill="#fffbf4", edge="#382018", stroke=7, shadow=(3, 4, 5, 0.65))
 TITLE = dict(font="title", size=212, fill="#fff6ea", edge="#6e3a20", stroke=9, shadow=(6, 8, 7, 0.60))
 SUB = dict(font="caption", size=54, fill="#fff6ea", edge="#4a2a1a", stroke=5, shadow=(3, 4, 5, 0.55))
 
@@ -98,7 +98,7 @@ def state(t, captions, titles, ends):
     out = []
     for text, a, b in captions:
         if a <= t < b:
-            out.append(("caption", text, 0.735, _fade(t, a, b, 0.07), 1.0))
+            out.append(("caption", text, 0.72, _fade(t, a, b, 0.07), 1.0))
     for text, sub, a, b, y, above in titles:
         if a <= t < b:
             if above:
@@ -123,7 +123,9 @@ STYLE = {"caption": CAPTION, "title": TITLE, "sub": SUB, "question": {**TITLE, "
 def paint(what):
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     for kind, text, y, alpha, scale in what:
-        _put(im, label(text, **STYLE[kind]), y * H, alpha, scale)
+        # Reserve extra right-hand space for vertical-player controls; preserve centred title cards.
+        limit = W - 240 if kind == "caption" else W - 150
+        _put(im, label(text, **STYLE[kind], limit=limit), y * H, alpha, scale)
     return im
 
 

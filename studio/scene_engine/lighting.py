@@ -39,6 +39,14 @@ PRESETS = {
 }
 
 
+def fill_energy(base, preset, template, actors):
+    """A restrained face lift for emotional close-ups, preserving night and warm room colours."""
+    group = 1 + 0.45 * max(actors - 1, 0)
+    interior = preset in ("indoor", "home_morning", "home_evening", "home_night", "tv_night")
+    close = template in ("close_up", "extreme_close_up", "reaction", "medium", "push_in")
+    return base * group * (1.25 if interior and close else 1.0)
+
+
 def apply(scene, coll, name, seed=0):
     p = PRESETS[name]
     set_haze(p["haze"], p["near"], p["far"], p["dens"])

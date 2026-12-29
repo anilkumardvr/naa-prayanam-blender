@@ -42,13 +42,20 @@ FSTOP = {"close_up": 2.8, "extreme_close_up": 2.8, "reaction": 3.2, "push_in": 3
 def camera_at(spec, t, dur, subject, tall=1.0):
     """subject(t) -> world position of the character's root. spec: template + overrides."""
     p = {**TEMPLATES[spec["template"]], **{k: v for k, v in spec.items() if k != "template"}}
-    u = ease(t, 0, dur) * 0.75 + 0.25 * t / dur  # soft start/stop without a dead hold
+    t = max(0.0, min(t, dur))
+    u = ease(t, 0, dur) if dur > 0 else 0.0  # zero velocity at shot boundaries
     yaw = math.radians(p.get("yaw", 20)) + p["orbit"] * (u - 0.5) * 2
     follow = p.get("follow", spec["template"] in ("tracking", "side_tracking", "pov"))
-    s = np.asarray(subject(t if follow else p.get("anchor_time", dur)), float)
+    def sample(x):
+        return np.asarray(subject(max(0.0, min(x, dur))), float)
+
+    s = sample(t if follow else p.get("anchor_time", dur))
+    if follow and spec["template"] != "pov":
+        # Symmetric temporal filter avoids a jerky camera on gait starts without introducing lag.
+        s = .25 * sample(t - .10) + .5 * s + .25 * sample(t + .10)
     if spec["template"] == "pov":  # through the character's eyes: yaw is where they look, 0 = towards the viewer's side
         d = _v(math.sin(yaw), -math.cos(yaw), 0)
-        bob = 0.010 * math.sin(2 * math.pi * 1.9 * t) * float(np.linalg.norm(np.asarray(subject(t + 0.05)) - np.asarray(subject(t - 0.05))) > 0.01)
+        bob = 0.010 * math.sin(2 * math.pi * 1.9 * t) * float(np.linalg.norm(sample(t + 0.05) - sample(t - 0.05)) > 0.01)
         eye = _v(s[0], s[1], p["height"] * tall + bob) + d * 0.18
         return eye, eye + d * 3 + _v(0, 0, (p["look"] - p["height"]) * 3 + p.get("tilt", 0.0) * u), p["lens"]
     offx = p.get("shift", 0.0)
