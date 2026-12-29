@@ -7,7 +7,7 @@ from __future__ import annotations
 import numpy as np
 
 from . import sdf as S
-from .skeleton import S45
+from .skeleton import FINGERS, S45
 
 HC = np.array([0.0, 0.0, 1.080])  # centre of the head
 D = np.array([S45, 0, -S45])
@@ -60,7 +60,7 @@ def _tint(v, spots):
     return c
 
 
-def make_head(face=None, beard=0.0, lips=0.0, res=0.0040):
+def make_head(face=None, beard=0.0, lips=0.0, moustache=0.0, res=0.0040):
     v, f = S.polygonise(lambda q: head(q, face), (-0.19, -0.19, 0.86), (0.19, 0.19, 1.26), res, 2)
     warm = (1.35, 0.72, 0.62)
     spots = [((m * 0.072, -0.115, 1.028), 0.036, warm, 0.55) for m in (1, -1)]
@@ -68,6 +68,9 @@ def make_head(face=None, beard=0.0, lips=0.0, res=0.0040):
     spots += [((0, -0.165, 1.046), 0.020, warm, 0.45)]
     spots += [((m * 0.057, -0.12, 1.128), 0.026, (0.80, 0.70, 0.70), 0.35) for m in (1, -1)]
     spots += [((0, -0.05, 0.955), 0.05, (0.72, 0.62, 0.62), 0.6)]
+    # a real face is redder in the middle, yellower on the forehead and cooler along the jaw
+    spots += [((0, -0.13, 1.175), 0.055, (1.12, 1.03, 0.86), 0.45), ((0, -0.12, 1.06), 0.065, (1.12, 0.90, 0.86), 0.35)]
+    spots += [((m * 0.10, -0.06, 0.990), 0.05, (0.86, 0.86, 0.92), 0.4) for m in (1, -1)]
     col = _tint(v, spots)
     if lips:  # fuller painted lips around the drawn mouth line
         q = (v - HC - np.array([0, 0, -0.0835])) / np.array([0.034, 1, 0.0125])
@@ -83,6 +86,12 @@ def make_head(face=None, beard=0.0, lips=0.0, res=0.0040):
         grain = 0.92 + 0.10 * np.random.default_rng(4).standard_normal(len(v))
         k = (np.clip(np.maximum.reduce([jaw, lip * 0.95, goatee]), 0, 1) * beard * grain).clip(0, 0.92)[:, None]
         col = col * (1 - k) + np.array([0.16, 0.13, 0.14]) * k
+    if moustache:
+        q = v - HC
+        droop = 0.10 * np.abs(q[:, 0]) + 2.2 * q[:, 0] ** 2
+        k = np.exp(-((q[:, 2] + 0.0575 + droop) / 0.0098) ** 4) * np.clip((0.050 - np.abs(q[:, 0])) / 0.012, 0, 1) * (q[:, 1] < -0.08)
+        k = (k * moustache * (0.94 + 0.08 * np.random.default_rng(4).standard_normal(len(v)))).clip(0, 0.95)[:, None]
+        col = col * (1 - k) + np.array([0.10, 0.08, 0.09]) * k
     w = np.clip((v[:, 2] - 0.885) / 0.075, 0, 1)
     w = w * w * (3 - 2 * w)
     return dict(verts=v, faces=f, col=col, weights={"head": w, "neck": (1 - w) * 0.6, "chest": (1 - w) * 0.4})
@@ -115,6 +124,10 @@ HAIR = {
     # long and straight: smooth fringe falling from a left parting across the right brow, ear tops and nape covered
     "long_fringe": dict(line=(40, 36, 20, 2, 4, -26, -38, -42), ends=(38, 30, 10, -6, -4, -38, -46), under=(38, 0.019, 0.014, 0.04), upper=(20, 0.025, 0.022, 0.06), crown=(-172, 76),
                         drape=((13, (46, 46), (30, 84), (12, 27), (-80, -9), 0.0190, 0.022, 0.001), (9, (44, 56), (0, 86), (-10, 30), (-78, 14), 0.0185, 0.032, 0.002), (7, (50, 54), (84, 76), (50, 24), (88, -2), 0.0180, 0.018, 0.003)), cowlick=False),
+    # combed straight back into a low bun
+    "bun": dict(line=(47, 41, 27, 10, 12, -12, -24, -28), ends=(49, 43, 28, 10, 12, -14, -27), under=(46, 0.0165, 0.006, 0.02), upper=(20, 0.019, 0.013, 0.03), crown=(180, 14), cowlick=False, bun=(0.050, 0.040, 0.050)),
+    # flat and short, for wearing under a cap
+    "under_cap": dict(line=(38, 36, 22, 9, 13, -12, -24, -27), ends=(36, 32, 18, 4, 6, -20, -30), under=(30, 0.0150, 0.002, 0.06), upper=(10, 0.012, 0.000, 0.05), crown=(150, 66), cowlick=False),
     # short sides, front combed up and across with volume
     "quiff": dict(line=(49, 44, 32, 13, 16, -10, -22, -25), ends=(56, 49, 31, 10, 12, -16, -26), under=(34, 0.0150, 0.004, 0.05), upper=(18, 0.022, 0.024, 0.12), crown=(170, 60), cowlick=False,
                   drape=((7, (-52, 40), (6, 53), (30, 72), (84, 40), 0.0255, 0.052, 0.006), (6, (-34, 58), (24, 53), (62, 78), (80, 36), 0.0235, 0.062, 0.010), (5, (12, 53), (48, 41), (74, 50), (92, 28), 0.0190, 0.030, 0.006))),
@@ -137,8 +150,11 @@ def make_hair(style="cropped", seed=3, res=0.0036, face=None):
     cap = np.maximum(head_core(grid, face) - 0.012, (line - el) * 0.13)
     vol = np.where(cap > 0.02, 0.02, cap)
 
+    strands = []
+
     def stroke(P, radii, k=0.0045):
         nonlocal vol
+        strands.append(np.asarray(P, float))
         a0 = np.maximum(((P.min(0) - 0.050 - lo) / res).astype(int), 0)
         b0 = np.minimum(((P.max(0) + 0.050 - lo) / res).astype(int) + 1, n)
         sl = tuple(slice(i, j) for i, j in zip(a0, b0))
@@ -178,12 +194,42 @@ def make_hair(style="cropped", seed=3, res=0.0036, face=None):
             stroke(HC + pts * rr[:, None], k=0.0016, radii=r * rng.uniform(0.78, 1.18) * np.interp(t, [0, 0.3, 0.72, 1], [0.60, 1.0, 0.80, 0.14]))
     if st["cowlick"]:
         lock(np.radians(-165), np.radians(62), 0.010, 0.020, 0.25, 0.034)
+    if st.get("bun"):
+        c0 = HC + np.array([0, 0.170, 0.010])
+        a = np.arctan2(grid[..., 2] - c0[2], grid[..., 0])
+        b = S.ellipsoid(grid, c0, st["bun"]) + 0.0022 * np.sin(5 * a + np.linalg.norm(grid - c0.astype(np.float32), axis=-1) * 160)
+        vol = S.smin(vol, b, 0.006)
     from skimage.measure import marching_cubes
 
     v, f, _, _ = marching_cubes(vol, 0.0, spacing=(res,) * 3)
     v = S.laplacian(v + lo, f, 1)
-    tone = 1 + 0.22 * S.value_noise(v * np.array([1, 1, 0.35]), 60, 5)[:, None]
-    return dict(verts=v, faces=f, col=np.repeat(np.clip(tone, 0.5, 1.7), 3, 1), rigid="head")
+    uv, lock_tone = _strand_uv(v, strands, rng)
+    fall = np.clip((1.215 - v[:, 2]) / 0.13, 0, 1) * 0.55  # tips move more than roots
+    return dict(verts=v, faces=f, col=np.repeat(lock_tone[:, None], 3, 1), uv=(uv, uv), weights={"head": 1 - fall, "hair": fall})
+
+
+def _strand_uv(v, strands, rng):
+    """Across-lock and along-lock coordinates, so the material can draw fine combed strands."""
+    from scipy.spatial import cKDTree
+
+    pts, tan, idx, arc = [], [], [], []
+    for i, P in enumerate(strands):
+        t = np.linspace(0, len(P) - 1, 40)
+        q = np.stack([_catmull(P[:, k], t) for k in range(3)], -1)
+        g = np.gradient(q, axis=0)
+        n = np.linalg.norm(g, axis=1)
+        pts.append(q)
+        tan.append(g / n[:, None])
+        idx.append(np.full(40, i))
+        arc.append(np.cumsum(n))
+    pts, tan, idx, arc = map(np.concatenate, (pts, tan, idx, arc))
+    _, k = cKDTree(pts).query(v)
+    out = v - HC
+    out /= np.linalg.norm(out, axis=1)[:, None]
+    side = np.cross(tan[k], out)
+    side /= np.linalg.norm(side, axis=1)[:, None] + 1e-9
+    lat = ((v - pts[k]) * side).sum(1)
+    return np.stack([lat + idx[k] * 0.37, arc[k], np.zeros(len(v))], -1), rng.uniform(0.80, 1.22, len(strands))[idx[k]]
 
 
 SH = np.array([0.092, 0.005, 0.846])
@@ -196,7 +242,7 @@ def cloth_uv(v):
     m = np.where(v[:, 0] < 0, -1.0, 1.0)
     x = np.abs(v[:, 0]) - SH[0]
     along, across = (x - (v[:, 2] - SH[2])) * S45, (x + (v[:, 2] - SH[2])) * S45
-    seam = np.minimum(along - 0.030, np.abs(v[:, 0]) - 0.112)
+    seam = np.minimum(np.minimum(along - 0.030, np.abs(v[:, 0]) - 0.112), 0.080 - np.abs(across))  # near the arm axis only
     torso = np.stack([np.arctan2(v[:, 0], -v[:, 1] * 1.25) * 0.105, v[:, 2], seam], -1)
     return torso, np.stack([m * (np.arctan2(across, -v[:, 1]) * 0.050 + 0.30), along + 0.4, seam * 0], -1)
 
@@ -223,7 +269,12 @@ def make_shirt(sleeve="short", res=0.0046):
             a = np.minimum(a, c)
         d = S.smin(d, a, 0.026)
         r = np.linalg.norm(q - np.array([0.10, 0, 0.80]), axis=-1)
-        folds = 0.0022 * np.sin(r * 150 + 2 * np.sin(q[..., 1] * 40)) * np.exp(-((r - 0.085) / 0.05) ** 2)
+        folds = 0.0024 * np.sin(r * 150 + 2 * np.sin(q[..., 1] * 40)) * np.exp(-((r - 0.085) / 0.05) ** 2)
+        # drag lines from shoulder to waist, and cloth resting on the hips, broken up so that they never look regular
+        w = S.value_noise(p, 22, 6)
+        diag = q[..., 0] * 0.55 + p[..., 2] + 0.018 * w
+        folds = folds + 0.0020 * np.sin(diag * 92 + 1.7 * w) * np.clip(w + 0.35, 0, 1) * np.exp(-((p[..., 2] - 0.69) / 0.075) ** 2)
+        folds = folds + 0.0026 * np.sin(p[..., 2] * 128 + 3.0 * w + np.arctan2(p[..., 0], -p[..., 1]) * 1.4) * np.exp(-((p[..., 2] - 0.595) / 0.030) ** 2) * (0.6 + 0.4 * w)
         hem = 0.0011 * np.sin(np.arctan2(p[..., 0], -p[..., 1]) * 9 + 1.3) * np.clip((0.63 - p[..., 2]) / 0.11, 0, 1)
         return d + folds + hem
 
@@ -231,7 +282,7 @@ def make_shirt(sleeve="short", res=0.0046):
     col = np.repeat(1 + 0.07 * S.value_noise(v, 38, 2)[:, None], 3, 1)
     low = np.clip((0.60 - v[:, 2]) / 0.1, 0, 1)[:, None]
     col *= 1 - low * np.array([0.05, 0.10, 0.16]) * (sleeve == "short")
-    b = [("hips", .10), ("spine", .10), ("chest", .10), ("shoulder.L", .05), ("shoulder.R", .05), ("upper_arm.L", .05), ("upper_arm.R", .05)]
+    b = [("hips", .10), ("hem", .10), ("spine", .10), ("chest", .10), ("shoulder.L", .05), ("shoulder.R", .05), ("upper_arm.L", .05), ("upper_arm.R", .05)]
     if sleeve != "short":
         b += [("forearm.L", .045), ("forearm.R", .045)]
     return dict(verts=v, faces=f, col=col, uv=cloth_uv(v), bones=b, sigma=0.020 if sleeve == "short" else 0.014)
@@ -275,7 +326,7 @@ def make_placket(kind="full", res=0.0028):
         return S.smax(S.smax(d, lo - p[..., 2], 0.002), p[..., 2] - 0.872, 0.002)
 
     v, f = S.polygonise(fn, (-0.03, -0.11, lo - 0.02), (0.03, -0.02, 0.89), res, 2)
-    return dict(verts=v, faces=f, col=np.ones((len(v), 3)), uv=_flat_uv(v[:, 0], v[:, 2]), bones=[("hips", .10), ("spine", .10), ("chest", .10)], sigma=0.020)
+    return dict(verts=v, faces=f, col=np.ones((len(v), 3)), uv=_flat_uv(v[:, 0], v[:, 2]), bones=[("hips", .10), ("hem", .10), ("spine", .10), ("chest", .10)], sigma=0.020)
 
 
 def make_buttons(zs, res=0.0022):
@@ -288,7 +339,7 @@ def make_buttons(zs, res=0.0022):
         return d
 
     v, f = S.polygonise(fn, (-0.012, -0.112, min(zs) - 0.015), (0.012, -0.03, max(zs) + 0.015), res, 1)
-    return dict(verts=v, faces=f, col=np.ones((len(v), 3)), bones=[("hips", .10), ("spine", .10), ("chest", .10)], sigma=0.020)
+    return dict(verts=v, faces=f, col=np.ones((len(v), 3)), bones=[("hips", .10), ("hem", .10), ("spine", .10), ("chest", .10)], sigma=0.020)
 
 
 def make_pocket(res=0.0028):
@@ -313,7 +364,7 @@ def make_trousers(res=0.0052):
     def fn(p):
         q = p.copy()
         q[..., 0] = np.abs(q[..., 0])
-        d = S.loft(p, [0.455, 0.52, 0.60], [0.110, 0.112, 0.102], [0.084, 0.086, 0.077])
+        d = S.loft(p, [0.455, 0.515, 0.555, 0.60], [0.110, 0.106, 0.096, 0.088], [0.084, 0.079, 0.071, 0.063])
         a = S.path(q, [(0.056, 0, 0.51), (0.067, -0.006, 0.315), (0.068, 0.004, 0.20), (0.069, 0.008, 0.030)], [0.059, 0.049, 0.044, 0.044], 0.010)
         a = S.smax(a, 0.052 - p[..., 2], 0.004)
         a = np.maximum(a, 0.0035 - q[..., 0])
@@ -354,7 +405,7 @@ def make_shorts(res=0.0052):
     def fn(p):
         q = p.copy()
         q[..., 0] = np.abs(q[..., 0])
-        d = S.loft(p, [0.455, 0.52, 0.60], [0.112, 0.114, 0.104], [0.086, 0.088, 0.078])
+        d = S.loft(p, [0.455, 0.515, 0.555, 0.60], [0.112, 0.108, 0.098, 0.090], [0.086, 0.080, 0.072, 0.064])
         a = S.capsule(q, (0.056, 0, 0.51), (0.069, -0.006, 0.325), 0.060, 0.066)
         a = S.smax(a, S.plane(q, (0.068, -0.006, 0.348), (0, 0, -1)), 0.005)
         a = np.maximum(a, 0.0035 - q[..., 0])
@@ -368,7 +419,7 @@ def make_shorts(res=0.0052):
                 bones=[("hips", .085), ("thigh.L", .055), ("thigh.R", .055), ("shin.L", .03), ("shin.R", .03)], sigma=0.018)
 
 
-def make_arm(side=1, res=0.0034):
+def make_arm(side=1, res=0.0030):
     el, wr = np.array([0.105, 0.005, 0.852]) + D * 0.155, np.array([0.105, 0.005, 0.852]) + D * 0.30
     n = np.array([-S45, 0, -S45])  # palm normal
     Y = np.array([0, 1.0, 0])
@@ -378,25 +429,32 @@ def make_arm(side=1, res=0.0034):
         R = np.stack([D, Y, n], 1)
         d = S.smin(d, S.ellipsoid(p, wr + D * 0.034, (0.034, 0.026, 0.0145), R), 0.012)
         fingers = None
-        for _i, (y, L) in enumerate(((-0.0195, .043), (-0.0065, .049), (0.0065, .047), (0.0190, .037))):
+        for _, y, L in FINGERS:
             b = wr + D * 0.054 + Y * y
             k = b + D * L * 0.5 + n * 0.003 + Y * y * 0.10
-            t = b + D * L + n * 0.011 + Y * y * 0.14
-            s = S.path(p, [b, k, t], [0.0084, 0.0082, 0.0066], 0.002)
+            t = b + D * L + n * 0.009 + Y * y * 0.14
+            s = S.path(p, [b, b * 0.5 + k * 0.5, k, k * 0.5 + t * 0.5, t], [0.0086, 0.0077, 0.0083, 0.0072, 0.0062], 0.0015)
             fingers = s if fingers is None else S.smin(fingers, s, 0.0022)
         d = S.smin(d, fingers, 0.008)
         th = S.path(p, [wr + D * 0.012 - Y * 0.014, wr + D * 0.032 - Y * 0.033 + n * 0.004, wr + D * 0.056 - Y * 0.040 + n * 0.008],
                     [0.0110, 0.0095, 0.0075], 0.003)
-        return S.smin(d, th, 0.010)
+        d = S.smin(d, th, 0.010)
+        d = S.smin(d, S.ellipsoid(p, wr + D * 0.022 - Y * 0.017 + n * 0.006, (0.017, 0.012, 0.010), R), 0.010)  # base of the thumb
+        for _, y, _L in FINGERS:  # knuckles
+            d = S.smin(d, S.ellipsoid(p, wr + D * 0.054 + Y * y - n * 0.0055, (0.0065, 0.0058, 0.0048), R), 0.005)
+        return d
 
     v, f = S.polygonise(fn, (0.13, -0.06, 0.52), (0.42, 0.07, 0.83), res, 1)
     spots = [(wr + D * 0.105, 0.03, (1.18, 0.82, 0.76), 0.6), (el + (0.02, 0, 0), 0.03, (0.85, 0.72, 0.70), 0.5)]
+    for _, y, L in FINGERS:
+        spots.append((wr + D * (0.054 + L) + Y * y * 1.14 + n * 0.0025, 0.0055, (1.35, 1.10, 1.05), 0.8))  # nails
+        spots.append((wr + D * (0.054 + L * 0.5) + Y * y * 1.1 - n * 0.006, 0.0060, (0.80, 0.66, 0.64), 0.5))  # joint creases
     col = _tint(v, spots)
     s = "L"
     if side < 0:
         v, f, s = v * np.array([-1, 1, 1]), f[:, ::-1], "R"
-    return dict(verts=v, faces=f, col=col, bones=[(f"upper_arm.{s}", .03), (f"forearm.{s}", .024), (f"hand.{s}", .02),
-                                                  (f"fingers.{s}", .016), (f"thumb.{s}", .010)], sigma=0.007)
+    return dict(verts=v, faces=f, col=col, bones=[(f"{x}.{s}", .0085) for x, *_ in FINGERS] + [(f"upper_arm.{s}", .03), (f"forearm.{s}", .024), (f"hand.{s}", .02),
+                                                  (f"fingers.{s}", .016), (f"thumb.{s}", .010)], sigma=0.0045)
 
 
 def make_leg(side=1, res=0.0040):
@@ -407,7 +465,7 @@ def make_leg(side=1, res=0.0040):
         foot = S.capsule(p, (0.068, 0.022, 0.036), (0.071, -0.052, 0.026), 0.0265, 0.0245)
         foot = S.smin(foot, S.ellipsoid(p, (0.071, -0.058, 0.025), (0.034, 0.030, 0.016)), 0.014)
         d = S.smin(d, foot, 0.024)
-        for _i, (x, y, r) in enumerate(((0.050, -0.090, .0125), (0.067, -0.092, .0098), (0.081, -0.086, .0090), (0.092, -0.077, .0083), (0.1010, -0.066, .0076))):
+        for x, y, r in (((0.050, -0.090, .0125), (0.067, -0.092, .0098), (0.081, -0.086, .0090), (0.092, -0.077, .0083), (0.1010, -0.066, .0076))):
             d = S.smin(d, S.capsule(p, (x, y + 0.016, 0.022), (x, y, 0.020), r, r), 0.006)
         return S.smax(d, 0.010 - p[..., 2], 0.004)
 
@@ -491,6 +549,90 @@ def make_straps(res=0.0036):
     return dict(verts=v, faces=f, col=np.full((len(v), 3), 0.8), bones=[("chest", .1), ("spine", .08), ("shoulder.L", .03), ("shoulder.R", .03)], sigma=0.03)
 
 
+def _torso(p):
+    d = S.loft(p, [0.515, 0.60, 0.70, 0.80, 0.850, 0.892], [0.122, 0.112, 0.112, 0.114, 0.092, 0.046], [0.094, 0.086, 0.084, 0.080, 0.066, 0.044], [0, -0.004, -0.004, 0.0, 0.006, 0.012])
+    q = p.copy()
+    q[..., 0] = np.abs(q[..., 0])
+    return S.smin(d, S.capsule(q, SH, SH + D * 0.05, 0.044, 0.050), 0.026)
+
+
+def make_saree(edge=(1.6, 1.3, 0.5), res=0.0056):
+    """The draped skirt: gathered pleats in front, a woven border at the hem."""
+    def fn(p):
+        d = S.loft(p, [0.022, 0.10, 0.30, 0.47, 0.56, 0.635], [0.152, 0.142, 0.126, 0.126, 0.124, 0.110], [0.128, 0.120, 0.106, 0.100, 0.098, 0.086], [0.0, 0.0, 0.0, 0.0, 0.0, -0.002])
+        a = np.arctan2(p[..., 0], -p[..., 1])
+        low = np.clip((0.60 - p[..., 2]) / 0.45, 0, 1)
+        front = np.exp(-((p[..., 0] - 0.015) / 0.045) ** 2) * (p[..., 1] < 0)
+        d = d + 0.0060 * np.sin(p[..., 0] * 330) * front * (0.25 + 0.75 * low) + 0.0045 * low * np.sin(a * 9 + 1.5 * np.sin(p[..., 2] * 7))
+        return d + 0.0022 * np.sin((p[..., 2] * 60 + p[..., 0] * 45)) * np.exp(-((p[..., 2] - 0.50) / 0.07) ** 2)
+
+    v, f = S.polygonise(fn, (-0.18, -0.16, 0.01), (0.18, 0.16, 0.66), res, 2)
+    col = np.repeat(1 + 0.07 * S.value_noise(v, 34, 5)[:, None], 3, 1)
+    band = ((v[:, 2] < 0.075) & (v[:, 2] > 0.030)) | (np.abs(v[:, 2] - 0.090) < 0.004)
+    col = np.where(band[:, None], np.asarray(edge), col)
+    return dict(verts=v, faces=f, col=col, bones=[("hips", .11), ("thigh.L", .06), ("thigh.R", .06), ("shin.L", .06), ("shin.R", .06)], sigma=0.045)
+
+
+def make_pallu(edge=(1.6, 1.3, 0.5), res=0.0050):
+    """Saree end: from the right hip across the chest, over the left shoulder and down the back."""
+    a, b = np.array([-0.120, 0.585]), np.array([0.062, 0.880])
+    u = (b - a) / np.linalg.norm(b - a)
+
+    def across(p):
+        return (p[..., 0] - a[0]) * u[1] - (p[..., 2] - a[1]) * u[0]
+
+    def fn(p):
+        t = _torso(p)
+        shell = S.smax(t - 0.0125, 0.0040 - t, 0.002)
+        c = across(p)
+        front = np.abs(c - 0.004) - np.interp(p[..., 2], [0.58, 0.88], [0.066, 0.044])
+        back = np.maximum(np.abs(p[..., 0] - 0.058) - np.interp(p[..., 2], [0.50, 0.88], [0.066, 0.044]), 0.540 - p[..., 2])
+        k = np.clip(p[..., 1] / 0.03 + 0.5, 0, 1)
+        fold = 0.0022 * np.sin(c * 420) * (1 - k) + 0.0022 * np.sin(p[..., 0] * 380) * k
+        return S.smax(shell + fold, front * (1 - k) + back * k, 0.004)
+
+    v, f = S.polygonise(fn, (-0.19, -0.14, 0.52), (0.19, 0.15, 0.93), res, 1)
+    c = np.where(v[:, 1] < 0, np.abs(across(v) - 0.004) - np.interp(v[:, 2], [0.58, 0.88], [0.054, 0.034]), np.maximum(np.abs(v[:, 0] - 0.058) - np.interp(v[:, 2], [0.50, 0.88], [0.054, 0.034]), 0.565 - v[:, 2]))
+    col = np.where((c > 0)[:, None], np.asarray(edge), 1 + 0.06 * S.value_noise(v, 40, 3)[:, None])
+    return dict(verts=v, faces=f, col=col, bones=[("hips", .10), ("spine", .10), ("chest", .10), ("shoulder.L", .05)], sigma=0.025)
+
+
+def make_cap(res=0.0044):
+    """A child's cotton cricket cap with a stiff peak."""
+    def fn(p):
+        d = S.smax(head_core(p) - 0.036, HC[2] + 0.052 - 0.10 * p[..., 1] - p[..., 2], 0.006)
+        brim = S.ellipsoid(p, HC + (0, -0.168, 0.060), (0.100, 0.098, 0.030))
+        brim = S.smax(brim, np.abs(p[..., 2] - (HC[2] + 0.066 + 0.30 * (p[..., 1] + 0.15) - 1.6 * p[..., 0] ** 2)) - 0.0042, 0.002)
+        return S.smin(S.smin(d, brim, 0.006), S.ellipsoid(p, HC + (0, 0.012, 0.202), (0.010, 0.010, 0.007)), 0.003)
+
+    v, f = S.polygonise(fn, (-0.24, -0.31, 1.09), (0.24, 0.24, 1.35), res, 2)
+    az = np.arctan2(v[:, 0], -(v[:, 1] - 0.012))
+    seam = np.abs((az / (np.pi / 3)) % 1 - 0.5) > 0.485
+    return dict(verts=v, faces=f, col=np.where((seam & (v[:, 2] > 1.15))[:, None], 0.7, 1.0) * np.ones(3), rigid="head")
+
+
+def make_bangles(side=1, count=4, res=0.0016):
+    wr = np.array([0.105, 0.005, 0.852]) + D * 0.30
+
+    def fn(p):
+        out = None
+        for i in range(count):
+            q = p - (wr - D * (0.012 + 0.0075 * i))
+            s = q @ D.astype(np.float32)
+            r = np.linalg.norm(q - s[..., None] * D, axis=-1)
+            d = np.hypot(r - 0.0262, s) - 0.0024
+            out = d if out is None else np.minimum(out, d)
+        return out
+
+    c = wr - D * 0.024
+    v, f = S.polygonise(fn, c - 0.048, c + 0.048, res, 0)
+    tone = np.where((((v - wr) @ D) / 0.0075).round().astype(int)[:, None] % 2 == 0, (1.0, 1.0, 1.0), (0.75, 0.16, 0.30))
+    s = "L"
+    if side < 0:
+        v, f, s = v * np.array([-1, 1, 1]), f[:, ::-1], "R"
+    return dict(verts=v, faces=f, col=tone, rigid=f"forearm.{s}")
+
+
 def capsule_weights(v, spec, bone_table, sigma):
     names = [n for n, _ in spec]
     d = np.stack([S.segment_distance(v, bone_table[n][1], bone_table[n][2]) - r for n, r in spec], -1)
@@ -500,20 +642,24 @@ def capsule_weights(v, spec, bone_table, sigma):
     return {n: w[:, i] for i, n in enumerate(names)}
 
 
-def build_parts(spec):
+def sculpt_parts(spec):
     """spec: the whole character design. Everything is sculpted at one size; `proportions` then ages it."""
     w, face = spec.get("wardrobe", {}), spec.get("face", {})
     shape = {k: v for k, v in face.items() if k in FACE}
     top = w.get("top", "shirt")
-    parts = {"head": make_head(shape, face.get("beard", 0.0), face.get("lips", 0.0)), "hair": make_hair(**w.get("hair", {}), face=shape), "shirt": make_shirt(w.get("sleeve", "short")),
+    parts = {"head": make_head(shape, face.get("beard", 0.0), face.get("lips", 0.0), face.get("moustache", 0.0)), "hair": make_hair(**w.get("hair", {}), face=shape), "shirt": make_shirt(w.get("sleeve", "short")),
              "arm_L": make_arm(1), "arm_R": make_arm(-1)}
-    parts["collar"] = make_collar("band" if top == "henley" else "pointed")
-    parts["placket"] = make_placket("henley" if top == "henley" else "full")
-    parts["buttons"] = make_buttons((0.848, 0.806) if top == "henley" else (0.80, 0.735, 0.67, 0.605))
+    if top != "blouse":
+        parts["collar"] = make_collar("band" if top == "henley" else "pointed")
+        parts["placket"] = make_placket("henley" if top == "henley" else "full")
+        parts["buttons"] = make_buttons((0.848, 0.806) if top == "henley" else (0.80, 0.735, 0.67, 0.605))
     if w.get("pocket"):
         parts["pocket"] = make_pocket()
-    if w.get("bottom", "shorts") == "trousers":
+    bottom = w.get("bottom", "shorts")
+    if bottom == "trousers":
         parts["trousers"] = make_trousers()
+    elif bottom == "saree":
+        parts |= {"saree": make_saree(w.get("border", (1.6, 1.3, 0.5))), "pallu": make_pallu(w.get("border", (1.6, 1.3, 0.5)))}
     else:
         parts["shorts"] = make_shorts()
     feet = w.get("feet", "sandals")
@@ -525,6 +671,52 @@ def build_parts(spec):
             parts |= {"sandal_L": make_sandal(1), "sandal_R": make_sandal(-1)}
     if face.get("tilak"):
         parts["tilak"] = make_tilak()
+    if w.get("cap"):
+        parts["cap"] = make_cap()
+    if w.get("bangles"):
+        parts |= {"bangles_L": make_bangles(1), "bangles_R": make_bangles(-1)}
     if w.get("school_bag", False):
         parts |= {"bag": make_bag(), "straps": make_straps()}
+    return parts
+
+
+def build_parts(spec):
+    """As sculpt_parts, but each design is sculpted only once: later scenes, episodes and workers load it from disk."""
+    import hashlib
+    import json
+    import os
+    from pathlib import Path
+
+    from ..paths import private_root
+
+    look = {k: spec.get(k) for k in ("wardrobe", "face")}  # colours and proportions are applied later and need no new sculpt
+    h = hashlib.sha256(json.dumps(look, sort_keys=True).encode())
+    for f in ("body.py", "sdf.py", "skeleton.py"):
+        h.update(Path(__file__).with_name(f).read_bytes())
+    p = private_root() / "asset_cache" / f"{h.hexdigest()[:20]}.npz"
+    if p.exists():
+        with np.load(p, allow_pickle=False) as z:
+            meta = json.loads(str(z["meta"]))
+            out = {}
+            for part, m in meta.items():
+                d = {k: z[f"{part}/{k}"] for k in ("verts", "faces", "col")}
+                if m["uv"]:
+                    d["uv"] = (z[f"{part}/uv0"], z[f"{part}/uv1"])
+                if m["weights"]:
+                    d["weights"] = {n: z[f"{part}/w{i}"] for i, n in enumerate(m["weights"])}
+                d |= m["rest"]
+                out[part] = d
+            return out
+    parts, arr, meta = sculpt_parts(spec), {}, {}
+    for part, d in parts.items():
+        arr |= {f"{part}/{k}": np.asarray(d[k]) for k in ("verts", "faces", "col")}
+        if d.get("uv"):
+            arr[f"{part}/uv0"], arr[f"{part}/uv1"] = d["uv"]
+        w = list(d.get("weights") or {})
+        arr |= {f"{part}/w{i}": d["weights"][n] for i, n in enumerate(w)}
+        meta[part] = {"uv": bool(d.get("uv")), "weights": w, "rest": {k: v for k, v in d.items() if k in ("rigid", "bones", "sigma")}}
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(f"{p.stem}_{os.getpid()}.tmp.npz")
+    np.savez(tmp, meta=json.dumps(meta), **arr)
+    tmp.replace(p)
     return parts

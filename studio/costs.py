@@ -5,8 +5,9 @@ from .audio_engine import elevenlabs
 from .audio_engine.mix import cfg
 from .story_engine.providers import config as story_cfg
 
-# seconds per frame on 2 CPU cores with the village_lane set. Production is measured on GitHub's 4-core runners; review is scaled.
-SECONDS = {"draft": 3.4, "preview": 13, "review": 40, "production": 126}
+# seconds per frame on 2 CPU cores with the village_lane set. Production is measured on GitHub's 4-core runners; review, half and final are scaled from
+# local benchmarks (docs/rendering.md) and assume about a third of the running time is full 3D.
+SECONDS = {"draft": 3.4, "half": 4.5, "preview": 13, "review": 40, "final": 21, "production": 126}
 
 
 def report(ep, mode="production", runners=1, cores=4):

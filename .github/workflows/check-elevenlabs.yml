@@ -15,3 +15,6 @@ jobs:
       - name: Ask ElevenLabs whether the key works (spends nothing, prints no balance)
         env: {ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", NP_PRIVATE_DIR: /tmp/np-private}
         run: python -m studio credits --quiet
+      - name: List voice labels (spends nothing)
+        env: {ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", NP_PRIVATE_DIR: /tmp/np-private}
+        run: python -m studio voices --extra ge94MQm6fYaUCnxz1us6,EohubqvAiTiSkWCp1vu7,oyjIr5XAhIyRjfNq6spl,RoLT1qx7XJRXxWSIG5hS,ZoV3Y9cqdke2p8nzz7XP

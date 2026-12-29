@@ -68,8 +68,49 @@ def _safe(t):
     return re.sub(r"[{}\\\r\n]", " ", t)  # no ASS override codes from story text
 
 
-def write(plan, path):
-    cs = [c for ln in plan["lines"] for c in chunks(words(ln["alignment"], ln["start"]))]
+def titles(ep):
+    """[(text, subtitle, start, end, y)] for shots that carry a title card."""
+    from ..storyboard_engine.loader import timeline
+
+    fps, out = ep["video"]["fps"], []
+    for s, f0, n in timeline(ep):
+        t = s.get("title_card")
+        if t:
+            a = (f0 - 1) / fps
+            out.append((t["text"], t.get("subtitle", ""), a + t.get("at", 0.3), a + n / fps, t.get("y", 0.26), t.get("above", "")))
+    return out
+
+
+def end_cards(ep, platform="youtube"):
+    """The closing question and the call to action for one platform: (question, call to action, start, end)."""
+    from ..storyboard_engine.loader import timeline
+
+    fps, out = ep["video"]["fps"], []
+    for s, f0, n in timeline(ep):
+        c = s.get("end_card")
+        if c:
+            a = (f0 - 1) / fps
+            out.append((c["question"], c[platform], a + c.get("at", 0.5), a + n / fps))
+    return out
+
+
+def _end(question, cta, a, b):
+    q = wrap_card(question)
+    return (f"Dialogue: 1,{_ts(a)},{_ts(b)},Title,{{\\an5\\pos({W // 2},{int(H * 0.24)})\\fs132\\fad(500,300)\\blur0.8}}{q}\n"
+            f"Dialogue: 1,{_ts(a + 1.3)},{_ts(b)},Sub,{{\\an5\\pos({W // 2},{int(H * 0.775)})\\fs60\\bord4\\fad(400,300)}}{wrap_card(cta, 24)}\n")
+
+
+def wrap_card(text, width=17):
+    """Two balanced lines at most."""
+    if len(text) <= width:
+        return _safe(text)
+    w = text.split()
+    k = min(range(1, len(w)), key=lambda i: abs(len(" ".join(w[:i])) - len(" ".join(w[i:]))))
+    return _safe(" ".join(w[:k])) + "\\N" + _safe(" ".join(w[k:]))
+
+
+def write(plan, path, cards=(), ends=()):
+    cs = [c for ln in (plan or {"lines": []})["lines"] if ln.get("caption", True) for c in chunks(words(ln["alignment"], ln["start"]))]
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -80,12 +121,23 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Alignment, MarginL, MarginR, MarginV, BorderStyle, Outline, Shadow, Encoding
 Style: Te,Noto Sans Telugu,{SIZE},&H00F4FBFF,&H00182038,&H80000000,-1,2,{MARGIN},{MARGIN},430,1,5,2,1
+Style: Title,Ramabhadra,310,&H00EAF6FF,&H00203A6E,&H64101828,0,5,60,60,0,1,7,5,1
+Style: Sub,Noto Sans Telugu,50,&H00EAF6FF,&H00203A6E,&H64101828,-1,5,60,60,0,1,3,2,1
 
 [Events]
 Format: Layer, Start, End, Style, Text
 """
-    path.write_text(head + "".join(f"Dialogue: 0,{_ts(a)},{_ts(b)},Te,{{\\fad(70,50)}}{_safe(t)}\n" for t, a, b in cs), "utf-8")
+    path.write_text(head + "".join(f"Dialogue: 0,{_ts(a)},{_ts(b)},Te,{{\\fad(70,50)}}{_safe(t)}\n" for t, a, b in cs) + "".join(_card(*c) for c in cards) + "".join(_end(*c) for c in ends), "utf-8")
     return cs
+
+
+def _card(text, sub, a, b, y, above=""):
+    """Fade in softly while settling to full size."""
+    py = int(H * y)
+    out = f"Dialogue: 1,{_ts(a)},{_ts(b)},Title,{{\\an5\\pos({W // 2},{py})\\fad(650,0)\\blur3\\fscx90\\fscy90\\t(0,1100,0.6,\\blur0.6\\fscx100\\fscy100)}}{_safe(text)}\n"
+    if sub:
+        out += f"Dialogue: 1,{_ts(a + 0.45)},{_ts(b)},Sub,{{\\an5\\pos({W // 2},{py + 235})\\fad(500,0)}}{_safe(sub)}\n"
+    return out
 
 
 def write_srt(cs, path):

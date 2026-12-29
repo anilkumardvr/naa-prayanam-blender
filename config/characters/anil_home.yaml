@@ -1,0 +1,76 @@
+id: anil_home
+display_name: Anil, 1st class, barefoot indoors
+fictional: false
+likeness_consent: own_likeness
+life_stage: early_school
+palette:
+  skin: '#a9693f'
+  hair: '#17100f'
+  hair_light: '#4a3226'
+  iris: '#2e1609'
+  shirt: '#d9c79a'
+  trim: '#d9c79a'
+  button: '#d8cfc0'
+  shorts: '#34405e'
+  sandal: '#4b2b1c'
+proportions:
+  leg: 0.9
+  torso: 0.93
+  neck: 0.8
+  shoulders: 0.95
+  waist: 0.98
+  hips: 0.98
+  limb: 0.95
+  arm: 0.92
+  hand: 0.96
+  foot: 0.95
+  head: 1.03
+  face_long: 1.0
+motion:
+  style: playful
+  phase: 0.1
+face:
+  jaw: 0.92
+  cheek: 0.98
+  chin: 0.8
+  chin_drop: 0.002
+  nose: 1.08
+  ear: 1.06
+  eye: 0.88
+  lids:
+  - 0.1
+  - 0.1
+  lips: 0.55
+  mouth: 0.88
+  brow:
+    thick: 1.0
+    drop: 0.004
+    arch: 0.8
+wardrobe:
+  top: shirt
+  sleeve: short
+  pocket: true
+  collar_matches: true
+  bottom: shorts
+  feet: bare
+  hair:
+    style: fluffy
+    seed: 5
+  pattern:
+    kind: stripes
+    period: 0.042
+    bands:
+    - - 0.0
+      - '#ddcb9c'
+    - - 0.24
+      - '#2f3f78'
+    - - 0.36
+      - '#cfd2d6'
+    - - 0.46
+      - '#8c2f3f'
+    - - 0.6
+      - '#cfd2d6'
+    - - 0.7
+      - '#2f3f78'
+    - - 0.84
+      - '#ddcb9c'

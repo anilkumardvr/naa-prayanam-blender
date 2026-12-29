@@ -36,6 +36,13 @@ def test_walk_and_think_at_every_age(age):
     assert np.linalg.norm(P["fingers.R"] - chin) < 0.13
 
 
+def test_shirt_side_is_not_mistaken_for_a_sleeve():
+    from studio.character_engine.body import cloth_uv
+
+    side, sleeve = cloth_uv(np.array([[0.121, 0.0, 0.55], [0.18, 0.0, 0.77]]))[0][:, 2]
+    assert side < 0 < sleeve
+
+
 def test_unknown_proportion_is_refused():
     with pytest.raises(ValueError):
         Proportions({"legs": 2})

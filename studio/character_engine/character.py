@@ -106,18 +106,21 @@ class Character:
         self.arm = arm = _armature(f"{n}_rig", table, coll)
         kw = dict(use_attr=True, haze=False, coords="Rest")
         cloth = self.spec.get("wardrobe", {}).get("pattern")
-        skin = M.painted(f"{n}_skin", pal["skin"], scale=9, amount=0.22, toon=0.45, rim=0.40, rim_color="#ffb070", glow=0.045, **kw)
-        shirt = M.painted(f"{n}_shirt", pal["shirt"], scale=12, stretch=(1, 1, 0.5), amount=0.30, toon=0.4, rim=0.25, pattern=cloth, **kw)
+        skin = M.painted(f"{n}_skin", pal["skin"], scale=9, amount=0.16, toon=0.18, rim=0.34, rim_color="#ff9a5c", glow=0.04, bump=(260, 0.10, 0.0006), **kw)
+        shirt = M.painted(f"{n}_shirt", pal["shirt"], scale=12, stretch=(1, 1, 0.5), amount=0.30, toon=0.15, rim=0.20, pattern=cloth, bump=(520, 0.35, 0.0008), **kw)
         plain = M.painted(f"{n}_trim", pal["trim"], scale=10, amount=0.15, toon=0.4, rim=0.25, **kw)
         same = shirt if self.spec.get("wardrobe", {}).get("collar_matches", False) else plain
         foot = M.painted(f"{n}_sandal", pal["sandal"], scale=16, amount=0.4, rim=0.15, **kw)
-        pants = M.painted(f"{n}_shorts", pal["shorts"], scale=14, amount=0.4, toon=0.4, rim=0.2, **kw)
+        pants = M.painted(f"{n}_shorts", pal["shorts"], scale=14, amount=0.45, toon=0.15, rim=0.16, bump=(430, 0.40, 0.0009), **kw)
         bag = M.painted(f"{n}_bag", pal.get("bag", "#b5432a"), scale=10, amount=0.5, toon=0.35, rim=0.3, **kw)
         mats = dict(
             head=skin, arm=skin, leg=skin, shirt=shirt, shorts=pants, trousers=pants, sandal=foot, shoe=foot, bag=bag, straps=bag, pocket=shirt, collar=same,
-            hair=M.painted(f"{n}_hair", pal["hair"], light=pal.get("hair_light"), scale=22, stretch=(1, 1, 0.25), amount=0.42, toon=0.3, rim=0.24, rim_color="#ff9a50", gloss=0.018, **kw),
+            hair=M.painted(f"{n}_hair", pal["hair"], light=pal.get("hair_light"), scale=14, amount=0.25, toon=0.0, rim=0.16, rim_color="#ff9a50", gloss=0.030, rough=0.52, strands=True, **kw),
             placket=M.painted(f"{n}_placket", pal["placket"], scale=10, amount=0.2, toon=0.4, rim=0.2, **kw) if "placket" in pal else shirt,
             buttons=M.painted(f"{n}_button", pal.get("button", pal["trim"]), scale=30, amount=0.1, toon=0.3, rim=0.3, **kw),
+            saree=(sr := M.painted(f"{n}_saree", pal.get("saree", "#7a2f4f"), scale=9, stretch=(1, 1, 0.35), amount=0.32, toon=0.12, rim=0.22, bump=(480, 0.35, 0.0008), **kw)), pallu=sr,
+            cap=M.painted(f"{n}_cap", pal.get("cap", "#e9e6dc"), scale=14, amount=0.25, toon=0.2, rim=0.2, bump=(480, 0.35, 0.0008), **kw),
+            bangles=M.painted(f"{n}_bangles", "#e0a83a", scale=20, amount=0.1, gloss=0.35, rim=0.3, **kw),
             tilak=M.painted(f"{n}_tilak", "#b3241c", scale=30, amount=0.1, rim=0.0, **kw),
         )
         objs = {}
@@ -135,8 +138,8 @@ class Character:
                 self.bvh = BVHTree.FromPolygons([Vector(x) for x in v0], d["faces"].tolist())
                 _keys(o, pr.part("head", v0), {k: pr.part("head", v0 + face.head_offsets(v0, k)) for k in face.MOUTHS if k != "neutral"})
                 self._own(o, "mouth")
-            thin = part.split("_")[0] in ("collar", "placket", "buttons", "pocket", "tilak", "arm", "straps", "sandal")
-            _outline(o, arm, coll, INK * (0.45 if part in ("buttons", "tilak") else 0.75 if thin else 1))
+            thin = part.split("_")[0] in ("collar", "placket", "buttons", "pocket", "tilak", "arm", "straps", "sandal", "bangles", "pallu")
+            _outline(o, arm, coll, INK * (0.45 if part in ("buttons", "tilak", "bangles_L", "bangles_R") else 0.75 if thin else 1))
         self.objs = objs
         self._eyes(skin, pal)
         self._mouth()

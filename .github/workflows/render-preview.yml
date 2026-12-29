@@ -3,12 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       episode: {description: "File in examples/episodes, without .yaml", required: true, default: demo_kite}
-      mode: {description: Quality, type: choice, options: [draft, preview, review, production], default: preview}
+      mode: {description: Quality, type: choice, options: [draft, half, preview, review, final, production], default: preview}
       runners: {description: Parallel runners, type: choice, options: ["1", "4", "8", "16"], default: "8"}
 permissions: {contents: read}
 concurrency: {group: render-preview, cancel-in-progress: false}
 env:
   NP_PUBLIC_CI: "1"
+  NP_PRIVATE_DIR: /tmp/np-private
   EPISODE: ${{ inputs.episode }}
   MODE: ${{ inputs.mode }}
   RUNNERS: ${{ inputs.runners }}
@@ -43,7 +44,17 @@ jobs:
         with: {python-version: "3.13", cache: pip, cache-dependency-path: requirements.txt}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libxrender1 libsm6
       - run: pip install -q -r requirements.txt
+      - name: Reuse sculpted characters
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: {path: /tmp/np-private/asset_cache, key: "assets-${{ hashFiles('studio/character_engine/*.py', 'config/characters/*.yaml') }}"}
+      - name: Continue from frames that an earlier attempt finished
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: {path: "build/${{ inputs.episode }}", key: "none", restore-keys: "frames-${{ inputs.episode }}-${{ inputs.mode }}-${{ inputs.runners }}-${{ matrix.shard }}-"}
       - run: python -m studio render "examples/episodes/$EPISODE.yaml" --public --mode "$MODE" --shard "$SHARD/$RUNNERS"
+      - name: Keep unfinished work for the next attempt
+        if: failure() || cancelled()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: {path: "build/${{ inputs.episode }}", key: "frames-${{ inputs.episode }}-${{ inputs.mode }}-${{ inputs.runners }}-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}"}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: {name: "frames-${{ matrix.shard }}", path: "build/${{ inputs.episode }}/frames", retention-days: 3, if-no-files-found: error}
   assemble:

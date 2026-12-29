@@ -6,7 +6,7 @@ An animation studio in code. It turns real memories, told in Telugu, into stylis
 
 *Stills from the fictional demo episode. The character and the village are generated entirely by this repository.*
 
-> **This repository is public.** It holds the engine, a fictional demo and, by their owner's choice, episode scripts. Photographs, voice recordings, raw notes and keys never belong here. See [Privacy](docs/privacy.md).
+> **This repository is public.** It holds the engine, and a fictional demo. Real stories and character designs based on real people are added only with their owner's approval. Photographs, voice recordings, raw notes and keys never belong here. See [Privacy](docs/privacy.md).
 
 ## How it works
 
@@ -23,7 +23,7 @@ flowchart LR
   A --> F
   F --> Q[Quality gates]
   Q --> H{Your review}
-  H -->|approve this exact file| U[Publish<br/>manual only]
+  H -->|approve this exact file| U[Publish<br/>scheduled]
 ```
 
 ## Quick start
@@ -53,7 +53,7 @@ Rendering stops and resumes safely: run the same command again and it continues 
 | `studio qc <episode>` | Quality report |
 | `studio blend <episode>` | Editable `.blend` with the animation baked in |
 | `studio memory-new <name>` | Starts a private memory file |
-| `studio approve` / `studio publish` | Guarded publishing, off by default |
+| `studio approve` / `studio publish` | Guarded publishing, only after the owner's approval |
 
 Run them as `python -m studio …`.
 

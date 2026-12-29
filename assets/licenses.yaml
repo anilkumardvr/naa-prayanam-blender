@@ -7,6 +7,13 @@ assets:
     license: OFL-1.1
     license_file: assets/fonts/OFL-NotoSansTelugu.txt
     commercial_use: true
+  - path: assets/fonts/Ramabhadra.ttf
+    title: Ramabhadra (title lettering)
+    source: https://github.com/google/fonts/tree/main/ofl/ramabhadra
+    author: Purushoth Kumar Guttula
+    license: OFL-1.1
+    license_file: assets/fonts/OFL-Ramabhadra.txt
+    commercial_use: true
   - path: docs/media
     title: Stills from the fictional demo episode
     source: Rendered by this repository

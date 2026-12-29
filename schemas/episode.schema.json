@@ -3,105 +3,1070 @@
   "title": "Naa Prayanam episode",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "id", "title", "source", "video", "characters", "shots", "takeaway"],
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "source",
+    "video",
+    "characters",
+    "shots",
+    "takeaway"
+  ],
   "properties": {
-    "schema_version": {"const": 1},
-    "id": {"$ref": "#/$defs/id"},
-    "title": {"$ref": "#/$defs/bilingual"},
-    "hook": {"$ref": "#/$defs/bilingual"},
-    "takeaway": {"$ref": "#/$defs/bilingual"},
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "title": {
+      "$ref": "#/$defs/bilingual"
+    },
+    "hook": {
+      "$ref": "#/$defs/bilingual"
+    },
+    "takeaway": {
+      "$ref": "#/$defs/bilingual"
+    },
     "source": {
       "description": "Where the facts come from. A real story names the memory it comes from and needs its owner's agreement to be public.",
-      "type": "object", "additionalProperties": false, "required": ["kind"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
       "properties": {
-        "kind": {"enum": ["fictional_demo", "personal_memory"]},
-        "memory_ref": {"type": "string", "maxLength": 120},
-        "facts_confirmed": {"type": "boolean"},
-        "public_release": {"type": "boolean", "description": "The owner of the story agrees that this file may be public before the video is."},
-        "open_questions": {"type": "array", "items": {"type": "string", "maxLength": 400}}
+        "kind": {
+          "enum": [
+            "fictional_demo",
+            "personal_memory"
+          ]
+        },
+        "memory_ref": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "facts_confirmed": {
+          "type": "boolean"
+        },
+        "public_release": {
+          "type": "boolean",
+          "description": "The owner of the story agrees that this file may be public before the video is."
+        },
+        "open_questions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 400
+          }
+        }
       }
     },
     "consent": {
       "type": "array",
       "items": {
-        "type": "object", "additionalProperties": false, "required": ["person", "relationship", "status"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "person",
+          "relationship",
+          "status"
+        ],
         "properties": {
-          "person": {"type": "string", "maxLength": 80}, "relationship": {"type": "string", "maxLength": 80},
-          "status": {"enum": ["granted", "anonymised", "pending"]}
+          "person": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "relationship": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "status": {
+            "enum": [
+              "granted",
+              "anonymised",
+              "pending"
+            ]
+          }
         }
       }
     },
     "video": {
-      "type": "object", "additionalProperties": false, "required": ["fps"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fps"
+      ],
       "properties": {
-        "width": {"const": 1080}, "height": {"const": 1920}, "fps": {"enum": [24, 30]}, "seed": {"type": "integer", "minimum": 0, "maximum": 99999}
+        "width": {
+          "const": 1080
+        },
+        "height": {
+          "const": 1920
+        },
+        "fps": {
+          "enum": [
+            24,
+            30
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999
+        }
       }
     },
-    "characters": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"$ref": "#/$defs/id"}},
-    "music": {"$ref": "#/$defs/sound"},
-    "shots": {"type": "array", "minItems": 1, "maxItems": 60, "items": {"$ref": "#/$defs/shot"}}
+    "characters": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "music": {
+      "description": "One piece for the whole episode, or a list of pieces, each from one shot to another",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/music_cue"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/music_cue"
+          }
+        }
+      ]
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 60,
+      "items": {
+        "$ref": "#/$defs/shot"
+      }
+    },
+    "story": {
+      "description": "Screenplay notes. Facts only, in the owner's words.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "time_period": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "character_age": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "main_characters": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "summary": {
+          "$ref": "#/$defs/bilingual"
+        },
+        "emotional_theme": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "beginning": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "turning_point": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "conclusion": {
+          "type": "string",
+          "maxLength": 600
+        }
+      }
+    },
+    "cliffhanger": {
+      "description": "Every real episode ends on an unanswered question. The next episode names it in `answers`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "leads_to"
+      ],
+      "properties": {
+        "question": {
+          "$ref": "#/$defs/bilingual"
+        },
+        "leads_to": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "answers": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "The question of the previous episode, and where this one answers it"
+        }
+      }
+    }
   },
   "$defs": {
-    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,40}$"},
-    "vec2": {"type": "array", "items": {"type": "number", "minimum": -100, "maximum": 100}, "minItems": 2, "maxItems": 2},
-    "vec3": {"type": "array", "items": {"type": "number", "minimum": -200, "maximum": 200}, "minItems": 3, "maxItems": 3},
-    "secs": {"type": "number", "minimum": 0, "maximum": 60},
-    "bilingual": {"type": "object", "additionalProperties": false, "required": ["te"], "properties": {"te": {"type": "string", "minLength": 1, "maxLength": 300}, "en": {"type": "string", "maxLength": 300}}},
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,40}$"
+    },
+    "vec2": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": -100,
+        "maximum": 100
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": -200,
+        "maximum": 200
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "secs": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "bilingual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "te"
+      ],
+      "properties": {
+        "te": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "en": {
+          "type": "string",
+          "maxLength": 300
+        }
+      }
+    },
     "sound": {
-      "type": "object", "additionalProperties": false, "required": ["prompt"],
-      "properties": {"prompt": {"type": "string", "maxLength": 400}, "at": {"$ref": "#/$defs/secs"}, "duration": {"type": "number", "minimum": 0.5, "maximum": 120}, "gain_db": {"type": "number", "minimum": -60, "maximum": 6}}
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prompt"
+      ],
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "at": {
+          "$ref": "#/$defs/secs"
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 120
+        },
+        "gain_db": {
+          "type": "number",
+          "minimum": -60,
+          "maximum": 6
+        },
+        "until": {
+          "$ref": "#/$defs/id",
+          "description": "Repeat softly to the end of this shot"
+        },
+        "level": {
+          "type": "number",
+          "minimum": -50,
+          "maximum": -8,
+          "description": "Loudness to play it at, in LUFS. Better than gain_db: recordings differ by up to 50 dB"
+        }
+      }
     },
     "line": {
-      "type": "object", "additionalProperties": false, "required": ["voice", "text"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "voice",
+        "text"
+      ],
       "properties": {
-        "voice": {"$ref": "#/$defs/id"}, "character": {"$ref": "#/$defs/id"}, "text": {"type": "string", "minLength": 1, "maxLength": 600},
-        "text_en": {"type": "string", "maxLength": 600}, "at": {"$ref": "#/$defs/secs"}, "delivery": {"type": "string", "maxLength": 60, "pattern": "^[A-Za-z ,-]*$"}
+        "voice": {
+          "$ref": "#/$defs/id"
+        },
+        "character": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "text_en": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "at": {
+          "$ref": "#/$defs/secs"
+        },
+        "delivery": {
+          "type": "string",
+          "maxLength": 60,
+          "pattern": "^[A-Za-z ,-]*$"
+        },
+        "together": {
+          "type": "boolean",
+          "description": "Spoken at the same moment as the line before it, by somebody else"
+        },
+        "gain_db": {
+          "type": "number",
+          "minimum": -20,
+          "maximum": 6
+        }
       }
     },
     "camera": {
-      "type": "object", "additionalProperties": false, "required": ["template"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "template"
+      ],
       "properties": {
-        "template": {"enum": ["establishing", "wide", "medium", "close_up", "reaction", "push_in", "tracking", "over_shoulder"]},
-        "subject": {"$ref": "#/$defs/id"}, "follow": {"type": "boolean"}, "anchor_time": {"$ref": "#/$defs/secs"},
-        "yaw": {"type": "number", "minimum": -180, "maximum": 180}, "dist": {"type": "number", "minimum": 0.6, "maximum": 30},
-        "height": {"type": "number", "minimum": 0.1, "maximum": 20}, "look": {"type": "number", "minimum": -2, "maximum": 20}, "lens": {"type": "number", "minimum": 16, "maximum": 135},
-        "push": {"type": "number", "minimum": -0.6, "maximum": 0.6}, "crane": {"type": "number", "minimum": -8, "maximum": 8}, "orbit": {"type": "number", "minimum": -1, "maximum": 1},
-        "shift": {"type": "number", "minimum": -5, "maximum": 5}, "tilt": {"type": "number", "minimum": -5, "maximum": 5}, "look_ahead": {"type": "number", "minimum": -10, "maximum": 10}, "handheld": {"type": "number", "minimum": 0, "maximum": 2}
+        "template": {
+          "enum": [
+            "establishing",
+            "wide",
+            "medium",
+            "close_up",
+            "reaction",
+            "push_in",
+            "tracking",
+            "over_shoulder",
+            "extreme_close_up",
+            "side_tracking",
+            "low_angle",
+            "pov",
+            "reveal"
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/id"
+        },
+        "follow": {
+          "type": "boolean"
+        },
+        "anchor_time": {
+          "$ref": "#/$defs/secs"
+        },
+        "yaw": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "dist": {
+          "type": "number",
+          "minimum": 0.6,
+          "maximum": 30
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        },
+        "look": {
+          "type": "number",
+          "minimum": -2,
+          "maximum": 20
+        },
+        "lens": {
+          "type": "number",
+          "minimum": 16,
+          "maximum": 135
+        },
+        "push": {
+          "type": "number",
+          "minimum": -3,
+          "maximum": 0.6
+        },
+        "crane": {
+          "type": "number",
+          "minimum": -8,
+          "maximum": 8
+        },
+        "orbit": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "shift": {
+          "type": "number",
+          "minimum": -5,
+          "maximum": 5
+        },
+        "tilt": {
+          "type": "number",
+          "minimum": -5,
+          "maximum": 5
+        },
+        "look_ahead": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 10
+        },
+        "handheld": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "fstop": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 22,
+          "description": "0 keeps everything sharp"
+        },
+        "focus_shift": {
+          "type": "number",
+          "minimum": -5,
+          "maximum": 20
+        }
       }
     },
     "action": {
-      "type": "object", "additionalProperties": false, "required": ["clip"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clip"
+      ],
       "properties": {
-        "clip": {"enum": ["walk", "look", "wave", "nod", "think", "anticipate"]},
-        "start": {"type": "number", "minimum": -10, "maximum": 60, "description": "Negative: already under way when the shot opens."}, "end": {"$ref": "#/$defs/secs"}, "to": {"$ref": "#/$defs/vec2"}, "stride": {"type": "number", "minimum": 0.2, "maximum": 1.2},
-        "yaw": {"type": "number", "minimum": -80, "maximum": 80}, "pitch": {"type": "number", "minimum": -50, "maximum": 60}, "side": {"enum": ["L", "R"]}, "amount": {"type": "number", "minimum": 0, "maximum": 2}
+        "clip": {
+          "enum": [
+            "walk",
+            "look",
+            "wave",
+            "nod",
+            "think",
+            "anticipate",
+            "run",
+            "sit",
+            "laugh",
+            "cry",
+            "squat",
+            "floor_sit",
+            "tiptoe",
+            "lie",
+            "cheer",
+            "recoil",
+            "bowl",
+            "swagger",
+            "reach"
+          ]
+        },
+        "start": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 60,
+          "description": "Negative: already under way when the shot opens."
+        },
+        "end": {
+          "$ref": "#/$defs/secs"
+        },
+        "to": {
+          "$ref": "#/$defs/vec2"
+        },
+        "stride": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 1.2
+        },
+        "yaw": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -50,
+          "maximum": 60
+        },
+        "side": {
+          "enum": [
+            "L",
+            "R"
+          ]
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "seat": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 0.6
+        },
+        "points": {
+          "description": "reach: [time, sideways, forward, height] in metres in front of the character",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": -10,
+              "maximum": 60
+            }
+          }
+        },
+        "grip": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1.5
+        },
+        "blend": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 3
+        },
+        "wrist": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2
+          }
+        }
       }
     },
     "actor": {
-      "type": "object", "additionalProperties": false, "required": ["character", "at"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "character",
+        "at"
+      ],
       "properties": {
-        "character": {"$ref": "#/$defs/id"}, "at": {"$ref": "#/$defs/vec2"}, "facing": {"type": "number", "minimum": -180, "maximum": 180},
-        "actions": {"type": "array", "maxItems": 20, "items": {"$ref": "#/$defs/action"}},
+        "character": {
+          "$ref": "#/$defs/id"
+        },
+        "at": {
+          "$ref": "#/$defs/vec2"
+        },
+        "facing": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
         "emotions": {
-          "type": "array", "maxItems": 12,
-          "items": {"type": "object", "additionalProperties": false, "required": ["at", "name"],
-            "properties": {"at": {"$ref": "#/$defs/secs"}, "name": {"enum": ["neutral", "happy", "joy", "wonder", "sad", "thinking", "angry"]}, "weight": {"type": "number", "minimum": 0, "maximum": 1}, "blend": {"type": "number", "minimum": 0.1, "maximum": 3}}}
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at",
+              "name"
+            ],
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/secs"
+              },
+              "name": {
+                "enum": [
+                  "neutral",
+                  "happy",
+                  "joy",
+                  "wonder",
+                  "sad",
+                  "thinking",
+                  "angry",
+                  "worried",
+                  "curious"
+                ]
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "blend": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 3
+              }
+            }
+          }
         }
       }
     },
     "prop": {
-      "type": "object", "additionalProperties": false, "required": ["kind", "path"],
-      "properties": {"kind": {"enum": ["kite"]}, "path": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"$ref": "#/$defs/vec3"}}, "scale": {"type": "number", "minimum": 0.1, "maximum": 10}}
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "kite",
+            "bat",
+            "ball",
+            "stump",
+            "plate",
+            "badam",
+            "blanket",
+            "marble_green",
+            "marble_blue",
+            "marble_red",
+            "marble_amber",
+            "ladle",
+            "laddu",
+            "guava",
+            "basket"
+          ]
+        },
+        "path": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/vec3"
+          }
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "start": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 60
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "ease_out": {
+          "type": "boolean"
+        },
+        "turn": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": -1080,
+              "maximum": 1080
+            }
+          }
+        },
+        "hold": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "character"
+          ],
+          "properties": {
+            "character": {
+              "$ref": "#/$defs/id"
+            },
+            "side": {
+              "enum": [
+                "L",
+                "R"
+              ]
+            },
+            "since": {
+              "type": "number",
+              "minimum": -10,
+              "maximum": 60
+            },
+            "until": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            },
+            "offset": {
+              "$ref": "#/$defs/vec3"
+            }
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "path"
+          ]
+        },
+        {
+          "required": [
+            "hold"
+          ]
+        }
+      ]
     },
     "shot": {
-      "type": "object", "additionalProperties": false, "required": ["id", "duration", "environment", "lighting", "camera", "description"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "duration",
+        "environment",
+        "lighting",
+        "camera",
+        "description"
+      ],
       "properties": {
-        "id": {"$ref": "#/$defs/id"}, "description": {"type": "string", "maxLength": 600}, "duration": {"type": "number", "minimum": 0.5, "maximum": 30},
-        "environment": {"$ref": "#/$defs/id"}, "lighting": {"enum": ["sunrise", "daylight", "sunset", "night", "indoor", "nostalgic"]},
-        "transition": {"enum": ["cut", "fade_in", "fade_out"]},
-        "camera": {"$ref": "#/$defs/camera"}, "actors": {"type": "array", "maxItems": 6, "items": {"$ref": "#/$defs/actor"}},
-        "props": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/prop"}},
-        "lines": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/line"}}, "sounds": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/sound"}}
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 30
+        },
+        "environment": {
+          "$ref": "#/$defs/id"
+        },
+        "lighting": {
+          "enum": [
+            "sunrise",
+            "daylight",
+            "sunset",
+            "night",
+            "indoor",
+            "nostalgic",
+            "afternoon",
+            "cloudy",
+            "rain",
+            "home_morning",
+            "home_evening",
+            "home_night",
+            "tv_night"
+          ]
+        },
+        "transition": {
+          "enum": [
+            "cut",
+            "fade_in",
+            "fade_out"
+          ]
+        },
+        "camera": {
+          "$ref": "#/$defs/camera"
+        },
+        "actors": {
+          "type": "array",
+          "maxItems": 9,
+          "items": {
+            "$ref": "#/$defs/actor"
+          }
+        },
+        "props": {
+          "type": "array",
+          "maxItems": 24,
+          "items": {
+            "$ref": "#/$defs/prop"
+          }
+        },
+        "lines": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "sounds": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/sound"
+          }
+        },
+        "title_card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "subtitle": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "at": {
+              "$ref": "#/$defs/secs"
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0.08,
+              "maximum": 0.85
+            },
+            "above": {
+              "type": "string",
+              "maxLength": 60
+            }
+          }
+        },
+        "set": {
+          "description": "State of the set, for example {door: open}",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "door": {
+              "enum": [
+                "open",
+                "closed"
+              ]
+            },
+            "tv": {
+              "enum": [
+                "on",
+                "off"
+              ]
+            }
+          }
+        },
+        "end_card": {
+          "description": "Closing question plus one call to action per platform; assemble --platform picks which one is shown",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "question",
+            "youtube",
+            "instagram"
+          ],
+          "properties": {
+            "question": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "youtube": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "instagram": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "at": {
+              "$ref": "#/$defs/secs"
+            }
+          }
+        },
+        "technique": {
+          "description": "full3d: everything moves, 3D camera, every frame drawn. limited: camera move added afterwards, characters drawn 12 times a second over one background. environment: as limited, for places and memories",
+          "enum": [
+            "full3d",
+            "limited",
+            "environment"
+          ]
+        },
+        "animals": {
+          "type": "array",
+          "maxItems": 9,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "at"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "dog",
+                  "cat",
+                  "rat"
+                ]
+              },
+              "at": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number",
+                  "minimum": -200,
+                  "maximum": 200
+                }
+              },
+              "facing": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "height": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "asleep": {
+                "type": "boolean"
+              },
+              "actions": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "clip"
+                  ],
+                  "properties": {
+                    "clip": {
+                      "enum": [
+                        "walk",
+                        "trot",
+                        "sit",
+                        "lie",
+                        "look",
+                        "wag",
+                        "pant",
+                        "bark"
+                      ]
+                    },
+                    "start": {
+                      "type": "number",
+                      "minimum": -10,
+                      "maximum": 60
+                    },
+                    "end": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 60
+                    },
+                    "to": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number",
+                        "minimum": -200,
+                        "maximum": 200
+                      }
+                    },
+                    "yaw": {
+                      "type": "number",
+                      "minimum": -80,
+                      "maximum": 80
+                    },
+                    "pitch": {
+                      "type": "number",
+                      "minimum": -40,
+                      "maximum": 40
+                    },
+                    "amount": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                }
+              },
+              "young": {
+                "type": "boolean"
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 1.6
+              }
+            }
+          }
+        }
+      }
+    },
+    "music_cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prompt"
+      ],
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "at": {
+          "$ref": "#/$defs/secs"
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 120
+        },
+        "gain_db": {
+          "type": "number",
+          "minimum": -60,
+          "maximum": 6
+        },
+        "from": {
+          "$ref": "#/$defs/id"
+        },
+        "to": {
+          "$ref": "#/$defs/id"
+        },
+        "fade": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 6
+        },
+        "level": {
+          "type": "number",
+          "minimum": -50,
+          "maximum": -8,
+          "description": "Loudness to play it at, in LUFS. Better than gain_db: recordings differ by up to 50 dB"
+        }
       }
     }
   }
