@@ -15,7 +15,7 @@
     {
       "check": "duration",
       "status": "pass",
-      "detail": "179.62s, storyboard 179.62s"
+      "detail": "179.58s, storyboard 179.58s"
     },
     {
       "check": "episode_length",
@@ -40,17 +40,17 @@
     {
       "check": "audio_video_length",
       "status": "pass",
-      "detail": "audio 179.62s, video 179.62s"
+      "detail": "audio 179.58s, video 179.58s"
     },
     {
       "check": "audio_clipping",
       "status": "pass",
-      "detail": "true peak -1.91 dBTP"
+      "detail": "true peak -1.76 dBTP"
     },
     {
       "check": "loudness",
       "status": "pass",
-      "detail": "-14.5 LUFS"
+      "detail": "-14.52 LUFS"
     },
     {
       "check": "long_silence",
