@@ -70,6 +70,9 @@ class ElevenLabs:
         if voice.get("settings"):
             body["voice_settings"] = voice["settings"]
         mp3 = self._path([vid, body], ".mp3")
+        if voice.get("cloned"):  # a real person's voice: kept apart, and never stored in public unencrypted
+            mp3 = mp3.parent / "private" / mp3.name
+            mp3.parent.mkdir(exist_ok=True)
         al = mp3.with_suffix(".json")
         if not (mp3.exists() and al.exists()):
             cost = round(len(said) * self.cfg["credits_per_character"])

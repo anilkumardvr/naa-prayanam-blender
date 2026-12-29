@@ -8,6 +8,7 @@ on:
       mode: {description: Quality, type: choice, options: [half, preview, review, final, production], default: half}
       runners: {description: Parallel runners, type: choice, options: ["8", "16", "20"], default: "20"}
       generate_audio: {description: Spend ElevenLabs credits for audio that is not cached, type: boolean, default: false}
+      voice_id: {description: "Only when the narrator changes: the new voice ID. It is stored encrypted", type: string, default: ""}
       audio_only: {description: "Stop after the audio, to check timing first", type: boolean, default: false}
 permissions: {contents: read}
 concurrency: {group: "episode-${{ inputs.episode }}", cancel-in-progress: false}
@@ -44,13 +45,30 @@ jobs:
           cp -r "/tmp/media/$EPISODE/audio/." /tmp/np-private/audio_cache/
       - name: Audio
         if: inputs.generate_audio
-        env: {ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", NP_VOICE_NARRATOR: "${{ secrets.NP_VOICE_NARRATOR }}", NP_VOICE_CHILD: "${{ secrets.NP_VOICE_CHILD }}"}
-        run: python -m studio audio "episodes/$EPISODE.yaml" --approve-credits
+        env: {ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}"}
+        run: |
+          C=/tmp/np-private/audio_cache; mkdir -p "$C/private"
+          bash scripts/private_audio.sh unpack "$C" "/tmp/media/voices/$EPISODE.enc"
+          bash scripts/private_audio.sh unpack "$C" /tmp/media/voices/narrator.enc
+          NEW=$(jq -r '.inputs.voice_id // ""' "$GITHUB_EVENT_PATH"); echo "::add-mask::${NEW:-none-given}"
+          if [ -n "$NEW" ]; then
+            [[ "$NEW" =~ ^[A-Za-z0-9]{16,40}$ ]] || { echo "bad voice ID"; exit 1; }
+            printf '%s' "$NEW" > "$C/private/narrator.id"
+          fi
+          NP_VOICE_NARRATOR=$(cat "$C/private/narrator.id" 2>/dev/null || true); export NP_VOICE_NARRATOR
+          echo "::add-mask::${NP_VOICE_NARRATOR:-none-stored}"
+          python -m studio audio "episodes/$EPISODE.yaml" --approve-credits
       - name: Keep the recordings
         if: always() && inputs.generate_audio
-        env: {GH_TOKEN: "${{ github.token }}"}
+        env: {GH_TOKEN: "${{ github.token }}", ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}"}
         run: |
-          mkdir -p "/tmp/out/$EPISODE/audio"
+          mkdir -p "/tmp/out/$EPISODE/audio" /tmp/out/voices
+          C=/tmp/np-private/audio_cache
+          bash scripts/private_audio.sh pack "$C" "/tmp/out/voices/$EPISODE.enc"
+          if [ -f "$C/private/narrator.id" ]; then
+            mkdir -p /tmp/only/private && cp "$C/private/narrator.id" /tmp/only/private/
+            bash scripts/private_audio.sh pack /tmp/only /tmp/out/voices/narrator.enc
+          fi
           cp /tmp/np-private/audio_cache/* "/tmp/out/$EPISODE/audio/" || true
           rm -f "/tmp/out/$EPISODE"/audio/*.wav
           if [ -f "build/$EPISODE/audio_plan.json" ]; then cp "build/$EPISODE/audio_plan.json" "/tmp/out/$EPISODE/"; ffmpeg -v error -y -i "build/$EPISODE/mix.wav" -b:a 160k "/tmp/out/$EPISODE/mix.mp3"; fi

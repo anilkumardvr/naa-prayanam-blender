@@ -97,3 +97,15 @@ def test_mix_ducks_music_and_never_clips(tmp_path):
 def test_estimate_counts_everything():
     ep = {"shots": [{"duration": 5, "lines": [{"text": "abcd"}], "sounds": [{"prompt": "x", "duration": 2}]}], "music": {"prompt": "m", "duration": 10}}
     assert E.estimate(ep, CFG)["total"] == 4 + 80 + 300
+
+
+def test_owner_voice_is_never_stored_in_the_open(tmp_path):
+    import base64
+    import json
+
+    from studio.audio_engine.elevenlabs import ElevenLabs
+
+    reply = json.dumps({"audio_base64": base64.b64encode(b"x").decode(), "alignment": {"characters": []}}).encode()
+    c = ElevenLabs(tmp_path, {"max_credits_per_episode": 99, "speech_model": "m", "language": "te", "credits_per_character": 1}, send=lambda *a, **k: (200, {}, reply), key="k")
+    mp3, _ = c.speech("ep", VOICE | {"cloned": True, "consent": "granted"}, "అమ్మ")
+    assert mp3.parent == tmp_path / "private" and not list(tmp_path.glob("*.mp3"))

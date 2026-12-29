@@ -2,9 +2,10 @@
 # These are ElevenLabs library voices; their IDs are public, not secrets. A private or cloned voice must use voice_id_env instead.
 # pitch 1.10 = ten percent higher (younger); tempo 0.95 = a little slower.
 voices:
-  narrator:        # grown-up Anil remembering. Srirama V, warm
-    voice_id: EohubqvAiTiSkWCp1vu7
-    tempo: 1.035
+  narrator:        # grown-up Anil remembering: the owner's own voice, used with his permission (28 Dec 2026)
+    voice_id_env: NP_VOICE_NARRATOR
+    cloned: true
+    consent: granted
     seed: 11
   child:           # Anil at seven or eight. Piku, an Indian child character
     voice_id: EeQEodFZVtBkjtgK3HBc
