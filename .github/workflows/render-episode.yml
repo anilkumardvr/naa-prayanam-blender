@@ -42,6 +42,7 @@ jobs:
         run: |
           git clone -q --depth 1 --branch media "https://github.com/$GITHUB_REPOSITORY" /tmp/media || mkdir -p /tmp/media
           mkdir -p /tmp/np-private/audio_cache "/tmp/media/$EPISODE/audio"
+          for d in /tmp/media/*/audio; do find "$d" -type f ! -name '*.jsonl' -exec cp -n {} /tmp/np-private/audio_cache/ \;; done  # music and sounds are shared by all episodes
           cp -r "/tmp/media/$EPISODE/audio/." /tmp/np-private/audio_cache/
       - name: Audio
         if: inputs.generate_audio

@@ -25,3 +25,8 @@ voices:
     pitch: 1.16
     tempo: 0.96
     seed: 15
+  mother:          # Amma. Chaitra G at a grown woman's pitch
+    voice_id: oyjIr5XAhIyRjfNq6spl
+    pitch: 0.94
+    tempo: 0.97
+    seed: 16

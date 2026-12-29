@@ -25,8 +25,10 @@ for _e, _p in LEG.items():
         for _i, _q in enumerate(_p):
             DOG[f"{_e}{_s}{_i}"] = np.array(_q, float) * (_m, 1, 1)
 CAT = {**DOG, **{k: np.array(v, float) for k, v in {"head": (0, -.250, .520), "nose": (0, -.36, .505), "tail1": (0, .375, .490), "tail2": (0, .420, .640), "tail3": (0, .375, .790)}.items()}}
-JOINTS = {"dog": DOG, "cat": CAT}
-SIZE = {"dog": 1.0, "cat": .56}
+RAT = {**DOG, **{k: np.array(v, float) for k, v in {"head": (0, -.250, .440), "nose": (0, -.44, .400), "neck": (0, -.175, .400), "tail0": (0, .270, .330), "tail1": (0, .430, .250), "tail2": (0, .640, .190), "tail3": (0, .900, .200)}.items()}}
+JOINTS = {"dog": DOG, "cat": CAT, "rat": RAT}
+SIZE = {"dog": 1.0, "cat": .56, "rat": .27}
+YOUNG = {"dog": (.56, 1.50), "cat": (.62, 1.34), "rat": (.7, 1.2)}  # how much smaller a baby is, and how much bigger its head
 END = {"pelvis": "chest", "chest": "neck", "neck": "head", "head": "nose", "tail0": "tail1", "tail1": "tail2", "tail2": "tail3"}
 LEGS = [e + s for e in "FH" for s in "LR"]
 
@@ -85,9 +87,32 @@ def coat_cat(p):
     return S.smax(d, .002 - p[..., 2], .004) + .0020 * S.value_noise(p, 60, 3)
 
 
+def coat_rat(p):
+    J = RAT
+    d = S.ellipsoid(p, (0, -.070, .325), (.100, .130, .105))
+    d = S.smin(d, S.ellipsoid(p, (0, .100, .330), (.128, .190, .130)), .06)
+    d = S.smin(d, S.path(p, [(0, -.150, .385), (0, -.215, .425)], [.080, .074]), .05)
+    d = S.smin(d, S.ellipsoid(p, (0, -.275, .450), (.088, .095, .078)), .03)
+    d = S.smin(d, S.capsule(p, (0, -.340, .430), (0, -.445, .402), .050, .018), .035)
+    for m in (1, -1):
+        ear = S.ellipsoid(p, (m * .088, -.235, .545), (.062, .016, .066))
+        d = S.smin(d, S.smax(ear, .018 - S.ellipsoid(p, (m * .090, -.262, .548), (.050, .018, .052)) - .018, .008), .012)
+        d = S.smin(d, S.path(p, [np.array(q) * (m, 1, 1) for q in LEG["F"][:3]], [.044, .026, .018]), .022)
+        d = S.smin(d, S.path(p, [np.array(q) * (m, 1, 1) for q in LEG["H"][:3]], [.076, .036, .019]), .022)
+        for e in "FH":
+            a, b = np.array(LEG[e][2]) * (m, 1, 1), np.array(LEG[e][3]) * (m, 1, 1)
+            d = S.smin(d, S.capsule(p, a, b + (0, -.012, .006), .019, .022), .010)
+    d = S.smin(d, S.path(p, [J["tail0"] - (0, .03, 0), J["tail1"], J["tail2"], J["tail3"]], [.026, .018, .014, .007]), .02)
+    return S.smax(d, .002 - p[..., 2], .004) + .0022 * S.value_noise(p, 60, 3)
+
+
 def _coat_colours(kind, v, J):
     q = lambda c, r: np.exp(-(((v - np.array(c)) / r) ** 2).sum(-1))
-    if kind == "cat":  # ginger with darker stripes, white bib, muzzle and paws
+    if kind == "rat":  # grey-brown, pale belly, pink ears, feet and tail
+        base, white, dark = np.array([.85, 1.50, 5.0]), np.array([1.2, 2.8, 12.0]), np.array([1.75, 1.95, 8.5])
+        w = np.clip(1.4 * q((0, -.10, .23), (.07, .16, .05)) + 1.3 * q((0, -.37, .385), (.04, .06, .022)), 0, 1)
+        k = np.clip((v[:, 1] > .315) + (v[:, 2] < .060) + sum(1.5 * q((m * .092, -.262, .548), (.036, .018, .040)) for m in (1, -1)) + 1.5 * q((0, -.455, .402), (.02, .02, .02)), 0, 1)
+    elif kind == "cat":  # ginger with darker stripes, white bib, muzzle and paws
         base, white, dark = np.array([2.10, 2.30, 2.2]), np.array([2.2, 5.6, 22.0]), np.array([1.35, .95, .60])
         w = np.clip(1.6 * q((0, -.350, .500), (.05, .05, .032)) + 1.5 * q((0, -.19, .39), (.055, .060, .10)) + (v[:, 2] < .075) + 1.2 * q((0, 0, .28), (.06, .2, .03)), 0, 1)
         along = np.where(v[:, 2] > .46, np.where(v[:, 1] > .3, v[:, 2] * 1.0, v[:, 0] * 1.3), v[:, 1] + .12 * v[:, 2])
@@ -103,7 +128,7 @@ def _coat_colours(kind, v, J):
 
 def sculpt(kind="dog", res=.0052):
     J = JOINTS[kind]
-    v, f = S.polygonise({"dog": coat_dog, "cat": coat_cat}[kind], (-.15, -.48, 0), (.15, .47, .83), res, 2)
+    v, f = S.polygonise({"dog": coat_dog, "cat": coat_cat, "rat": coat_rat}[kind], (-.17, -.48, 0), (.17, .95 if kind == "rat" else .47, .83), res, 2)
     col = _coat_colours(kind, v, J)
     names = [(b, r) for b, r in zip(END, (.075, .09, .055, .06, .022, .022, .018))] + [(f"{g}{i}", r) for g in LEGS for i, r in enumerate((.045 if g[0] == "F" else .06, .027, .020))]
     W = capsule_weights(v, names, _bone_table(J), .020)
@@ -131,7 +156,9 @@ class PetPerformance:
 
     def __init__(self, actor, duration, seed=0):
         self.a, self.dur, self.seed = actor, duration, seed
-        self.J, self.k = JOINTS[actor.get("kind", "dog")], SIZE[actor.get("kind", "dog")]
+        kind = actor.get("kind", "dog")
+        small, self.head = YOUNG[kind] if actor.get("young") else (1.0, 1.0)
+        self.J, self.k = JOINTS[kind], SIZE[kind] * small * actor.get("scale", 1.0)
         self.moves, pos, yaw = [], np.array(actor["at"], float), math.radians(actor.get("facing", 0))
         for k in actor.get("actions", []):
             if k["clip"] in ("trot", "walk"):
@@ -208,7 +235,7 @@ class PetPerformance:
         R["head"] = S.rot(rx=(.35 if self.a.get("asleep") else 0) * lie - .75 * rp + .02 * math.sin(4 * math.pi * ph) * speed, ry=.16 * lk * math.sin(ry) + .05 * drift(t, self.seed + 7, .3), rz=ry)
         # tail
         swing = (.12 + .75 * wag * wk.get("amount", 1.0)) * math.sin(2 * math.pi * ((.35 if cat else 1.2) + (.45 if cat else 2.6) * wag) * t) * (1 - lie * .95) + .10 * math.sin(2 * math.pi * ph) * speed
-        droop = (1.30 * lie + .95 * sit) if cat else (1.05 * lie + .25 * sit)
+        droop = (1.30 * lie + .95 * sit) if cat else 0 if self.a.get("kind") == "rat" else (1.05 * lie + .25 * sit)
         base, rot = P["pelvis"] + R["pelvis"] @ (J["tail0"] - J["pelvis"]), R["pelvis"]
         for i in range(3):
             rot = rot @ S.rot(rx=-droop * (1.0 if i == 0 else .15), rz=swing * (.55 + .30 * i))
@@ -255,8 +282,8 @@ class Pet:
         from .character import INK, _mesh
 
         kind = name = actor.get("kind", "dog")
-        cat = kind == "cat"
-        self.J, self.k = JOINTS[kind], SIZE[kind]
+        cat, rat = kind == "cat", kind == "rat"
+        self.J = JOINTS[kind]
         self.perf = PetPerformance(actor, duration, seed)
         self.v, f, col, W = sculpt_cached(kind)
         self.names = list(W)
@@ -268,7 +295,7 @@ class Pet:
         ink = bpy.data.objects.new(f"{name}_ink", self.coat.data)
         coll.objects.link(ink)
         m = ink.modifiers.new("inflate", "DISPLACE")
-        m.strength, m.mid_level = INK * (.55 if cat else .8), 0
+        m.strength, m.mid_level = INK * {"dog": .8, "cat": .55, "rat": .35}[kind] * (.8 if actor.get("young") else 1), 0
         ink.material_slots[0].link = "OBJECT"
         ink.material_slots[0].material = M.ink()
         for k in ("diffuse", "glossy", "shadow", "transmission", "volume_scatter"):
@@ -294,6 +321,19 @@ class Pet:
                 w = G.mesh(f"{name}_whisker{m}{i}", *G.tube([(m * .040, -.362, .512 - .006 * i), (m * .150, -.350 + .012 * i, .520 - .020 * i)], .0011, 5), M.flat("NP_Whisker", "#f4ece0", .8), coll)
                 self.parts.append((w, "head", np.zeros(3), np.ones(3), "raw", np.eye(3)))
                 self.objs.append(w)
+        if rat:
+            for m in (1, -1):
+                part(f"eye{m}", "head", (m * .062, -.335, .478), (.0260, .0170, .0300), black, "eye", (0, 0, m * .55))
+                part(f"glint{m}", "head", (m * .064 - .007, -.3530, .4910), (.0070, .0050, .0080), white, "eye")
+                part(f"lid{m}", "head", (m * .062, -.335, .478), (.0275, .0185, .0315), M.painted("NP_RatLid", "#6a5646", scale=30, amount=.2, rim=.1, haze=False), "lid", (0, 0, m * .55))
+                part(f"tooth{m}", "head", (m * .0085, -.425, .376), (.0075, .0050, .0150), white)
+                for i in range(3):
+                    w = G.mesh(f"{name}_whisker{m}{i}", *G.tube([(m * .025, -.415, .405 - .006 * i), (m * .150, -.390 + .014 * i, .425 - .024 * i)], .0022, 5), M.flat("NP_Whisker", "#f4ece0", .8), coll)
+                    self.parts.append((w, "head", np.zeros(3), np.ones(3), "raw", np.eye(3)))
+                    self.objs.append(w)
+            part("nose", "head", (0, -.462, .404), (.0180, .0130, .0140), M.painted("NP_CatNose", "#b8544e", scale=60, amount=.2, gloss=.2, rim=.2, haze=False))
+            part("mouth", "head", (0, -.405, .376), (.018, .022, .014), M.flat("NP_MouthDark", "#3a0d0d"), "mouth")
+            return
         part("nose", "head", *(((0, -.373, .525), (.0125, .0075, .0085), M.painted("NP_CatNose", "#b8544e", scale=60, amount=.2, gloss=.2, rim=.2, haze=False)) if cat else ((0, -.452, .580), (.018, .014, .014), black)))
         for m in () if cat else (1, -1):
             part(f"eye{m}", "head", (m * .0365, -.340, .619), (.0180, .0110, .0205), brown, "eye", (0, 0, m * .35))
@@ -303,6 +343,8 @@ class Pet:
         if cat:
             return
         part("tongue", "head", (0, -.420, .528), (.013, .032, .0055), pink, "tongue", (.45, 0, 0))
+        if actor.get("young"):  # not anybody's dog yet
+            return
         v, f = G.lathe([(.064, -.009), (.068, 0), (.064, .009)], 26)
         c = G.mesh(f"{name}_collar", v, f, red, coll)
         self.parts.append((c, "neck", np.array([0, -.200, .492]), np.ones(3), None, S.rot(rx=.72)))
@@ -321,7 +363,7 @@ class Pet:
             w = self.W[:, i]
             k = w > 1e-3
             R, p = B[n]
-            out[k] += w[k, None] * ((self.v[k] - self.J[n]) * self.k @ R.T + p)
+            out[k] += w[k, None] * ((self.v[k] - self.J[n]) * self.perf.k * (self.perf.head if n == "head" else 1) @ R.T + p)
         self.coat.data.vertices.foreach_set("co", out.astype(np.float32).ravel())
         self.coat.data.update()
         for o, bone, at, size, role, r in self.parts:
@@ -336,8 +378,9 @@ class Pet:
             elif role == "tongue":
                 s = s * max(face["tongue"], 1e-3)
             M4 = np.eye(4)
-            M4[:3, :3] = R @ r @ np.diag(s) * self.k
-            M4[:3, 3] = R @ (at - self.J[bone]) * self.k + p
+            k = self.perf.k * (self.perf.head if bone == "head" else 1)
+            M4[:3, :3] = R @ r @ np.diag(s) * k
+            M4[:3, 3] = R @ (at - self.J[bone]) * k + p
             o.matrix_world = Matrix(M4.tolist())
 
 

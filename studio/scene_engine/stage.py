@@ -44,8 +44,14 @@ class Stage:
         speech = speech or {}
         self.perf = {(s["id"], a["character"]): Performance(a, s["duration"], seed, speech.get((s["id"], a["character"])), self.cast[a["character"]].spec.get("motion")) for s, _, _ in self.shots for a in s.get("actors", [])}
         self.kites = {(s["id"], i): (props.Kite(colls["PROPS"], p, f"{s['id']}_{i}") if p["kind"] == "kite" else props.Prop(colls["PROPS"], p, i, f"{s['id']}_")) for s, _, _ in self.shots for i, p in enumerate(s.get("props", []))}
-        self.pet_perf = {(s["id"], a["kind"]): PetPerformance(a, 0, seed + zlib.crc32(s["id"].encode()) % 7) for s, _, _ in self.shots for a in s.get("animals", [])}
-        self.pets = {k: Pet(colls["CAST"], {"kind": k, "at": (0, 0)}, 0) for k in sorted({k for _, k in self.pet_perf})}
+        self.pet_perf = {}  # (shot, (kind, young, number)): several of a kind may share a shot
+        for s, _, _ in self.shots:
+            n = {}
+            for a in s.get("animals", []):
+                k = (a["kind"], bool(a.get("young")))
+                n[k] = n.get(k, 0) + 1
+                self.pet_perf[(s["id"], (*k, n[k]))] = PetPerformance(a, 0, seed + zlib.crc32(s["id"].encode()) % 7 + 3 * (n[k] - 1))
+        self.pets = {k: Pet(colls["CAST"], {"kind": k[0], "young": k[1], "at": (0, 0)}, 0) for k in sorted({k for _, k in self.pet_perf})}
         self.air = props.Atmosphere(colls["PROPS"], seed)
         self.rain = props.Rain(colls["PROPS"], seed) if key[1] == "rain" else None
         cam = bpy.data.cameras.new("camera")
@@ -145,7 +151,7 @@ class Stage:
             aim = np.asarray(subj(t)) + (0, 0, 1.02 * k)
             d.aperture_fstop, d.focus_distance = stop, max(float(np.linalg.norm(np.asarray(pos) - aim)) - 0.08 + spec.get("focus_shift", 0.0), 0.2)
         # soft key fill rides near camera so that faces read even against a bright sky
-        head = np.asarray(subj(t)) + (0, 0, 1.05 * k)
+        head = np.asarray(subj(t)) + (0, 0, 1.05 * k if who else spec.get("look", 1.0))  # animals alone are lit at their own height
         d = np.asarray(pos) - head
         d = d / np.linalg.norm(d)
         fp = head + d * 2.1 + np.cross((0, 0, 1.0), d) * -1.3 + (0, 0, 0.9)

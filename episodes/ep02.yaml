@@ -1,0 +1,2512 @@
+schema_version: 1
+id: ep02
+title:
+  te: టామీ… పింకీ!
+  en: Tommy and Pinky
+hook:
+  te: నా వెనకాల ఎవరో వస్తున్నట్టు అనిపించింది.
+takeaway:
+  te: ఈ ఇద్దరూ నా ప్రాణం అయిపోయారు.
+cliffhanger:
+  question:
+    te: జామ తోటలో ఏం జరిగింది?
+  leads_to: the day he and his friends went to steal guavas from the garden nearby
+source:
+  kind: personal_memory
+  memory_ref: owner, told in chat on 29 Dec 2026
+  facts_confirmed: true
+  public_release: true
+consent:
+- person: mother, friends and an elderly neighbour
+  relationship: family, friends, neighbour
+  status: anonymised
+video:
+  fps: 24
+  seed: 4
+characters:
+- anil_class1
+- anil_home
+- anil_school
+- friend_tall
+- friend_small
+- mother
+- neighbour_mamma
+music:
+- prompt: 'Original instrumental. Gentle nostalgic Indian childhood memory: soft bamboo flute melody, warm nylon guitar and light piano, slow, tender, hopeful, lots of space. No vocals, no drums.'
+  duration: 38
+  level: -24
+  from: s01a_road
+  to: s01c_turn
+  fade: 1.0
+- prompt: 'Original instrumental. Mischievous village children playing cricket in India: plucky ektara and pizzicato strings, light dholak and hand claps, short cheeky flute phrases, bouncy, funny, medium
+    tempo. No vocals.'
+  duration: 26
+  level: -24
+  from: s02a_stop_go
+  to: s02d_home
+  fade: 1.0
+- prompt: 'Original instrumental. Gentle nostalgic Indian childhood memory: soft bamboo flute melody, warm nylon guitar and light piano, slow, tender, hopeful, lots of space. No vocals, no drums.'
+  duration: 38
+  level: -24
+  from: s03a_who
+  to: s03e_tommy
+  fade: 1.0
+- prompt: 'Original instrumental. Funny tiptoe sneaking music for a cartoon: pizzicato double bass and strings, soft bassoon, light finger snaps, little pauses, playful Indian flavour. No vocals.'
+  duration: 30
+  level: -23
+  from: s04a_rats
+  to: s04c_ayyo
+  fade: 0.8
+- prompt: 'Original instrumental. Gentle nostalgic Indian childhood memory: soft bamboo flute melody, warm nylon guitar and light piano, slow, tender, hopeful, lots of space. No vocals, no drums.'
+  duration: 38
+  level: -24
+  from: s05a_mamma
+  to: s06a_this
+  fade: 1.0
+- prompt: 'Original instrumental. Funny tiptoe sneaking music for a cartoon: pizzicato double bass and strings, soft bassoon, light finger snaps, little pauses, playful Indian flavour. No vocals.'
+  duration: 30
+  level: -23
+  from: s06b_face_off
+  to: s06c_eyes
+  fade: 0.4
+- prompt: 'Original instrumental. Mischievous village children playing cricket in India: plucky ektara and pizzicato strings, light dholak and hand claps, short cheeky flute phrases, bouncy, funny, medium
+    tempo. No vocals.'
+  duration: 26
+  level: -23
+  from: s06d_chase
+  to: s06f_proud
+  fade: 1.0
+- prompt: 'Original instrumental. Gentle nostalgic Indian childhood memory: soft bamboo flute melody, warm nylon guitar and light piano, slow, tender, hopeful, lots of space. No vocals, no drums.'
+  duration: 38
+  level: -23
+  from: s07a_meet
+  to: s07b_life
+  fade: 1.4
+- prompt: 'Original instrumental. Funny tiptoe sneaking music for a cartoon: pizzicato double bass and strings, soft bassoon, light finger snaps, little pauses, playful Indian flavour. No vocals.'
+  duration: 30
+  level: -23
+  from: s08a_plan
+  to: s08d_end
+  fade: 1.8
+shots:
+- id: s01a_road
+  description: Evening. A boy walks home alone with his bag. Far behind him, something small.
+  duration: 4.6
+  environment: village_road
+  lighting: sunset
+  camera:
+    template: wide
+    subject: anil_school
+    anchor_time: 2
+    yaw: -8
+    dist: 4.6
+    height: 1.15
+    look: 1.15
+    lens: 30
+    push: 0.05
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_school
+    at:
+    - 0.05
+    - 6.6
+    actions:
+    - clip: walk
+      start: -0.4
+      end: 5.2
+      to:
+      - 0
+      - 2.7
+      stride: 0.6
+    emotions:
+    - at: 0
+      name: happy
+  lines:
+  - voice: narrator
+    text: ఒకరోజు బడి నుంచి ఇంటికి వస్తున్నా…
+    at: 0.2
+    delivery: warm, nostalgic, softly
+  animals:
+  - kind: dog
+    at:
+    - 0.42
+    - 9.6
+    facing: 0
+    actions:
+    - clip: trot
+      start: -0.4
+      end: 5.2
+      to:
+      - 0.4
+      - 5.2
+    young: true
+  technique: full3d
+  sounds:
+  - prompt: evening in Indian village fields, birds going home, a distant cow bell, light breeze, no music
+    duration: 6
+    level: -33
+    at: 0
+    until: s02d_home
+- id: s01b_feel
+  description: 'He slows down. His eyes slide to the side. Behind his shoulder: two ears.'
+  duration: 4
+  environment: village_road
+  lighting: sunset
+  camera:
+    template: medium
+    subject: anil_school
+    follow: true
+    yaw: -6
+    dist: 1.9
+    height: 0.98
+    look: 0.88
+    lens: 40
+    shift: 0.28
+    fstop: 0
+  actors:
+  - character: anil_school
+    at:
+    - -0.05
+    - 4.6
+    actions:
+    - clip: walk
+      start: -0.4
+      end: 3.0
+      to:
+      - -0.05
+      - 3.0
+      stride: 0.5
+    - clip: look
+      start: 1.7
+      yaw: 38
+      pitch: -4
+    emotions:
+    - at: 0
+      name: happy
+      weight: 0.6
+    - at: 1.6
+      name: curious
+  lines:
+  - voice: narrator
+    text: నా వెనకాల ఎవరో వస్తున్నట్టు అనిపించింది.
+    at: 0
+  animals:
+  - kind: dog
+    at:
+    - 0.62
+    - 6.2
+    facing: 0
+    actions:
+    - clip: trot
+      start: -0.4
+      end: 3.1
+      to:
+      - 0.58
+      - 4.15
+    - clip: sit
+      start: 3.2
+    young: true
+  technique: full3d
+- id: s01c_turn
+  description: He turns round. A puppy sits down at once and wags its tail. Title.
+  duration: 5.6
+  environment: village_road
+  lighting: sunset
+  camera:
+    template: low_angle
+    subject: anil_school
+    yaw: -16
+    dist: 2.5
+    height: 0.42
+    look: 0.86
+    lens: 28
+    shift: 0.55
+    look_ahead: 0
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_school
+    at:
+    - -0.36
+    - 2.5
+    facing: 166
+    actions:
+    - clip: look
+      start: -1
+      pitch: -20
+    emotions:
+    - at: 0
+      name: wonder
+  lines:
+  - voice: narrator
+    text: తిరిగి చూస్తే… ఒక చిన్న కుక్కపిల్ల!
+    at: 0
+  animals:
+  - kind: dog
+    at:
+    - 0.24
+    - 3.15
+    facing: -10
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: 0.6
+    - clip: look
+      start: 1.2
+      yaw: -24
+      pitch: 20
+    young: true
+  title_card:
+    text: నా ప్రయాణం
+    above: Episode 02
+    subtitle: టామీ… పింకీ!
+    at: 2.3
+    y: 0.2
+  technique: limited
+  sounds:
+  - prompt: small dog, one soft curious whine, close up, no music
+    duration: 1.5
+    level: -23
+    at: 1.4
+- id: s02a_stop_go
+  description: He walks, it walks. He stops, it stops and looks at the sky. He walks, it walks.
+  duration: 7.2
+  environment: village_road
+  lighting: sunset
+  camera:
+    template: side_tracking
+    subject: anil_school
+    follow: true
+    yaw: 58
+    dist: 3.3
+    height: 0.95
+    look: 0.62
+    lens: 32
+    shift: -0.32
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_school
+    at:
+    - 0
+    - 6.4
+    actions:
+    - clip: walk
+      start: 0.1
+      end: 2.0
+      to:
+      - 0
+      - 4.9
+      stride: 0.55
+    - clip: walk
+      start: 4.0
+      end: 5.7
+      to:
+      - 0
+      - 3.5
+      stride: 0.55
+    - clip: look
+      start: 2.5
+      yaw: 62
+      end: 3.9
+    - clip: look
+      start: 6.1
+      yaw: 62
+    emotions:
+    - at: 0
+      name: curious
+    - at: 2.5
+      name: wonder
+      weight: 0.7
+    - at: 4.0
+      name: happy
+    - at: 6.1
+      name: joy
+  lines:
+  - voice: narrator
+    text: నేను నడిస్తే… అదీ నడిచేది. నేను ఆగితే… అదీ ఆగేది!
+    at: 0
+    delivery: playful, amused
+  animals:
+  - kind: dog
+    at:
+    - 0.02
+    - 7.3
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.35
+      end: 2.25
+      to:
+      - 0.02
+      - 5.72
+    - clip: sit
+      start: 2.4
+      end: 3.9
+    - clip: look
+      start: 2.7
+      yaw: -50
+      pitch: 26
+      end: 3.9
+    - clip: trot
+      start: 4.25
+      end: 5.95
+      to:
+      - 0.02
+      - 4.3
+    - clip: sit
+      start: 6.1
+    - clip: wag
+      start: 6.1
+    young: true
+  technique: full3d
+  sounds:
+  - prompt: tiny puppy, two high happy yaps, no music
+    duration: 1.5
+    level: -23
+    at: 6.2
+- id: s02b_ask
+  description: He squats in front of it, very serious.
+  duration: 3.6
+  environment: village_road
+  lighting: sunset
+  camera:
+    template: medium
+    subject: anil_school
+    yaw: 16
+    dist: 2.1
+    height: 0.55
+    look: 0.46
+    lens: 36
+    shift: 0.36
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_school
+    at:
+    - -0.3
+    - 2.6
+    facing: 66
+    actions:
+    - clip: squat
+      start: -1
+    - clip: reach
+      side: R
+      points:
+      - - 0.3
+        - -0.12
+        - 0.36
+        - 0.3
+      - - 0.9
+        - -0.12
+        - 0.38
+        - 0.38
+      - - 1.5
+        - -0.12
+        - 0.36
+        - 0.3
+      - - 2.1
+        - -0.12
+        - 0.38
+        - 0.38
+      end: 3.2
+      blend: 0.4
+      grip: 0.1
+    - clip: look
+      start: -1
+      yaw: 6
+      pitch: -16
+    emotions:
+    - at: 0
+      name: curious
+  lines:
+  - voice: child
+    text: అరేయ్… నా వెనకే ఎందుకొస్తున్నావ్ రా?
+    at: 0.3
+    character: anil_school
+    delivery: curious
+  animals:
+  - kind: dog
+    at:
+    - 0.36
+    - 2.45
+    facing: -74
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: 1.6
+    - clip: look
+      start: 0.8
+      yaw: 8
+      pitch: 22
+    young: true
+  technique: limited
+- id: s02c_tilt
+  description: The puppy tilts its head. That is the whole answer.
+  duration: 2.2
+  environment: village_road
+  lighting: sunset
+  camera:
+    template: close_up
+    yaw: 8
+    dist: 0.95
+    height: 0.34
+    look: 0.27
+    lens: 50
+    push: 0.06
+    fstop: 0
+    orbit: 0
+  animals:
+  - kind: dog
+    at:
+    - 0
+    - 0.05
+    facing: 6
+    actions:
+    - clip: sit
+      start: -1
+    - clip: look
+      start: 0.4
+      yaw: 24
+      pitch: 12
+    - clip: bark
+      start: 1.3
+      end: 1.7
+    - clip: wag
+      start: 1.2
+    young: true
+  technique: limited
+  sounds:
+  - prompt: tiny puppy, two high happy yaps, no music
+    duration: 1.5
+    level: -23
+    at: 1.2
+- id: s02d_home
+  description: They run home together.
+  duration: 4.6
+  environment: village_road
+  lighting: sunset
+  camera:
+    template: tracking
+    subject: anil_school
+    follow: true
+    yaw: 22
+    dist: 3.2
+    height: 0.62
+    look: 0.72
+    lens: 30
+    shift: 0.12
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_school
+    at:
+    - -0.25
+    - 8.2
+    actions:
+    - clip: run
+      start: -0.4
+      end: 5.0
+      to:
+      - -0.1
+      - 0.8
+      stride: 1.05
+    emotions:
+    - at: 0
+      name: joy
+  lines:
+  - voice: narrator
+    text: అలా నా వెనకాలే… మా ఇంటి దాకా వచ్చేసింది!
+    at: 0
+  animals:
+  - kind: dog
+    at:
+    - 0.42
+    - 8.7
+    facing: 0
+    actions:
+    - clip: trot
+      start: -0.4
+      end: 5.0
+      to:
+      - 0.55
+      - 1.25
+    - clip: pant
+      start: -1
+    young: true
+  technique: full3d
+  sounds:
+  - prompt: several children running barefoot on dry dusty ground
+    duration: 3
+    level: -23
+    at: 0.2
+- id: s03a_who
+  description: She turns from the hearth. A boy, and behind the boy a tail.
+  duration: 4
+  environment: home_interior
+  lighting: home_evening
+  camera:
+    template: wide
+    subject: mother
+    yaw: -12
+    dist: 3.7
+    height: 1.05
+    look: 0.66
+    lens: 30
+    shift: -0.56
+    push: 0.06
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: mother
+    at:
+    - 0.5
+    - 1.45
+    facing: 62
+    actions:
+    - clip: squat
+      start: -1
+    - clip: look
+      start: 0.2
+      yaw: -60
+      pitch: 4
+    emotions:
+    - at: 0
+      name: neutral
+    - at: 0.4
+      name: wonder
+    - at: 1.4
+      name: angry
+      weight: 0.7
+  - character: anil_school
+    at:
+    - -0.72
+    - 0.95
+    facing: 52
+    actions:
+    - clip: look
+      start: 0.2
+      pitch: -4
+    emotions:
+    - at: 0
+      name: happy
+    - at: 1.3
+      name: worried
+      weight: 0.8
+  lines:
+  - voice: mother
+    text: ఎవర్రా ఇది? వద్దు… వద్దు!
+    at: 0.6
+    character: mother
+    delivery: surprised, stern
+  animals:
+  - kind: dog
+    at:
+    - -0.4
+    - 0.62
+    facing: 40
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 1.0
+      yaw: 16
+      pitch: 14
+    young: true
+  technique: limited
+  sounds:
+  - prompt: small kitchen, wood fire crackling, pot simmering, faint morning birds, no music
+    duration: 5
+    level: -33
+    at: 0
+    until: s03e_tommy
+- id: s03b_please
+  description: He kneels with folded hands. The puppy sits up beside him with exactly the same face.
+  duration: 5.2
+  environment: home_interior
+  lighting: home_evening
+  camera:
+    template: medium
+    subject: anil_school
+    yaw: 10
+    dist: 2.3
+    height: 1.1
+    look: 0.74
+    lens: 36
+    shift: 0.2
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_school
+    at:
+    - -0.16
+    - 0.62
+    facing: 4
+    actions:
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.028
+        - 0.25
+        - 0.76
+      - - 1.2
+        - 0.028
+        - 0.26
+        - 0.81
+      - - 1.6
+        - 0.028
+        - 0.25
+        - 0.76
+      - - 2.4
+        - 0.028
+        - 0.26
+        - 0.81
+      - - 2.8
+        - 0.028
+        - 0.25
+        - 0.76
+      grip: -0.1
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - -0.028
+        - 0.25
+        - 0.76
+      - - 1.2
+        - -0.028
+        - 0.26
+        - 0.81
+      - - 1.6
+        - -0.028
+        - 0.25
+        - 0.76
+      - - 2.4
+        - -0.028
+        - 0.26
+        - 0.81
+      - - 2.8
+        - -0.028
+        - 0.25
+        - 0.76
+      grip: -0.1
+    - clip: look
+      start: -1
+      yaw: 6
+      pitch: 20
+    emotions:
+    - at: 0
+      name: worried
+  lines:
+  - voice: child
+    text: అమ్మా… ప్లీజ్ అమ్మా! పాపం అమ్మా… ఉంచుకుందాం అమ్మా!
+    at: 0.2
+    character: anil_school
+    delivery: pleading
+  animals:
+  - kind: dog
+    at:
+    - 0.3
+    - 0.6
+    facing: -2
+    actions:
+    - clip: sit
+      start: -1
+    - clip: look
+      start: -1
+      yaw: -6
+      pitch: 26
+    - clip: wag
+      start: 3.4
+    young: true
+  technique: limited
+- id: s03c_eyes
+  description: Nobody can say no to this face.
+  duration: 2.4
+  environment: home_interior
+  lighting: home_evening
+  camera:
+    template: close_up
+    yaw: -4
+    dist: 0.85
+    height: 0.5
+    look: 0.29
+    lens: 52
+    push: 0.08
+    fstop: 0
+    orbit: 0
+  animals:
+  - kind: dog
+    at:
+    - 0
+    - 0.05
+    facing: -3
+    actions:
+    - clip: sit
+      start: -1
+    - clip: look
+      start: -1
+      yaw: 3
+      pitch: 30
+    young: true
+  technique: limited
+  sounds:
+  - prompt: small dog, one soft curious whine, close up, no music
+    duration: 1.5
+    level: -23
+    at: 0.5
+- id: s03d_melts
+  description: She holds out as long as she can. That is about three seconds.
+  duration: 5.4
+  environment: home_interior
+  lighting: home_evening
+  camera:
+    template: close_up
+    subject: mother
+    yaw: -14
+    dist: 1.7
+    height: 1.02
+    look: 1.04
+    lens: 56
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: mother
+    at:
+    - 0
+    - 0.62
+    facing: -6
+    actions:
+    - clip: look
+      start: -1
+      yaw: -6
+      pitch: -24
+    - clip: nod
+      start: 4.2
+      end: 5.2
+    emotions:
+    - at: 0
+      name: angry
+      weight: 0.7
+    - at: 2.4
+      name: neutral
+    - at: 3.2
+      name: happy
+  lines:
+  - voice: narrator
+    text: అమ్మని ఒప్పించడానికి… చాలా కష్టపడ్డా!
+    at: 0
+    delivery: warm, smiling
+  - voice: mother
+    text: సరేలే… ఉండనీ!
+    at: 3.2
+    character: mother
+    delivery: giving in, soft
+  technique: limited
+- id: s03e_tommy
+  description: He jumps. The puppy barks and spins its tail.
+  duration: 4.6
+  environment: home_interior
+  lighting: home_evening
+  camera:
+    template: medium
+    subject: anil_school
+    yaw: -6
+    dist: 2.3
+    height: 0.8
+    look: 0.7
+    lens: 34
+    shift: 0.22
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_school
+    at:
+    - -0.2
+    - 0.62
+    facing: 8
+    actions:
+    - clip: cheer
+      start: 0.1
+      end: 2.6
+    - clip: look
+      start: 2.8
+      yaw: 30
+      pitch: -26
+    emotions:
+    - at: 0
+      name: joy
+  lines:
+  - voice: narrator
+    text: అలా మా ఇంట్లోకి వచ్చాడు… మా టామీ!
+    at: 0
+  animals:
+  - kind: dog
+    at:
+    - 0.38
+    - 0.52
+    facing: -26
+    actions:
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 0
+      yaw: -10
+      pitch: 22
+    - clip: bark
+      start: 0.5
+      end: 1.0
+    - clip: bark
+      start: 1.5
+      end: 2.0
+    - clip: pant
+      start: 2.3
+    young: true
+  technique: limited
+  sounds:
+  - prompt: tiny puppy, two high happy yaps, no music
+    duration: 1.5
+    level: -23
+    at: 0.45
+  - prompt: happy dog panting softly, close up, no music
+    duration: 2.5
+    level: -23
+    at: 2.0
+- id: s04a_rats
+  description: Night. One rat crosses the floor. Then all of them.
+  duration: 6
+  environment: home_interior
+  lighting: home_evening
+  camera:
+    template: wide
+    yaw: -6
+    dist: 1.55
+    height: 0.4
+    look: 0.25
+    lens: 30
+    push: 0.05
+    fstop: 0
+    orbit: 0
+  lines:
+  - voice: narrator
+    text: కానీ మా ఇంట్లో ఇంకో పెద్ద సమస్య ఉండేది… ఎలుకలు! ఎటు చూసినా ఎలుకలే!
+    at: 0
+    delivery: amused
+  animals:
+  - kind: rat
+    at:
+    - -1.3
+    - 0.35
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.5
+      end: 2.6
+      to:
+      - 1.5
+      - 0.3
+    scale: 1.32
+  - kind: rat
+    at:
+    - 1.4
+    - 0.8
+    facing: 0
+    actions:
+    - clip: trot
+      start: 2.9
+      end: 4.9
+      to:
+      - -1.5
+      - 0.95
+    scale: 1.32
+  - kind: rat
+    at:
+    - -1.4
+    - 0.05
+    facing: 0
+    actions:
+    - clip: trot
+      start: 3.3
+      end: 5.2
+      to:
+      - 1.3
+      - -0.1
+    scale: 1.584
+  - kind: rat
+    at:
+    - 1.5
+    - 0.45
+    facing: 0
+    actions:
+    - clip: trot
+      start: 3.8
+      end: 5.9
+      to:
+      - -1.3
+      - 0.38
+    scale: 1.32
+  - kind: rat
+    at:
+    - -1.5
+    - 1.35
+    facing: 0
+    actions:
+    - clip: trot
+      start: 3.1
+      end: 5.6
+      to:
+      - 1.2
+      - 1.3
+    scale: 1.32
+  - kind: rat
+    at:
+    - 0.3
+    - 1.05
+    facing: -20
+    actions:
+    - clip: sit
+      start: -1
+    - clip: look
+      start: 3.4
+      yaw: 30
+    - clip: bark
+      start: 4.4
+      end: 4.9
+    scale: 0.9
+  technique: limited
+  sounds:
+  - prompt: quiet village night, soft crickets, no music
+    duration: 5
+    level: -33
+    at: 0
+    until: s04c_ayyo
+  - prompt: two rats squeaking and scurrying across a floor, cartoon comedy, no music
+    duration: 3
+    level: -23
+    at: 0.5
+  - prompt: many tiny animal feet running away fast on dry ground, squeaks, comedy, no music
+    duration: 3
+    level: -23
+    at: 3.0
+- id: s04b_laddu
+  description: A rat rolls a laddu past the sleeping guard dog. A second rat stops, looks at the dog, and tiptoes on.
+  duration: 4.6
+  environment: home_interior
+  lighting: home_evening
+  camera:
+    template: low_angle
+    yaw: 0
+    dist: 1.55
+    height: 0.17
+    look: 0.17
+    lens: 34
+    push: 0
+    fstop: 0
+    orbit: 0
+  props:
+  - kind: laddu
+    path:
+    - - -1.05
+      - -0.16
+      - 0.042
+    - - 1.15
+      - -0.16
+      - 0.042
+    start: 0.1
+    end: 3.4
+    turn:
+    - - 0.1
+      - 0
+      - 0
+      - 0
+    - - 3.4
+      - 0
+      - 1080
+      - 0
+  animals:
+  - kind: rat
+    at:
+    - -1.28
+    - -0.16
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.1
+      end: 3.4
+      to:
+      - 0.98
+      - -0.16
+  - kind: rat
+    at:
+    - -1.7
+    - -0.05
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.4
+      end: 2.4
+      to:
+      - -0.12
+      - -0.05
+    - clip: look
+      start: 2.7
+      yaw: 64
+      pitch: 14
+      end: 3.7
+    - clip: trot
+      start: 3.9
+      end: 5.4
+      to:
+      - 1.2
+      - -0.05
+    scale: 0.85
+  - kind: dog
+    at:
+    - 0.16
+    - 0.46
+    facing: 74
+    actions:
+    - clip: lie
+      start: -2
+    young: true
+    asleep: true
+  technique: limited
+  sounds:
+  - prompt: small ball rolling on a stone floor, tiny quick footsteps, comedy, no music
+    duration: 3
+    level: -23
+    at: 0.1
+- id: s04c_ayyo
+  description: One runs over her foot.
+  duration: 3
+  environment: home_interior
+  lighting: home_evening
+  camera:
+    template: medium
+    subject: mother
+    yaw: -10
+    dist: 2.7
+    height: 1.05
+    look: 0.8
+    lens: 32
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: mother
+    at:
+    - 0
+    - 0.75
+    facing: 8
+    actions:
+    - clip: recoil
+      start: 0.5
+    - clip: look
+      start: 0.3
+      pitch: -26
+      yaw: 8
+    emotions:
+    - at: 0
+      name: neutral
+    - at: 0.5
+      name: wonder
+    - at: 1.6
+      name: angry
+      weight: 0.7
+  lines:
+  - voice: mother
+    text: అబ్బబ్బా… ఈ ఎలుకలు!
+    at: 0.6
+    character: mother
+    delivery: startled, annoyed
+  animals:
+  - kind: rat
+    at:
+    - -1.2
+    - 0.35
+    facing: 0
+    actions:
+    - clip: trot
+      start: -0.1
+      end: 1.5
+      to:
+      - 1.3
+      - 0.42
+    scale: 1.32
+  - kind: rat
+    at:
+    - -1.4
+    - 0.2
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.5
+      end: 2.1
+      to:
+      - 1.3
+      - 0.15
+    scale: 1.518
+  technique: limited
+  sounds:
+  - prompt: two rats squeaking and scurrying across a floor, cartoon comedy, no music
+    duration: 3
+    level: -23
+    at: 0
+- id: s05a_mamma
+  description: An old neighbour sits by her door with a proud mother cat and a basket full of kittens. Amma comes up the lane.
+  duration: 6
+  environment: neighbour_tv
+  lighting: afternoon
+  camera:
+    template: wide
+    subject: neighbour_mamma
+    yaw: 10
+    dist: 4.2
+    height: 1.15
+    look: 0.8
+    lens: 30
+    shift: 0.46
+    push: 0.1
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: neighbour_mamma
+    at:
+    - -0.62
+    - -0.62
+    facing: 24
+    actions:
+    - clip: squat
+      start: -1
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.12
+        - 0.4
+        - 0.42
+      - - 1.5
+        - 0.16
+        - 0.42
+        - 0.38
+      - - 3
+        - 0.12
+        - 0.4
+        - 0.42
+      grip: 0.2
+    - clip: look
+      start: 1.6
+      yaw: 34
+      pitch: 14
+    emotions:
+    - at: 0
+      name: happy
+  - character: mother
+    at:
+    - 2.4
+    - -1.9
+    facing: -70
+    actions:
+    - clip: walk
+      start: -0.4
+      end: 3.0
+      to:
+      - 0.6
+      - -1.0
+      stride: 0.62
+    - clip: look
+      start: 3.0
+      yaw: 10
+      pitch: -24
+    emotions:
+    - at: 0
+      name: happy
+      weight: 0.5
+    - at: 3
+      name: joy
+      weight: 0.8
+  lines:
+  - voice: narrator
+    text: మా ఇంటి దగ్గర్లో ఒక మామ్మ ఉండేది. ఆవిడ పెద్ద పిల్లి… బోలెడు పిల్లల్ని పెట్టింది!
+    at: 0
+    delivery: warm
+  props:
+  - kind: basket
+    path:
+    - - -0.02
+      - -1.1
+      - 0
+    scale: 1.05
+  animals:
+  - kind: cat
+    at:
+    - -0.15
+    - -1.04
+    facing: 30
+    actions:
+    - clip: sit
+      start: -1
+    - clip: look
+      start: 0.5
+      yaw: -20
+      pitch: 14
+    young: true
+    height: 0.02
+    scale: 0.8
+  - kind: cat
+    at:
+    - 0.09999999999999999
+    - -1.02
+    facing: -30
+    actions:
+    - clip: sit
+      start: -1
+    - clip: bark
+      start: 1.2
+      end: 1.6
+    young: true
+    height: 0.02
+    scale: 0.85
+  - kind: cat
+    at:
+    - 0.0
+    - -1.2200000000000002
+    facing: 6
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 1.4
+      yaw: 24
+      pitch: 18
+    young: true
+    height: 0.02
+    scale: 0.78
+  - kind: cat
+    at:
+    - -1.05
+    - -1.18
+    facing: 18
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 1
+      yaw: 26
+      pitch: 4
+  set:
+    door: open
+  technique: full3d
+  sounds:
+  - prompt: small Indian village school playground, distant children playing, light breeze, birds, no music
+    duration: 6
+    level: -33
+    at: 0
+    until: s05c_pinky
+  - prompt: small kitten, one soft sweet meow, close up, no music
+    duration: 1.5
+    level: -23
+    at: 3.6
+- id: s05b_basket
+  description: Too many kittens, all looking up.
+  duration: 3
+  environment: neighbour_tv
+  lighting: afternoon
+  camera:
+    template: close_up
+    yaw: -8
+    dist: 1.85
+    height: 1.25
+    look: 0.05
+    lens: 40
+    push: 0.1
+    fstop: 0
+    orbit: 0
+  props:
+  - kind: basket
+    path:
+    - - 0
+      - -0.55
+      - 0
+    scale: 1.05
+  animals:
+  - kind: cat
+    at:
+    - -0.13
+    - -0.49000000000000005
+    facing: 30
+    actions:
+    - clip: sit
+      start: -1
+    - clip: look
+      start: 0.5
+      yaw: -20
+      pitch: 14
+    young: true
+    height: 0.02
+    scale: 0.8
+  - kind: cat
+    at:
+    - 0.12
+    - -0.47000000000000003
+    facing: -30
+    actions:
+    - clip: sit
+      start: -1
+    - clip: bark
+      start: 1.2
+      end: 1.6
+    young: true
+    height: 0.02
+    scale: 0.85
+  - kind: cat
+    at:
+    - 0.02
+    - -0.67
+    facing: 6
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 1.4
+      yaw: 24
+      pitch: 18
+    young: true
+    height: 0.02
+    scale: 0.78
+  - kind: cat
+    at:
+    - -0.42
+    - -0.62
+    facing: 24
+    actions:
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 0.6
+      yaw: 16
+      pitch: 10
+    young: true
+    scale: 0.8
+  - kind: cat
+    at:
+    - 0.5
+    - -0.42
+    facing: -30
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 0.8
+      yaw: -16
+      pitch: -10
+  set:
+    door: closed
+  technique: limited
+  sounds:
+  - prompt: a basket full of tiny kittens mewing together, sweet, no music
+    duration: 3
+    level: -23
+    at: 0
+- id: s05c_pinky
+  description: She lifts one of them up to her face.
+  duration: 6
+  environment: neighbour_tv
+  lighting: afternoon
+  camera:
+    template: medium
+    subject: mother
+    yaw: -8
+    dist: 2.1
+    height: 1.12
+    look: 0.96
+    lens: 40
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: mother
+    at:
+    - 0
+    - -0.8
+    facing: 4
+    actions:
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.075
+        - 0.27
+        - 0.86
+      - - 1.4
+        - 0.075
+        - 0.27
+        - 0.9
+      - - 3
+        - 0.075
+        - 0.27
+        - 0.86
+      grip: 0.35
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - -0.075
+        - 0.27
+        - 0.86
+      - - 1.4
+        - -0.075
+        - 0.27
+        - 0.9
+      - - 3
+        - -0.075
+        - 0.27
+        - 0.86
+      grip: 0.35
+    - clip: look
+      start: -1
+      pitch: -13
+    emotions:
+    - at: 0
+      name: happy
+    - at: 2.4
+      name: joy
+      weight: 0.8
+  lines:
+  - voice: narrator
+    text: అమ్మ వెళ్లి… అందులోంచి ఒక బుజ్జి పిల్లిని తెచ్చింది. దాని పేరు… పింకీ!
+    at: 0
+  animals:
+  - kind: cat
+    at:
+    - 0
+    - -1.1
+    facing: -6
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 2.6
+      yaw: 10
+      pitch: 14
+    - clip: bark
+      start: 4.2
+      end: 4.6
+    young: true
+    height: 0.8
+  set:
+    door: open
+  technique: limited
+  sounds:
+  - prompt: small kitten, one soft sweet meow, close up, no music
+    duration: 1.5
+    level: -23
+    at: 4.1
+- id: s06a_this
+  description: He looks at the kitten. He looks up at his mother. He measures it with two fingers.
+  duration: 4.4
+  environment: home_interior
+  lighting: home_evening
+  camera:
+    template: medium
+    subject: anil_home
+    yaw: 14
+    dist: 2.0
+    height: 0.66
+    look: 0.44
+    lens: 36
+    shift: 0.24
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_home
+    at:
+    - -0.22
+    - 0.7
+    facing: 26
+    actions:
+    - clip: squat
+      start: -1
+    - clip: reach
+      side: R
+      points:
+      - - 0.6
+        - -0.05
+        - 0.32
+        - 0.4
+      - - 1.2
+        - -0.05
+        - 0.32
+        - 0.46
+      - - 1.8
+        - -0.05
+        - 0.32
+        - 0.4
+      end: 3.8
+      blend: 0.4
+      grip: 0.6
+    - clip: look
+      start: -1
+      yaw: 8
+      pitch: -24
+      end: 1.8
+    - clip: look
+      start: 2.0
+      yaw: 26
+      pitch: 20
+    emotions:
+    - at: 0
+      name: curious
+    - at: 1.8
+      name: wonder
+      weight: 0.7
+  lines:
+  - voice: child
+    text: అమ్మా… ఇంత చిన్నదా? ఇది ఎలుకల్ని పడుతుందా?
+    at: 0.3
+    character: anil_home
+    delivery: surprised
+  animals:
+  - kind: cat
+    at:
+    - 0.24
+    - 0.34
+    facing: -20
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 0.8
+      yaw: -20
+      pitch: 24
+    young: true
+  technique: limited
+  sounds:
+  - prompt: small kitchen, wood fire crackling, pot simmering, faint morning birds, no music
+    duration: 5
+    level: -33
+    at: 0
+    until: s06a_this
+- id: s06b_face_off
+  description: Two big rats. One very small kitten. Silence.
+  duration: 4
+  environment: home_interior
+  lighting: home_evening
+  camera:
+    template: low_angle
+    yaw: 0
+    dist: 1.4
+    height: 0.15
+    look: 0.2
+    lens: 36
+    push: 0.1
+    fstop: 0
+    orbit: 0
+  animals:
+  - kind: rat
+    at:
+    - -0.24
+    - 0.02
+    facing: 58
+    actions:
+    - clip: sit
+      start: -1
+    - clip: look
+      start: 1.0
+      yaw: 10
+      pitch: 4
+    scale: 1.6
+  - kind: rat
+    at:
+    - -0.36
+    - 0.34
+    facing: 44
+    actions:
+    - clip: sit
+      start: -1
+    - clip: bark
+      start: 1.4
+      end: 2.0
+    scale: 1.5
+  - kind: cat
+    at:
+    - 0.24
+    - -0.02
+    facing: -62
+    actions:
+    - clip: sit
+      start: -1
+      end: 3.2
+    - clip: look
+      start: 0.5
+      yaw: 6
+      pitch: -2
+    - clip: bark
+      start: 2.6
+      end: 3.0
+    young: true
+  technique: limited
+  sounds:
+  - prompt: quiet village night, soft crickets, no music
+    duration: 5
+    level: -33
+    at: 0
+    until: s06d_chase
+  - prompt: small kitten, one brave little hiss and growl, no music
+    duration: 1.5
+    level: -23
+    at: 2.5
+- id: s06c_eyes
+  description: The kitten's eyes.
+  duration: 1.6
+  environment: home_interior
+  lighting: home_evening
+  camera:
+    template: extreme_close_up
+    yaw: 0
+    dist: 0.62
+    height: 0.19
+    look: 0.185
+    lens: 54
+    push: 0.05
+    fstop: 0
+    orbit: 0
+  animals:
+  - kind: cat
+    at:
+    - 0
+    - 0.05
+    facing: 0
+    actions:
+    - clip: look
+      start: -1
+      pitch: -6
+    young: true
+  technique: limited
+- id: s06d_chase
+  description: The whole floor empties from right to left, and after it comes one small kitten.
+  duration: 4
+  environment: home_interior
+  lighting: home_evening
+  camera:
+    template: wide
+    yaw: 8
+    dist: 1.6
+    height: 0.38
+    look: 0.25
+    lens: 30
+    push: 0
+    fstop: 0
+    orbit: 0
+  lines:
+  - voice: narrator
+    text: అంతే!
+    at: 0
+    delivery: amused
+  animals:
+  - kind: rat
+    at:
+    - 0.9
+    - 0.3
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.1
+      end: 1.7
+      to:
+      - -1.7
+      - 0.4
+    scale: 1.32
+  - kind: rat
+    at:
+    - 1.2
+    - 0.62
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.15
+      end: 1.9
+      to:
+      - -1.7
+      - 0.7
+    scale: 1.584
+  - kind: rat
+    at:
+    - 1.35
+    - 0.1
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.3
+      end: 2.1
+      to:
+      - -1.7
+      - 0.15
+    scale: 1.32
+  - kind: rat
+    at:
+    - 1.6
+    - 0.85
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.4
+      end: 2.3
+      to:
+      - -1.7
+      - 0.95
+    scale: 1.4520000000000002
+  - kind: rat
+    at:
+    - 1.7
+    - 0.42
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.6
+      end: 2.5
+      to:
+      - -1.7
+      - 0.48
+    scale: 1.32
+  - kind: cat
+    at:
+    - 2.3
+    - 0.4
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.9
+      end: 3.1
+      to:
+      - -1.7
+      - 0.45
+    young: true
+  technique: limited
+  sounds:
+  - prompt: many tiny animal feet running away fast on dry ground, squeaks, comedy, no music
+    duration: 3
+    level: -23
+    at: 0.1
+- id: s06e_away
+  description: Every rat of the house is leaving the village.
+  duration: 4.8
+  environment: village_road
+  lighting: sunrise
+  camera:
+    template: low_angle
+    yaw: -6
+    dist: 1.5
+    height: 0.2
+    look: 0.34
+    lens: 28
+    push: 0
+    shift: 0
+    fstop: 0
+    orbit: 0
+  lines:
+  - voice: narrator
+    text: ఆ తర్వాత… ఒక్క ఎలుకని కూడా వదల్లేదు!
+    at: 0
+  animals:
+  - kind: rat
+    at:
+    - -0.15
+    - 3.6
+    facing: 0
+    actions:
+    - clip: trot
+      start: -0.2
+      end: 3.4
+      to:
+      - -0.55
+      - -2.6
+    scale: 1.32
+  - kind: rat
+    at:
+    - 0.25
+    - 4.0
+    facing: 0
+    actions:
+    - clip: trot
+      start: -0.2
+      end: 3.6
+      to:
+      - 0.45
+      - -2.6
+    scale: 1.584
+  - kind: rat
+    at:
+    - -0.45
+    - 4.4
+    facing: 0
+    actions:
+    - clip: trot
+      start: -0.1
+      end: 3.8
+      to:
+      - -0.95
+      - -2.6
+    scale: 1.32
+  - kind: rat
+    at:
+    - 0.55
+    - 4.8
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0
+      end: 4.1
+      to:
+      - 0.95
+      - -2.6
+    scale: 1.4520000000000002
+  - kind: rat
+    at:
+    - 0.0
+    - 5.2
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.1
+      end: 4.3
+      to:
+      - 0.05
+      - -2.6
+    scale: 1.32
+  - kind: cat
+    at:
+    - 0.1
+    - 7.0
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.2
+      end: 5.0
+      to:
+      - 0.05
+      - -0.9
+    young: true
+  technique: full3d
+  sounds:
+  - prompt: evening in Indian village fields, birds going home, a distant cow bell, light breeze, no music
+    duration: 6
+    level: -33
+    at: 0
+    until: s06e_away
+  - prompt: many tiny animal feet running away fast on dry ground, squeaks, comedy, no music
+    duration: 3
+    level: -23
+    at: 0
+  - prompt: small kitten, one soft sweet meow, close up, no music
+    duration: 1.5
+    level: -23
+    at: 3.3
+- id: s06f_proud
+  description: A clean floor. The hunter licks her lips. Behind her, two people with open mouths.
+  duration: 3
+  environment: home_interior
+  lighting: home_morning
+  camera:
+    template: low_angle
+    subject: anil_home
+    yaw: 4
+    dist: 2.7
+    height: 0.22
+    look: 0.46
+    lens: 30
+    shift: 0.05
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_home
+    at:
+    - -0.34
+    - 1.05
+    facing: 12
+    actions:
+    - clip: look
+      start: -1
+      yaw: 12
+      pitch: -24
+    emotions:
+    - at: 0
+      name: wonder
+    - at: 1.4
+      name: joy
+  - character: mother
+    at:
+    - 0.3
+    - 1.45
+    facing: -14
+    actions:
+    - clip: look
+      start: -1
+      yaw: -10
+      pitch: -30
+    emotions:
+    - at: 0
+      name: wonder
+      weight: 0.8
+    - at: 1.5
+      name: joy
+      weight: 0.8
+  animals:
+  - kind: cat
+    at:
+    - 0.02
+    - 0.12
+    facing: 0
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: -1
+    - clip: bark
+      start: 1.2
+      end: 1.6
+    young: true
+  technique: limited
+  sounds:
+  - prompt: small kitchen, wood fire crackling, pot simmering, faint morning birds, no music
+    duration: 5
+    level: -33
+    at: 0
+    until: s07a_meet
+  - prompt: small kitten, one soft sweet meow, close up, no music
+    duration: 1.5
+    level: -23
+    at: 1.1
+- id: s07a_meet
+  description: Tommy meets Pinky. Nose to nose.
+  duration: 3.4
+  environment: home_interior
+  lighting: home_morning
+  camera:
+    template: low_angle
+    yaw: 0
+    dist: 1.55
+    height: 0.24
+    look: 0.24
+    lens: 36
+    push: 0.06
+    fstop: 0
+    orbit: 0
+  animals:
+  - kind: dog
+    at:
+    - -0.26
+    - 0.12
+    facing: 76
+    actions:
+    - clip: look
+      start: 0.4
+      yaw: 6
+      pitch: -14
+    - clip: wag
+      start: 1.2
+    young: true
+  - kind: cat
+    at:
+    - 0.22
+    - 0.06
+    facing: -78
+    actions:
+    - clip: sit
+      start: -1
+    - clip: look
+      start: 0.6
+      yaw: 4
+      pitch: 18
+    - clip: bark
+      start: 1.5
+      end: 1.9
+    young: true
+  technique: limited
+  sounds:
+  - prompt: small kitten, one soft sweet meow, close up, no music
+    duration: 1.5
+    level: -23
+    at: 1.4
+- id: s07b_life
+  description: Later. All three have grown a little. They watch the evening together.
+  duration: 8
+  environment: village_road
+  lighting: sunset
+  camera:
+    template: medium
+    subject: anil_home
+    yaw: -4
+    dist: 2.6
+    height: 0.74
+    look: 0.5
+    lens: 34
+    shift: 0.02
+    push: 0.16
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_home
+    at:
+    - 0
+    - 2.2
+    facing: 6
+    actions:
+    - clip: floor_sit
+      start: -1
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.36
+        - 0.12
+        - 0.44
+      - - 1.6
+        - 0.4
+        - 0.04
+        - 0.42
+      - - 3.2
+        - 0.36
+        - 0.12
+        - 0.44
+      - - 4.8
+        - 0.4
+        - 0.04
+        - 0.42
+      - - 6.4
+        - 0.36
+        - 0.12
+        - 0.44
+      - - 8
+        - 0.4
+        - 0.04
+        - 0.42
+      grip: 0.2
+    - clip: look
+      start: 0.4
+      yaw: 30
+      pitch: -6
+      end: 3.0
+    - clip: look
+      start: 3.4
+      yaw: -24
+      pitch: -20
+      end: 5.8
+    emotions:
+    - at: 0
+      name: happy
+    - at: 5.6
+      name: joy
+      weight: 0.8
+  lines:
+  - voice: narrator
+    text: ఒకటి నా వెనకాలే వచ్చింది… ఇంకోటి ఎలుకల కోసం వచ్చింది. కానీ ఈ ఇద్దరూ… నా ప్రాణం అయిపోయారు.
+    at: 0
+    delivery: emotional, softly
+  animals:
+  - kind: dog
+    at:
+    - 0.5
+    - 2.28
+    facing: -12
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: -1
+    - clip: pant
+      start: 1.5
+    - clip: look
+      start: 0.6
+      yaw: -28
+      pitch: 10
+      end: 3.2
+  - kind: cat
+    at:
+    - -0.46
+    - 1.98
+    facing: 14
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 3.6
+      yaw: 24
+      pitch: 16
+      end: 5.8
+  technique: limited
+  sounds:
+  - prompt: evening in Indian village fields, birds going home, a distant cow bell, light breeze, no music
+    duration: 6
+    level: -33
+    at: 0
+    until: s07b_life
+  - prompt: happy dog panting softly, close up, no music
+    duration: 2.5
+    level: -23
+    at: 1.6
+- id: s08a_plan
+  description: Three boys, a dog and a cat creep up to a garden wall. Behind it, trees heavy with guavas.
+  duration: 5.6
+  environment: guava_garden
+  lighting: afternoon
+  camera:
+    template: establishing
+    subject: anil_class1
+    anchor_time: 5
+    yaw: -10
+    dist: 4.7
+    height: 1.25
+    look: 1.15
+    lens: 28
+    push: 0.1
+    crane: 0.2
+    shift: 0.1
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_class1
+    at:
+    - -0.45
+    - -2.3
+    facing: 180
+    actions:
+    - clip: walk
+      start: -0.3
+      end: 3.4
+      to:
+      - 0
+      - -0.52
+      stride: 0.55
+    - clip: look
+      start: 3.4
+      yaw: 20
+    emotions:
+    - at: 0
+      name: curious
+  - character: friend_tall
+    at:
+    - 0.3
+    - -2.5
+    facing: 180
+    actions:
+    - clip: walk
+      start: -0.2
+      end: 3.7
+      to:
+      - 0.62
+      - -0.55
+      stride: 0.6
+    - clip: look
+      start: 3.6
+      yaw: -20
+    emotions:
+    - at: 0
+      name: curious
+  - character: friend_small
+    at:
+    - -1.05
+    - -2.3
+    facing: 180
+    actions:
+    - clip: walk
+      start: -0.2
+      end: 3.7
+      to:
+      - -0.62
+      - -0.55
+      stride: 0.5
+    emotions:
+    - at: 0
+      name: worried
+      weight: 0.6
+  lines:
+  - voice: narrator
+    text: ఇక ఒకరోజు… నేను, నా ఫ్రెండ్స్ కలిసి… పక్కనే ఉన్న తోటలో జామకాయలు దొంగతనం చేయడానికి బయల్దేరాం!
+    at: 0
+    delivery: mischievous, playful
+  animals:
+  - kind: dog
+    at:
+    - 0.95
+    - -3.4
+    facing: 180
+    actions:
+    - clip: trot
+      start: 0
+      end: 3.5
+      to:
+      - 1.02
+      - -1.15
+    - clip: sit
+      start: 3.7
+  technique: full3d
+  sounds:
+  - prompt: small Indian village school playground, distant children playing, light breeze, birds, no music
+    duration: 6
+    level: -33
+    at: 0
+    until: s08d_end
+  - prompt: happy dog panting softly, close up, no music
+    duration: 2.5
+    level: -23
+    at: 2.8
+- id: s08b_peek
+  description: 'From inside the garden: three pairs of eyes rise over the wall.'
+  duration: 5
+  environment: guava_garden
+  lighting: afternoon
+  camera:
+    template: medium
+    subject: anil_class1
+    yaw: 180
+    dist: 2.3
+    height: 1.08
+    look: 0.98
+    lens: 34
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_class1
+    at:
+    - 0
+    - -0.36
+    facing: 180
+    actions:
+    - clip: squat
+      start: -1
+      end: 0.9
+    - clip: reach
+      side: L
+      points:
+      - - 0.9
+        - 0.15
+        - 0.3
+        - 0.8
+      grip: 0.9
+    - clip: reach
+      side: R
+      points:
+      - - 0.9
+        - -0.15
+        - 0.3
+        - 0.8
+      grip: 0.9
+    - clip: look
+      start: 2.8
+      yaw: -26
+    emotions:
+    - at: 0
+      name: curious
+    - at: 3
+      name: happy
+  - character: friend_tall
+    at:
+    - 0.45
+    - -0.44
+    facing: -176
+    actions:
+    - clip: squat
+      start: -1
+      end: 1.3
+    - clip: look
+      start: 1.8
+      yaw: 24
+    emotions:
+    - at: 0
+      name: curious
+  - character: friend_small
+    at:
+    - -0.44
+    - -0.36
+    facing: 176
+    actions:
+    - clip: squat
+      start: -1
+      end: 1.6
+    - clip: look
+      start: 1.9
+      yaw: -22
+    emotions:
+    - at: 0
+      name: worried
+      weight: 0.7
+  lines:
+  - voice: friend_small
+    text: అరేయ్… ఎవరూ లేరు కదా?
+    at: 1.4
+    character: friend_small
+    delivery: whispering
+  - voice: child
+    text: ష్ష్! నెమ్మదిగా రా!
+    at: 3.0
+    character: anil_class1
+    delivery: whispering
+  technique: limited
+- id: s08c_reach
+  description: His hand stretches up to one perfect guava.
+  duration: 4.2
+  environment: guava_garden
+  lighting: afternoon
+  camera:
+    template: low_angle
+    subject: anil_class1
+    yaw: -24
+    dist: 2.2
+    height: 0.4
+    look: 1.02
+    lens: 32
+    shift: 0.1
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_class1
+    at:
+    - -0.55
+    - 4.25
+    facing: 14
+    actions:
+    - clip: tiptoe
+      start: 0.6
+    - clip: reach
+      side: L
+      points:
+      - - 0.4
+        - 0.2
+        - 0.2
+        - 0.95
+      - - 1.6
+        - 0.22
+        - 0.2
+        - 1.38
+      - - 4.5
+        - 0.22
+        - 0.2
+        - 1.4
+      blend: 0.6
+      grip: 0.4
+    - clip: look
+      start: 0.4
+      yaw: 14
+      pitch: 13
+    emotions:
+    - at: 0
+      name: curious
+    - at: 1.6
+      name: joy
+      weight: 0.8
+  lines:
+  - voice: narrator
+    text: మరి ఆ రోజు… జామ తోటలో ఏం జరిగింది?
+    at: 0
+    delivery: mischievous, playful
+  props:
+  - kind: guava
+    scale: 1.5
+    path:
+    - - -0.3
+      - 3.98
+      - 1.47
+  technique: limited
+- id: s08d_end
+  description: They tiptoe off between the trees. The question stays on the screen.
+  duration: 4.6
+  environment: guava_garden
+  lighting: afternoon
+  camera:
+    template: wide
+    subject: anil_class1
+    anchor_time: 0
+    yaw: 0
+    dist: 3.7
+    height: 0.95
+    look: 1.4
+    lens: 26
+    push: 0.05
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_class1
+    at:
+    - -0.1
+    - 0.9
+    facing: 180
+    actions:
+    - clip: walk
+      start: -0.3
+      end: 5.4
+      to:
+      - -0.9
+      - 4.4
+      stride: 0.42
+    emotions:
+    - at: 0
+      name: happy
+  - character: friend_tall
+    at:
+    - 0.65
+    - 0.8
+    facing: 180
+    actions:
+    - clip: walk
+      start: -0.3
+      end: 5.4
+      to:
+      - 0.1
+      - 4.2
+      stride: 0.48
+    emotions:
+    - at: 0
+      name: happy
+  - character: friend_small
+    at:
+    - -0.85
+    - 0.6
+    facing: 180
+    actions:
+    - clip: walk
+      start: -0.3
+      end: 5.4
+      to:
+      - -1.6
+      - 3.8
+      stride: 0.4
+    emotions:
+    - at: 0
+      name: worried
+      weight: 0.6
+  lines:
+  - voice: narrator
+    text: తర్వాతి భాగంలో… నాతో కలిసి రండి.
+    at: 0.1
+  end_card:
+    question: జామ తోటలో ఏం జరిగింది?
+    youtube: తర్వాతి కథ కోసం సబ్‌స్క్రైబ్ చేసుకోండి.
+    instagram: తర్వాతి కథ కోసం ఫాలో అవ్వండి.
+    at: 0.5
+  transition: fade_out
+  technique: full3d
+  sounds:
+  - prompt: light wind in dry leaves, very quiet, no music
+    duration: 4
+    level: -33
+    at: 0
+    until: s08d_end

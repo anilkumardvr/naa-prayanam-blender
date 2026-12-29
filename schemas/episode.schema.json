@@ -651,7 +651,10 @@
             "marble_blue",
             "marble_red",
             "marble_amber",
-            "ladle"
+            "ladle",
+            "laddu",
+            "guava",
+            "basket"
           ]
         },
         "path": {
@@ -911,7 +914,7 @@
         },
         "animals": {
           "type": "array",
-          "maxItems": 2,
+          "maxItems": 9,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -923,7 +926,8 @@
               "kind": {
                 "enum": [
                   "dog",
-                  "cat"
+                  "cat",
+                  "rat"
                 ]
               },
               "at": {
@@ -1008,6 +1012,14 @@
                     }
                   }
                 }
+              },
+              "young": {
+                "type": "boolean"
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 1.6
               }
             }
           }

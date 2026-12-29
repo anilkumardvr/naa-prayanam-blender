@@ -196,6 +196,13 @@ def _blanket():
 MARBLES = {"marble_green": "#0f7a3c", "marble_blue": "#143fa8", "marble_red": "#b3160f", "marble_amber": "#d07a08"}
 
 
+def guava():
+    skin = painted("NP_Guava", "#a9c24a", dark="#6f9430", light="#e4e48a", scale=14, amount=0.7, rim=0.2, gloss=0.12, bump=(120, 0.35, 0.0015))
+    body = G.lathe([(0, -0.036), (0.012, -0.040), (0.026, -0.034), (0.037, -0.014), (0.036, 0.006), (0.026, 0.028), (0.013, 0.042), (0, 0.045)], 18)
+    crown = G.lathe([(0.004, -0.036), (0.013, -0.046), (0.010, -0.038)], 9)
+    return [(body, skin), (crown, painted("NP_GuavaCrown", "#5e4a2c", scale=30, rim=0.1))]
+
+
 def make(kind):
     """[(mesh, material)] with the origin where a hand holds it or where it rests on the ground."""
     if kind == "bat":
@@ -213,6 +220,14 @@ def make(kind):
         return _badam()
     if kind == "blanket":
         return _blanket()
+    if kind == "laddu":
+        return [(_ball_mesh(0.042), painted("NP_Laddu", "#d9962e", dark="#a8641c", light="#f4c560", scale=70, amount=0.9, rim=0.2, bump=(260, 0.7, 0.003)))]
+    if kind == "guava":
+        return guava()
+    if kind == "basket":
+        cane = painted("NP_Basket", "#b98a4c", dark="#7c5628", light="#dcb878", scale=30, stretch=(1, 1, 5), amount=0.9, rim=0.15, bump=(70, 0.9, 0.006))
+        ring = [G.tube([(r * math.cos(a), r * math.sin(a), z) for a in [i * math.tau / 40 for i in range(41)]], 0.013, 7) for r, z in ((0.335, 0.200), (0.265, 0.012), (0.300, 0.105))]
+        return [(G.join([G.lathe([(0, 0.012), (0.255, 0.012), (0.330, 0.200), (0.315, 0.200), (0.245, 0.030), (0, 0.030)], 40), *ring]), cane)]
     if kind in MARBLES:
         return [(_ball_mesh(0.0125), painted(f"NP_{kind}", MARBLES[kind], scale=90, stretch=(1, 0.3, 1), amount=0.45, gloss=0.12, rim=0.20, glow=0.10, rough=0.10, haze=False))]
     raise ValueError(f"unknown prop '{kind}'")
