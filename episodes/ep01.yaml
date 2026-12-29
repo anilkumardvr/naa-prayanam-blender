@@ -251,9 +251,10 @@ shots:
     at: 0
   title_card:
     text: నా ప్రయాణం
-    subtitle: ఆంధ్రప్రదేశ్, 2004
-    at: 2.4
-    y: 0.2
+    above: ఆంధ్రప్రదేశ్, 2004
+    subtitle: Episode 01 — నా చిన్ననాటి ప్రపంచం
+    at: 1.9
+    y: 0.23
   technique: environment
 - id: s02a_morning
   description: Morning sun through the door. Mother already at the hearth; the boy trots in behind her.
@@ -1097,7 +1098,7 @@ shots:
   technique: full3d
 - id: s05a_guard
   description: He taps the bat, looks round an imaginary field, nods to nobody.
-  duration: 2.8
+  duration: 2.4
   environment: school_yard
   lighting: afternoon
   camera:
@@ -1540,9 +1541,9 @@ shots:
       side: R
       points:
       - - 0.35
-        - -0.1
-        - 0.42
-        - 0.98
+        - -0.36
+        - 0.24
+        - 0.74
       blend: 0.3
       grip: -0.1
     - clip: look
@@ -1633,7 +1634,7 @@ shots:
   technique: limited
 - id: s05h_leaves
   description: Silence. He walks out of the frame with the bat. Nobody moves but their eyes.
-  duration: 3.6
+  duration: 3.1
   environment: school_yard
   lighting: afternoon
   camera:
@@ -2101,18 +2102,18 @@ shots:
       side: R
       points:
       - - 0.8
+        - -0.3
         - 0.1
-        - 0.3
-        - 0.98
+        - 0.9
       - - 1.2
-        - 0.08
-        - 0.36
-        - 1.0
+        - -0.36
+        - 0.12
+        - 0.92
       - - 1.6
+        - -0.3
         - 0.1
-        - 0.3
-        - 0.98
-      end: 3.6
+        - 0.9
+      end: 4.2
       blend: 0.5
       grip: 0.2
     - clip: look
@@ -3311,7 +3312,7 @@ shots:
   technique: limited
 - id: s10c_end
   description: He takes the first step. The question stays on the screen.
-  duration: 5
+  duration: 4.6
   environment: school_gate
   lighting: cloudy
   camera:

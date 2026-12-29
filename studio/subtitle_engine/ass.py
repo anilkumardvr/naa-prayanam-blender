@@ -77,7 +77,7 @@ def titles(ep):
         t = s.get("title_card")
         if t:
             a = (f0 - 1) / fps
-            out.append((t["text"], t.get("subtitle", ""), a + t.get("at", 0.3), a + n / fps, t.get("y", 0.26)))
+            out.append((t["text"], t.get("subtitle", ""), a + t.get("at", 0.3), a + n / fps, t.get("y", 0.26), t.get("above", "")))
     return out
 
 
@@ -131,7 +131,7 @@ Format: Layer, Start, End, Style, Text
     return cs
 
 
-def _card(text, sub, a, b, y):
+def _card(text, sub, a, b, y, above=""):
     """Fade in softly while settling to full size."""
     py = int(H * y)
     out = f"Dialogue: 1,{_ts(a)},{_ts(b)},Title,{{\\an5\\pos({W // 2},{py})\\fad(650,0)\\blur3\\fscx90\\fscy90\\t(0,1100,0.6,\\blur0.6\\fscx100\\fscy100)}}{_safe(text)}\n"

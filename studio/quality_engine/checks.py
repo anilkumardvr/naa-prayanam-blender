@@ -66,11 +66,14 @@ def video_checks(video, ep=None, expect_audio=True):
 def subtitle_checks(cues, dur):
     from ..subtitle_engine.ass import overflow
 
+    from ..subtitle_engine import paint
+
+    letters = _r("telugu_lettering", PASS if paint.joined() else FAIL, "" if paint.joined() else "joined letters fall apart on this machine")
     if not cues:
-        return [_r("subtitles", WARN, "no speech, so no subtitles")]
+        return [letters, _r("subtitles", WARN, "no speech, so no subtitles")]
     bad = overflow(cues)
     late = [c[0] for c in cues if c[2] > dur + 0.2]
-    return [_r("subtitle_overflow", FAIL if bad else PASS, "; ".join(bad)), _r("subtitle_timing", FAIL if late else PASS, "; ".join(late))]
+    return [letters, _r("subtitle_overflow", FAIL if bad else PASS, "; ".join(bad)), _r("subtitle_timing", FAIL if late else PASS, "; ".join(late))]
 
 
 def shot_variety(ep):

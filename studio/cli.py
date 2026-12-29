@@ -154,17 +154,20 @@ def run(a):
         from .render_engine.encode import assemble, thumbnail
         from .subtitle_engine import ass
 
-        subs = None
+        words = None
         cards, ends = ass.titles(ep), ass.end_cards(ep, a.platform)
         if cards or ends or (plan and plan["lines"]):
-            subs = out / "subtitles.ass"
-            cs = ass.write(plan, subs, cards, ends)
+            from .subtitle_engine import paint
+
+            cs = ass.write(plan, out / "subtitles.ass", cards, ends)
             if cs:
                 ass.write_srt(cs, out / "subtitles.srt")
+            words = out / "words"
+            paint.track(words, sum(n for *_, n in loader.timeline(ep)) / ep["video"]["fps"], ep["video"]["fps"], cs, cards, ends)
         wav = out / "mix.wav"
         if has_audio and not wav.exists():
             _say("note: audio has not been generated, so this video is silent")
-        v = assemble(ep, out / "frames", out / ("final.mp4" if a.platform == "youtube" or not ends else f"final_{a.platform}.mp4"), wav if wav.exists() else None, subs, label=a.label)
+        v = assemble(ep, out / "frames", out / ("final.mp4" if a.platform == "youtube" or not ends else f"final_{a.platform}.mp4"), wav if wav.exists() else None, words, label=a.label)
         thumbnail(v, a.thumb_at if a.thumb_at is not None else sum(s["duration"] for s in ep["shots"]) * 0.6, out / "thumbnail.jpg")
         _say(str(v))
         return 0

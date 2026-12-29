@@ -838,6 +838,10 @@
               "type": "number",
               "minimum": 0.08,
               "maximum": 0.85
+            },
+            "above": {
+              "type": "string",
+              "maxLength": 60
             }
           }
         },
