@@ -10,7 +10,7 @@ on:
       generate_audio: {description: Spend ElevenLabs credits for audio that is not cached, type: boolean, default: false}
       audio_only: {description: "Stop after the audio, to check timing first", type: boolean, default: false}
 permissions: {contents: read}
-concurrency: {group: "render-episode-${{ inputs.episode }}", cancel-in-progress: false}
+concurrency: {group: "episode-${{ inputs.episode }}", cancel-in-progress: false}
 env:
   NP_PUBLIC_CI: "1"
   NP_PRIVATE_DIR: /tmp/np-private
