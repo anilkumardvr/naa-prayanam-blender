@@ -1,6 +1,6 @@
 {
   "episode": "ep01",
-  "ok": true,
+  "ok": false,
   "checks": [
     {
       "check": "aspect_ratio",
@@ -15,12 +15,12 @@
     {
       "check": "duration",
       "status": "pass",
-      "detail": "179.58s, storyboard 179.58s"
+      "detail": "174.25s, storyboard 174.25s"
     },
     {
       "check": "episode_length",
       "status": "pass",
-      "detail": "180s, target 60-180s"
+      "detail": "174s, target 60-180s"
     },
     {
       "check": "black_frames",
@@ -34,28 +34,8 @@
     },
     {
       "check": "audio_present",
-      "status": "pass",
-      "detail": ""
-    },
-    {
-      "check": "audio_video_length",
-      "status": "pass",
-      "detail": "audio 179.58s, video 179.58s"
-    },
-    {
-      "check": "audio_clipping",
-      "status": "pass",
-      "detail": "true peak -2.13 dBTP"
-    },
-    {
-      "check": "loudness",
-      "status": "pass",
-      "detail": "-14.06 LUFS"
-    },
-    {
-      "check": "long_silence",
-      "status": "pass",
-      "detail": ""
+      "status": "fail",
+      "detail": "no audio track"
     },
     {
       "check": "repeated_shots_in_a_row",
@@ -79,8 +59,8 @@
     },
     {
       "check": "animation_pops",
-      "status": "pass",
-      "detail": ""
+      "status": "fail",
+      "detail": "s10c_guard@1.96s"
     },
     {
       "check": "feet_through_ground",
@@ -90,7 +70,7 @@
     {
       "check": "cliffhanger",
       "status": "pass",
-      "detail": "అక్కడ నా జీవితం ఎలా మారింది?"
+      "detail": "ఈ ఇద్దరూ మా ఇంటికి ఎలా వచ్చారు?"
     },
     {
       "check": "end_screen",
@@ -100,7 +80,7 @@
     {
       "check": "three_minute_limit",
       "status": "pass",
-      "detail": "179.6s of 180s"
+      "detail": "174.2s of 180s"
     },
     {
       "check": "consent",
@@ -113,14 +93,9 @@
       "detail": ""
     },
     {
-      "check": "subtitle_overflow",
-      "status": "pass",
-      "detail": ""
-    },
-    {
-      "check": "subtitle_timing",
-      "status": "pass",
-      "detail": ""
+      "check": "subtitles",
+      "status": "warn",
+      "detail": "no speech, so no subtitles"
     },
     {
       "check": "duplicate_story",
