@@ -1,4 +1,4 @@
-# Episode 2, horror revision. The words are the owner's approved script, unchanged; [tags] are directions for the voice.
+# Episode 2, horror revision. Cut to three minutes on the owner's wish (30 Dec 2026): whole lines were left out, the rest are his approved words, unchanged; [tags] are directions for the voice.
 # The first cut stays untouched in ep02.yaml. Barks follow the recording: its onsets are 0.02, 0.70, 1.42, 1.84 and 2.32 s.
 schema_version: 1
 id: ep02b
@@ -11,8 +11,9 @@ takeaway:
   te: నా కోసం ఎదురుచూసే… రెండు ప్రాణాలు ఉండేవి.
 cliffhanger:
   question:
-    te: అసలు ఆ రోజు నేను అక్కడ ఏం చూశాను?
-  leads_to: what he met near a banyan tree beside the railway tracks
+    te: ఆ మర్రిచెట్టు వెనక ఉన్నది ఎవరు?
+  answers: "ఈ ఇద్దరూ మా ఇంటికి ఎలా వచ్చారు? Tommy in s02 and s03, Pinky in s05"
+  leads_to: Episode 3, what he met near a banyan tree beside the railway tracks
 source:
   kind: personal_memory
   memory_ref: owner, final script given in chat on 29 Dec 2026
@@ -46,19 +47,19 @@ music:
   duration: 38
   level: -25
   from: s03d_eyes
-  to: s03f_friend
+  to: s03e_melts
   fade: 1.0
 - prompt: 'Original instrumental. Funny tiptoe sneaking music for a cartoon: pizzicato double bass and strings, soft bassoon, light finger snaps, little pauses, playful Indian flavour. No vocals.'
   duration: 30
   level: -24
   from: s04a_rats
-  to: s05d_proud
+  to: s05c_pinky
   fade: 0.8
 - prompt: 'Original instrumental. Gentle nostalgic Indian childhood memory: soft bamboo flute melody, warm nylon guitar and light piano, slow, tender, hopeful, lots of space. No vocals, no drums.'
   duration: 38
   level: -23
   from: s06a_meet
-  to: s06h_still
+  to: s06f_two
   fade: 1.6
 - prompt: 'Original instrumental. Very quiet horror film underscore: low sustained cello drone, distant bowed metal, slow breathing pulses, lots of empty space, unresolved. No vocals, no drums, no melody.'
   duration: 24
@@ -218,7 +219,7 @@ shots:
   lines: [{voice: narrator, text: అక్కడ... ఎవరూ లేరు., at: 0.4, delivery: whispers}]
 - id: s01g_dark
   description: The empty dark itself, coming slowly nearer.
-  duration: 4.5
+  duration: 4.4
   environment: village_lane
   lighting: midnight
   camera:
@@ -256,7 +257,7 @@ shots:
     y: 0.42
 - id: s02a_two
   description: Morning, years ago. A big dog and a small cat in the sun before the house.
-  duration: 5.8
+  duration: 5.1
   environment: village_lane
   lighting: sunrise
   camera:
@@ -282,7 +283,7 @@ shots:
   sounds: [{prompt: 'evening in Indian village fields, birds going home, a distant cow bell, light breeze, no music', duration: 6, level: -34, at: 0, until: s02f_run}]
 - id: s02b_road
   description: A boy walks home from school. By the roadside, something very small is sitting.
-  duration: 7.2
+  duration: 5.7
   environment: village_road
   lighting: sunset
   camera:
@@ -325,7 +326,7 @@ shots:
   lines: [{voice: narrator, text: అది నన్ను చూసింది. నేను దాన్ని చూశాను., at: 0.1, delivery: softly}]
 - id: s02d_him
   description: The boy looks down. The smile arrives by itself.
-  duration: 2.3
+  duration: 1.5
   environment: village_road
   lighting: sunset
   camera:
@@ -345,33 +346,9 @@ shots:
     facing: 0
     actions: [{clip: look, start: -1, pitch: -18}]
     emotions: [{at: 0, name: wonder, weight: 0.6}, {at: 0.9, name: happy}]
-- id: s02e_pick
-  description: He goes down on his haunches and closes both hands round it.
-  duration: 2.0
-  environment: village_road
-  lighting: sunset
-  camera:
-    template: medium
-    fstop: 0
-    orbit: 0
-    subject: anil_school
-    yaw: 24
-    dist: 1.9
-    height: 0.6
-    look: 0.42
-    lens: 38
-    push: 0.06
-  actors:
-  - character: anil_school
-    at: [0, 1]
-    facing: 0
-    actions: [{clip: squat, start: -1}, {clip: look, start: -1, pitch: -22}, {clip: reach, side: L, points: [[0.2, 0.14, 0.3, 0.3], [1.2, 0.075, 0.27, 0.24], [2.4, 0.075, 0.27, 0.26]], grip: 0.3}, {clip: reach, side: R, points: [
-          [0.2, -0.14, 0.3, 0.3], [1.2, -0.075, 0.27, 0.24], [2.4, -0.075, 0.27, 0.26]], grip: 0.3}]
-    emotions: [{at: 0, name: joy, weight: 0.8}]
-  animals: [{kind: dog, at: [0, 0.66], facing: 8, actions: [{clip: sit, start: -1}, {clip: wag, start: -1}, {clip: look, start: -1, pitch: 22}], young: true}]
 - id: s02f_run
   description: He hurries home with the puppy in his arms.
-  duration: 3.0
+  duration: 2.6
   environment: village_road
   lighting: sunset
   camera:
@@ -402,7 +379,7 @@ shots:
   sounds: [{prompt: 'tiny puppy, two high happy yaps, no music', duration: 1.5, level: -24, at: 0.9}]
 - id: s03a_who
   description: She turns from the hearth. A boy, and behind the boy a tail.
-  duration: 4.6
+  duration: 3.6
   environment: home_interior
   lighting: home_lamp
   camera:
@@ -434,7 +411,7 @@ shots:
   lines: [{voice: mother, character: mother, text: 'ఏంట్రా ఇది? ముందు దాన్ని బయట వదిలేసి రా!', at: 0.4, delivery: angry}]
 - id: s03b_please
   description: He kneels with folded hands. The puppy sits up beside him with exactly the same face.
-  duration: 7.0
+  duration: 6.0
   environment: home_interior
   lighting: home_lamp
   camera:
@@ -460,7 +437,7 @@ shots:
   lines: [{voice: child, character: anil_school, text: అమ్మా... ప్లీజ్ అమ్మా! అన్నీ నేనే చూసుకుంటాను. నీకు ఏ పనీ చెప్పను!, at: 0.1, delivery: pleading}]
 - id: s03c_stern
   description: Amma, close. She means it. The corner of her mouth does not quite.
-  duration: 4.8
+  duration: 3.2
   environment: home_interior
   lighting: home_lamp
   camera:
@@ -482,7 +459,7 @@ shots:
   lines: [{voice: mother, character: mother, text: ముందు నీ పనులు నువ్వు చేసుకోవడం నేర్చుకోరా!, at: 0.15, delivery: annoyed}]
 - id: s03d_eyes
   description: Nobody can say no to this face.
-  duration: 3.0
+  duration: 3.15
   environment: home_interior
   lighting: home_lamp
   camera:
@@ -506,7 +483,7 @@ shots:
   lines: [{voice: narrator, text: బతిమాలాను... బతిమాలాను... చివరికి అమ్మ ఒప్పుకుంది., at: 0.1, delivery: chuckles}]
 - id: s03e_melts
   description: She holds out as long as she can. Then she smiles.
-  duration: 3.0
+  duration: 2.7
   environment: home_interior
   lighting: home_lamp
   camera:
@@ -525,40 +502,9 @@ shots:
     facing: -6
     actions: [{clip: look, start: -1, yaw: -6, pitch: -20, end: 1.2}, {clip: look, start: 1.2, yaw: -4, pitch: -5}, {clip: nod, start: 2.1, end: 2.8, amount: 0.5}]
     emotions: [{at: 0, name: angry, weight: 0.5}, {at: 0.6, name: neutral}, {at: 1.2, name: joy, weight: 0.75}]
-- id: s03f_friend
-  description: He jumps. The puppy barks and spins its tail.
-  duration: 5.0
-  environment: home_interior
-  lighting: home_lamp
-  camera:
-    template: medium
-    subject: anil_school
-    yaw: -6
-    dist: 2.3
-    height: 0.8
-    look: 0.7
-    lens: 34
-    shift: 0.22
-    fstop: 0
-    orbit: 0
-  actors:
-  - character: anil_school
-    at: [-0.2, 0.62]
-    facing: 8
-    actions: [{clip: cheer, start: 0.1, end: 2.6}, {clip: look, start: 2.8, yaw: 30, pitch: -26}]
-    emotions: [{at: 0, name: joy}]
-  animals:
-  - kind: dog
-    at: [0.38, 0.52]
-    facing: -26
-    actions: [{clip: wag, start: -1}, {clip: look, start: 0, yaw: -10, pitch: 22}, {clip: bark, start: 0.5, end: 1.0}, {clip: bark, start: 1.5, end: 2.0}, {clip: pant, start: 2.3}]
-    young: true
-  technique: limited
-  sounds: [{prompt: 'tiny puppy, two high happy yaps, no music', duration: 1.5, level: -23, at: 0.45}, {prompt: 'happy dog panting softly, close up, no music', duration: 2.5, level: -23, at: 2.0}]
-  lines: [{voice: narrator, text: అలా మా ఇంటికి ఒక కొత్త స్నేహితుడు వచ్చాడు., at: 0.2, delivery: warmly}]
 - id: s04a_rats
   description: Night. One rat crosses the floor. Then all of them.
-  duration: 6.4
+  duration: 5.7
   environment: home_interior
   lighting: home_lamp
   camera:
@@ -581,68 +527,9 @@ shots:
   sounds: [{prompt: 'quiet village night, soft crickets, no music', duration: 5, level: -33, at: 0}, {prompt: 'two rats squeaking and scurrying across a floor, cartoon comedy, no music', duration: 3, level: -23, at: 0.5},
     {prompt: 'many tiny animal feet running away fast on dry ground, squeaks, comedy, no music', duration: 3, level: -23, at: 3.0}]
   lines: [{voice: narrator, text: అప్పట్లో మా ఇంట్లో పగలు రాజ్యం మాది... రాత్రి రాజ్యం ఎలుకలది!, at: 0.2, delivery: playfully}]
-- id: s04b_laddu
-  description: A rat rolls a laddu past the sleeping guard dog. A second rat stops, looks at the dog, and tiptoes on.
-  duration: 3.6
-  environment: home_interior
-  lighting: home_lamp
-  camera:
-    template: low_angle
-    yaw: 0
-    dist: 1.55
-    height: 0.17
-    look: 0.17
-    lens: 34
-    push: 0
-    fstop: 0
-    orbit: 0
-  props: [{kind: laddu, path: [[-1.05, -0.16, 0.042], [1.15, -0.16, 0.042]], start: 0.1, end: 3.4, turn: [[0.1, 0, 0, 0], [3.4, 0, 1080, 0]]}]
-  animals:
-  - kind: rat
-    at: [-1.28, -0.16]
-    facing: 0
-    actions: [{clip: trot, start: 0.1, end: 3.4, to: [0.98, -0.16]}]
-  - kind: rat
-    at: [-1.7, -0.05]
-    facing: 0
-    actions: [{clip: trot, start: 0.4, end: 2.4, to: [-0.12, -0.05]}, {clip: look, start: 2.7, yaw: 64, pitch: 14, end: 3.7}, {clip: trot, start: 3.9, end: 5.4, to: [1.2, -0.05]}]
-    scale: 0.85
-  - kind: dog
-    at: [0.16, 0.46]
-    facing: 74
-    actions: [{clip: lie, start: -2}]
-    young: true
-    asleep: true
-  technique: limited
-  sounds: [{prompt: 'small ball rolling on a stone floor, tiny quick footsteps, comedy, no music', duration: 3, level: -23, at: 0.1}]
-- id: s04c_ayyo
-  description: One runs over her foot.
-  duration: 2.6
-  environment: home_interior
-  lighting: home_lamp
-  camera:
-    template: medium
-    subject: mother
-    yaw: -10
-    dist: 2.7
-    height: 1.05
-    look: 0.8
-    lens: 32
-    fstop: 0
-    orbit: 0
-  actors:
-  - character: mother
-    at: [0, 0.75]
-    facing: 8
-    actions: [{clip: recoil, start: 0.5}, {clip: look, start: 0.3, pitch: -26, yaw: 8}]
-    emotions: [{at: 0, name: neutral}, {at: 0.5, name: wonder}, {at: 1.6, name: angry, weight: 0.7}]
-  animals: [{kind: rat, at: [-1.2, 0.35], facing: 0, actions: [{clip: trot, start: -0.1, end: 1.5, to: [1.3, 0.42]}], scale: 1.32}, {kind: rat, at: [-1.4, 0.2], facing: 0, actions: [{clip: trot, start: 0.5, end: 2.1, to: [
-            1.3, 0.15]}], scale: 1.518}]
-  technique: limited
-  sounds: [{prompt: 'two rats squeaking and scurrying across a floor, cartoon comedy, no music', duration: 3, level: -23, at: 0}]
 - id: s05a_mamma
   description: An old neighbour sits by her door with a proud mother cat and a basket full of kittens. Amma comes up the lane.
-  duration: 5.4
+  duration: 5.0
   environment: neighbour_tv
   lighting: afternoon
   camera:
@@ -703,7 +590,7 @@ shots:
   lines: [{voice: narrator, text: 'అదే సమయంలో పక్కింటి అమ్మమ్మ వాళ్ల పిల్లి పిల్లల్ని పెట్టింది. అందులో ఒకదాన్ని ఇంటికి తెచ్చింది... ఎవరో తెలుసా?', at: 0.2, delivery: playfully}]
 - id: s05b_basket
   description: Too many kittens, all looking up.
-  duration: 2.8
+  duration: 2.6
   environment: neighbour_tv
   lighting: afternoon
   camera:
@@ -755,7 +642,7 @@ shots:
   sounds: [{prompt: 'a basket full of tiny kittens mewing together, sweet, no music', duration: 3, level: -23, at: 0}]
 - id: s05c_pinky
   description: She lifts one of them up to her face.
-  duration: 5.4
+  duration: 3.8
   environment: neighbour_tv
   lighting: afternoon
   camera:
@@ -774,53 +661,22 @@ shots:
     facing: 4
     actions: [{clip: reach, side: L, points: [[-1, 0.075, 0.27, 0.86], [1.4, 0.075, 0.27, 0.9], [3, 0.075, 0.27, 0.86]], grip: 0.35}, {clip: reach, side: R, points: [[-1, -0.075, 0.27, 0.86], [1.4, -0.075, 0.27, 0.9], [3,
             -0.075, 0.27, 0.86]], grip: 0.35}, {clip: look, start: -1, pitch: -13}]
-    emotions: [{at: 0, name: happy}, {at: 2.4, name: joy, weight: 0.8}]
+    emotions: [{at: 0, name: happy}, {at: 0.5, name: joy, weight: 0.8}]
   animals:
   - kind: cat
     at: [0, -1.1]
     facing: -6
-    actions: [{clip: sit, start: -1}, {clip: wag, start: -1}, {clip: look, start: 2.6, yaw: 10, pitch: 14}, {clip: bark, start: 4.2, end: 4.6}]
+    actions: [{clip: sit, start: -1}, {clip: wag, start: -1}, {clip: look, start: 2.6, yaw: 10, pitch: 14}, {clip: bark, start: 3.1, end: 3.5}]
     young: true
     height: 0.8
   set:
     door: open
   technique: limited
-  sounds: [{prompt: 'small kitten, one soft sweet meow, close up, no music', duration: 1.5, level: -23, at: 4.1}]
-  lines: [{voice: narrator, text: కుక్కపిల్లని వద్దన్న మా అమ్మే!, at: 2.4, delivery: chuckles}]
-- id: s05d_proud
-  description: A clean floor. The hunter licks her lips. Behind her, two people with open mouths.
-  duration: 2.4
-  environment: home_interior
-  lighting: home_morning
-  camera:
-    template: low_angle
-    subject: anil_home
-    yaw: 4
-    dist: 2.7
-    height: 0.22
-    look: 0.46
-    lens: 30
-    shift: 0.05
-    fstop: 0
-    orbit: 0
-  actors:
-  - character: anil_home
-    at: [-0.34, 1.05]
-    facing: 12
-    actions: [{clip: look, start: -1, yaw: 12, pitch: -24}]
-    emotions: [{at: 0, name: wonder}, {at: 1.4, name: joy}]
-  - character: mother
-    at: [0.3, 1.45]
-    facing: -14
-    actions: [{clip: look, start: -1, yaw: -10, pitch: -30}]
-    emotions: [{at: 0, name: wonder, weight: 0.8}, {at: 1.5, name: joy, weight: 0.8}]
-  animals: [{kind: cat, at: [0.02, 0.12], facing: 0, actions: [{clip: sit, start: -1}, {clip: wag, start: -1}, {clip: bark, start: 1.2, end: 1.6}], young: true}]
-  technique: limited
-  sounds: [{prompt: 'small kitchen, wood fire crackling, pot simmering, faint morning birds, no music', duration: 5, level: -33, at: 0}, {prompt: 'small kitten, one soft sweet meow, close up, no music', duration: 1.5, level: -23,
-      at: 1.1}]
+  sounds: [{prompt: 'small kitten, one soft sweet meow, close up, no music', duration: 1.5, level: -23, at: 3.0}]
+  lines: [{voice: narrator, text: కుక్కపిల్లని వద్దన్న మా అమ్మే!, at: 0.5, delivery: chuckles}]
 - id: s06a_meet
   description: Tommy meets Pinky. Nose to nose.
-  duration: 3.6
+  duration: 5.1
   environment: home_interior
   lighting: home_morning
   camera:
@@ -847,67 +703,9 @@ shots:
   technique: limited
   sounds: [{prompt: 'small kitten, one soft sweet meow, close up, no music', duration: 1.5, level: -23, at: 1.4}]
   lines: [{voice: narrator, text: కుక్క నాకు తోడుగా వచ్చింది. పిల్లి ఎలుకల పని పట్టడానికి వచ్చింది., at: 0.2, delivery: warmly}]
-- id: s06b_chase
-  description: The whole floor empties from right to left, and after it comes one small kitten.
-  duration: 3.6
-  environment: home_interior
-  lighting: home_lamp
-  camera:
-    template: wide
-    yaw: 8
-    dist: 1.8
-    height: 0.4
-    look: 0.27
-    lens: 30
-    push: 0
-    fstop: 0
-    orbit: 0
-  animals: [{kind: rat, at: [0.35, 0.3], facing: 0, actions: [{clip: trot, start: -0.1, end: 1.6, to: [-1.5, 0.36]}], scale: 1.32}, {kind: rat, at: [0.65, 0.62], facing: 0, actions: [{clip: trot, start: 0, end: 1.9, to: [
-            -1.5, 0.7]}], scale: 1.584}, {kind: rat, at: [0.9, 0.1], facing: 0, actions: [{clip: trot, start: 0.1, end: 2.1, to: [-1.5, 0.12]}], scale: 1.32}, {kind: rat, at: [1.1, 0.85], facing: 0, actions: [{clip: trot,
-          start: 0.2, end: 2.4, to: [-1.5, 0.92]}], scale: 1.4520000000000002}, {kind: rat, at: [1.2, 0.42], facing: 0, actions: [{clip: trot, start: 0.4, end: 2.6, to: [-1.5, 0.48]}], scale: 1.32}, {kind: cat, at: [1.75,
-        0.28], facing: 0, actions: [{clip: trot, start: 0.7, end: 3.3, to: [-1.4, 0.32]}], young: true}]
-  technique: limited
-  sounds: [{prompt: 'many tiny animal feet running away fast on dry ground, squeaks, comedy, no music', duration: 3, level: -23, at: 0.1}]
-- id: s06c_family
-  description: Asleep in one heap by the wall, the kitten against the dog.
-  duration: 5.2
-  environment: home_interior
-  lighting: home_lamp
-  camera:
-    template: medium
-    fstop: 0
-    orbit: 0
-    yaw: -10
-    dist: 1.35
-    height: 0.6
-    look: 0.16
-    lens: 36
-    push: 0.1
-  animals: [{kind: dog, at: [0.08, 0.5], facing: 62, actions: [{clip: lie, start: -2}], asleep: true}, {kind: cat, at: [-0.1, 0.2], facing: 70, actions: [{clip: lie, start: -2}], asleep: true}]
-  lines: [{voice: narrator, text: కానీ కొన్నాళ్లకే... రెండూ మా కుటుంబం అయిపోయాయి., at: 0.3, delivery: warmly}]
-- id: s06d_wait
-  description: Evening. Tommy waits in the lane. Pinky waits by the step. Both ears turn at the same moment.
-  duration: 4.6
-  environment: village_lane
-  lighting: sunset
-  camera:
-    template: wide
-    fstop: 0
-    orbit: 0
-    yaw: -14
-    dist: 3.1
-    height: 0.55
-    look: 0.45
-    shift: -0.2
-    lens: 32
-    push: 0.08
-  animals: [{kind: dog, at: [0.12, 0], facing: 12, actions: [{clip: sit, start: -1, end: 3.0}, {clip: look, start: 1.4, yaw: 26, pitch: 6}, {clip: wag, start: 1.7}]}, {kind: cat, at: [-0.62, 0.55], facing: 26, actions: [{
-          clip: sit, start: -1}, {clip: look, start: 1.7, yaw: 20, pitch: 8}, {clip: wag, start: -1}]}]
-  lines: [{voice: narrator, text: స్కూల్ నుంచి రాగానే బ్యాగ్ ఒక మూల... నేను వాటి దగ్గర., at: 0.2, delivery: warmly}]
-  sounds: [{prompt: 'evening in Indian village fields, birds going home, a distant cow bell, light breeze, no music', duration: 6, level: -34, at: 0, until: s06h_still}]
 - id: s06e_home
   description: He is back from school. The bag is still on his back when Tommy reaches him and Pinky comes to his legs.
-  duration: 4.2
+  duration: 2.9
   environment: village_lane
   lighting: sunset
   camera:
@@ -942,7 +740,7 @@ shots:
   lines: [{voice: narrator, text: నా దగ్గర ఖరీదైన బొమ్మలు లేవు., at: 0.2, delivery: softly}]
 - id: s06f_two
   description: Evening gold. He sits between them, one hand on Tommy, Pinky leaning on his knee.
-  duration: 5.0
+  duration: 4.7
   environment: village_lane
   lighting: sunset
   camera:
@@ -974,28 +772,9 @@ shots:
     facing: 22
     actions: [{clip: sit, start: -1}, {clip: look, start: 2.0, yaw: 26, pitch: 20}]
   lines: [{voice: narrator, text: కానీ నా కోసం ఎదురుచూసే... రెండు ప్రాణాలు ఉండేవి., at: 0.3, delivery: softly}]
-- id: s06h_still
-  description: Nobody speaks. The three of them face the last of the sun.
-  duration: 3.2
-  environment: village_lane
-  lighting: sunset
-  camera:
-    template: wide
-    fstop: 0
-    orbit: 0
-    subject: anil_home
-    yaw: 176
-    dist: 2.7
-    height: 0.62
-    look: 0.62
-    lens: 34
-    push: -0.1
-  actors: [{character: anil_home, at: [0, 1.6], facing: 180, actions: [{clip: floor_sit, start: -1}], emotions: [{at: 0, name: happy}]}]
-  animals: [{kind: dog, at: [-0.46, 1.6], facing: 174, actions: [{clip: sit, start: -1}, {clip: wag, start: -1}, {clip: look, start: 0.8, yaw: -24, pitch: 10}]}, {kind: cat, at: [0.42, 1.72], facing: -174, actions: [{clip: sit,
-          start: -1}, {clip: wag, start: -1}]}]
 - id: s07a_circle
   description: Afternoon under the trees. A woman sits still, and the village sits round her.
-  duration: 6.4
+  duration: 6.1
   environment: village_road
   lighting: afternoon
   camera:
@@ -1014,97 +793,9 @@ shots:
       emotions: [{at: 0, name: neutral}]}, {character: neighbour_mamma, at: [-0.15, 1.75], facing: 176, actions: [{clip: floor_sit, start: -1}], emotions: [{at: 0, name: neutral}]}]
   lines: [{voice: narrator, text: మా ఊరిలో ఒకావిడ ఉండేది. తనలోకి... దేవత వస్తుందని చెప్పేది., at: 0.3, delivery: mysteriously}]
   sounds: [{prompt: 'light wind in dry leaves, very quiet, no music', duration: 4, level: -33, at: 0, until: s07e_watch}]
-- id: s07b_sway
-  description: She looks past everyone, this way and that, as if she were listening.
-  duration: 2.8
-  environment: village_road
-  lighting: afternoon
-  camera:
-    template: close_up
-    fstop: 0
-    orbit: 0
-    subject: village_woman
-    yaw: 10
-    dist: 1.7
-    height: 0.72
-    look: 0.62
-    lens: 52
-    push: 0.14
-  actors:
-  - character: village_woman
-    at: [0, 3.25]
-    facing: 0
-    actions: [{clip: floor_sit, start: -1}, {clip: look, start: 0.1, yaw: 16, pitch: 10, end: 1.3}, {clip: look, start: 1.5, yaw: -16, pitch: 8}]
-    emotions: [{at: 0, name: thinking, weight: 0.5}]
-- id: s07c_gifts
-  description: A man tells his trouble with his whole face. Fruit and sweets are put before her.
-  duration: 6.6
-  environment: village_road
-  lighting: afternoon
-  camera:
-    template: medium
-    fstop: 0
-    orbit: 0
-    subject: village_woman
-    yaw: -30
-    dist: 3.0
-    height: 0.95
-    look: 0.48
-    shift: 0.22
-    lens: 34
-    push: 0.08
-  actors:
-  - character: village_woman
-    at: [0, 3.25]
-    facing: 0
-    actions: [{clip: floor_sit, start: -1}, {clip: look, start: 1, yaw: 12, pitch: -14}]
-    emotions: [{at: 0, name: neutral}]
-  - character: villager_man
-    at: [0.55, 2.45]
-    facing: 164
-    actions: [{clip: squat, start: -1}, {clip: reach, side: R, points: [[0, -0.1, 0.36, 0.5], [1.2, -0.05, 0.46, 0.42], [4, -0.05, 0.46, 0.42]], grip: 0.3}, {clip: reach, side: L, points: [[0, 0.1, 0.36, 0.5], [1.2, 0.1, 0.46,
-            0.42], [4, 0.1, 0.46, 0.42]], grip: 0.3}]
-    emotions: [{at: 0, name: worried, weight: 0.7}]
-  lines: [{voice: narrator, text: 'జనం ఆమె ముందు కష్టాలు చెప్పుకునేవాళ్లు. డబ్బులు, కానుకలు ఇచ్చేవాళ్లు.', at: 0.2, delivery: mysteriously}]
-  props: [{kind: basket, path: [[-0.28, 2.62, 0]], scale: 0.7}, {kind: guava, path: [[-0.36000000000000004, 2.65, 0.12]], scale: 1.3}, {kind: guava, path: [[-0.21000000000000002, 2.67, 0.12]], scale: 1.3}, {kind: guava, path: [
-        [-0.28, 2.5500000000000003, 0.12]], scale: 1.3}, {kind: guava, path: [[-0.27, 2.65, 0.19]], scale: 1.3}, {kind: plate, path: [[0.22, 2.6, 0.01]]}, {kind: laddu, path: [[0.16999999999999998, 2.62, 0.05]]}, {kind: laddu,
-      path: [[0.27, 2.63, 0.05]]}, {kind: laddu, path: [[0.22, 2.5500000000000003, 0.05]]}]
-- id: s07d_hands
-  description: One after another, hands come together.
-  duration: 3.2
-  environment: village_road
-  lighting: afternoon
-  camera:
-    template: medium
-    fstop: 0
-    orbit: 0
-    subject: villager_woman
-    yaw: -12
-    dist: 2.2
-    height: 0.8
-    look: 0.55
-    lens: 38
-    push: 0.08
-  actors:
-  - character: villager_woman
-    at: [0.02, 2.3]
-    facing: 4
-    actions: [{clip: floor_sit, start: -1}, {clip: look, start: -1, pitch: -10}, {clip: reach, side: L, points: [[0.4, 0.03, 0.28, 0.62]], grip: -0.1}, {clip: reach, side: R, points: [[0.4, -0.03, 0.28, 0.62]], grip: -0.1}]
-    emotions: [{at: 0, name: worried, weight: 0.5}]
-  - character: neighbour_mamma
-    at: [-0.75, 2.5]
-    facing: 14
-    actions: [{clip: floor_sit, start: -1}, {clip: reach, side: L, points: [[0.9, 0.03, 0.28, 0.62]], grip: -0.1}, {clip: reach, side: R, points: [[0.9, -0.03, 0.28, 0.62]], grip: -0.1}]
-    emotions: [{at: 0, name: happy, weight: 0.4}]
-  - character: villager_man
-    at: [0.8, 2.6]
-    facing: -14
-    actions: [{clip: floor_sit, start: -1}, {clip: reach, side: L, points: [[1.3, 0.03, 0.32, 0.72]], grip: -0.1}, {clip: reach, side: R, points: [[1.3, -0.03, 0.32, 0.72]], grip: -0.1}]
-    emotions: [{at: 0, name: neutral}]
-  lines: [{voice: narrator, text: అందరూ చేతులు జోడించేవాళ్లు..., at: 0.2, delivery: mysteriously}]
 - id: s07e_watch
   description: Far behind them stands one boy who has not folded his hands. One eyebrow is higher than the other.
-  duration: 5.4
+  duration: 4.8
   environment: village_road
   lighting: afternoon
   camera:
@@ -1125,52 +816,9 @@ shots:
     actions: [{clip: think, start: 1.4}, {clip: look, start: 0.2, yaw: -20, pitch: -3}]
     emotions: [{at: 0, name: neutral}, {at: 1.2, name: thinking}]
   lines: [{voice: narrator, text: 'నేను మాత్రం మనసులో ఒకటే అడిగేవాడిని... ఇది నిజమేనా?', at: 0.2, delivery: skeptical}]
-- id: s07f_tales
-  description: Evening. An old neighbour tells a ghost story with both hands. One small listener is not impressed.
-  duration: 7.5
-  environment: village_lane
-  lighting: sunset
-  camera:
-    template: medium
-    fstop: 0
-    orbit: 0
-    subject: anil_home
-    yaw: -10
-    dist: 2.9
-    height: 0.8
-    look: 0.5
-    lens: 34
-    shift: -0.35
-    push: 0.12
-  actors:
-  - character: anil_home
-    at: [0.1, 1.5]
-    facing: -22
-    actions: [{clip: floor_sit, start: -1}, {clip: look, start: 0.3, yaw: -28, pitch: 2}, {clip: nod, start: 6.4, end: 7.6, amount: 0.4}]
-    emotions: [{at: 0, name: neutral}, {at: 2.5, name: thinking, weight: 0.7}, {at: 6.0, name: happy, weight: 0.5}]
-  - character: neighbour_mamma
-    at: [-0.85, 1.35]
-    facing: 44
-    actions:
-    - clip: floor_sit
-      start: -1
-    - clip: look
-      start: 0
-      yaw: 20
-    - clip: reach
-      side: L
-      points: [[0, 0.2, 0.34, 0.7], [1.1, 0.34, 0.3, 0.92], [2.2, 0.16, 0.36, 0.68], [3.4, 0.36, 0.26, 0.95], [4.6, 0.2, 0.34, 0.7], [6, 0.32, 0.3, 0.9], [8.6, 0.18, 0.34, 0.68]]
-      grip: -0.4
-    - clip: reach
-      side: R
-      points: [[0, -0.2, 0.34, 0.68], [1.3, -0.34, 0.3, 0.9], [2.4, -0.16, 0.36, 0.66], [3.6, -0.36, 0.26, 0.93], [5, -0.2, 0.34, 0.68], [8.6, -0.18, 0.34, 0.66]]
-      grip: -0.4
-    emotions: [{at: 0, name: wonder, weight: 0.8}, {at: 4, name: worried, weight: 0.6}]
-  lines: [{voice: narrator, text: 'దెయ్యాలు, భూతాల కథలు విన్నా అంతే. ఎవరో చెప్పారని గుడ్డిగా నమ్మడం నాకు అలవాటు లేదు.', at: 0.2, delivery: skeptical}]
-  sounds: [{prompt: 'evening in Indian village fields, birds going home, a distant cow bell, light breeze, no music', duration: 6, level: -34, at: 0, until: s07g_day}]
 - id: s07g_day
   description: He gets up and dusts his hands, sure of himself.
-  duration: 3.2
+  duration: 2.6
   environment: village_lane
   lighting: sunset
   camera:
@@ -1188,7 +836,7 @@ shots:
   lines: [{voice: narrator, text: అవన్నీ కథలే అనుకునేవాడిని., at: 0.1, delivery: skeptical}]
 - id: s07h_night
   description: The same place, the same boy, and in one blink it is midnight.
-  duration: 2.8
+  duration: 2.4
   environment: village_lane
   lighting: midnight
   camera:
@@ -1207,7 +855,7 @@ shots:
   sounds: [{prompt: 'one deep cinematic bass impact with a long dark tail, horror film, no music', duration: 2, level: -18, at: 0}, {prompt: 'quiet village night, soft crickets, no music', duration: 5, level: -36, at: 0, until: s07h_night}]
 - id: s08a_sleep
   description: The whole house is asleep. Only the blanket moves, up and down.
-  duration: 3.8
+  duration: 2.7
   environment: home_interior
   lighting: home_night
   camera:
@@ -1256,7 +904,7 @@ shots:
   props: [{kind: blanket, path: [[-1.25, 1.46, 0.47]]}]
 - id: s08c_open
   description: It does not stop. The eyes open.
-  duration: 3.2
+  duration: 2.9
   environment: home_interior
   lighting: home_night
   camera:
@@ -1282,7 +930,7 @@ shots:
   props: [{kind: blanket, path: [[-1.25, 1.46, 0.47]]}]
 - id: s08d_flee
   description: Pinky, by the lantern, goes flat. Then she is gone.
-  duration: 4.6
+  duration: 4.7
   environment: home_interior
   lighting: home_night
   camera:
@@ -1303,32 +951,9 @@ shots:
     actions: [{clip: look, start: -1, yaw: -20, pitch: 10}, {clip: fear, start: 0.7}, {clip: dash, start: 2.6, end: 3.5, to: [2.0, -0.3]}]
   lines: [{voice: narrator, text: 'ఇంతలో... [gasps] మా పిల్లి భయంతో ఒక్కసారిగా పారిపోయింది!', at: 0.1, delivery: nervous}]
   sounds: [{prompt: 'small kitten, one brave little hiss and growl, no music', duration: 1.5, level: -23, at: 1.2}]
-- id: s08e_why
-  description: He sits on the edge of the cot, wide awake.
-  duration: 4.8
-  environment: home_interior
-  lighting: home_night
-  camera:
-    template: medium
-    fstop: 0
-    orbit: 0
-    subject: anil_home
-    yaw: 18
-    dist: 2.0
-    height: 0.95
-    look: 0.78
-    lens: 38
-    push: 0.12
-  actors:
-  - character: anil_home
-    at: [-0.72, 1.15]
-    facing: 40
-    actions: [{clip: sit, start: -1, seat: 0.4}, {clip: look, start: 0.4, yaw: 24, pitch: -6, end: 2.0}, {clip: look, start: 2.2, yaw: -20, pitch: 2}]
-    emotions: [{at: 0, name: worried, weight: 0.7}, {at: 2.2, name: curious}]
-  lines: [{voice: narrator, text: 'కుక్క మొరిగిందంటే సరే... మరి పిల్లికి ఏమైంది?', at: 0.2, delivery: curious}]
 - id: s08f_steps
   description: Bare feet on the cement, one careful step after another.
-  duration: 2.6
+  duration: 2.5
   environment: home_interior
   lighting: home_night
   camera:
@@ -1354,7 +979,7 @@ shots:
   sounds: [{prompt: 'bare feet of a child walking very slowly on a stone floor at night, close up, no music', duration: 3, level: -28, at: 0}]
 - id: s08g_door
   description: Outside. He comes down from the lantern light into the blue.
-  duration: 3.2
+  duration: 2.3
   environment: village_lane
   lighting: midnight
   camera:
@@ -1376,31 +1001,6 @@ shots:
     actions: [{clip: walk, start: -0.2, end: 3.0, to: [-0.75, 1.35], stride: 0.36}, {clip: look, start: 0.5, yaw: 22}]
     emotions: [{at: 0, name: worried}]
   sounds: [{prompt: 'old wooden house door creaking open slowly at night, no music', duration: 2, level: -24, at: 0}]
-- id: s09a_wide
-  description: The whole night, and in it one small boy.
-  duration: 3.4
-  environment: village_lane
-  lighting: midnight
-  camera:
-    template: establishing
-    fstop: 0
-    orbit: 0
-    subject: anil_home
-    yaw: -16
-    dist: 5.6
-    height: 2.5
-    look: 1.3
-    lens: 28
-    push: 0.06
-    crane: -0.4
-  actors:
-  - character: anil_home
-    at: [-0.7, 1.3]
-    facing: 20
-    actions: [{clip: look, start: 0.5, yaw: -24, end: 1.7}, {clip: look, start: 2.0, yaw: 24}]
-    emotions: [{at: 0, name: worried}]
-  lines: [{voice: narrator, text: చుట్టూ... చీకటి., at: 0.6, delivery: whispers}]
-  sounds: [{prompt: 'quiet village night, soft crickets, no music', duration: 5, level: -36, at: 0, until: s09h_still}]
 - id: s09b_fixed
   description: Tommy does not turn to him. Rigid, growling, fixed on one place. Pinky cowers behind.
   duration: 4.8
@@ -1448,7 +1048,7 @@ shots:
   lines: [{voice: narrator, text: నేనూ... అటే చూశాను., at: 0.2, delivery: slowly}]
 - id: s09d_nothing
   description: Over his shoulder, past Tommy. The lane, the moon, and nobody.
-  duration: 3.4
+  duration: 3.2
   environment: village_lane
   lighting: midnight
   camera:
@@ -1466,49 +1066,9 @@ shots:
   actors: [{character: anil_home, at: [-0.35, 0.2], facing: 180, emotions: [{at: 0, name: worried}]}]
   animals: [{kind: dog, at: [0.32, 1.75], facing: 176, actions: [{clip: alert, start: -1}, {clip: growl, start: -1}]}]
   lines: [{voice: narrator, text: ఏమీ లేదు., at: 1.5, delivery: whispers}]
-- id: s09e_again
-  description: He looks again, the other way. Only the eyes dare to move.
-  duration: 2.4
-  environment: village_lane
-  lighting: midnight
-  camera:
-    template: extreme_close_up
-    fstop: 0
-    orbit: 0
-    subject: anil_home
-    yaw: -10
-    dist: 1.15
-    height: 1.0
-    look: 1.0
-    lens: 62
-    push: 0.1
-  actors:
-  - character: anil_home
-    at: [-0.4, 1.0]
-    facing: -4
-    actions: [{clip: look, start: 0.5, yaw: 34}]
-    emotions: [{at: 0, name: worried}, {at: 0.8, name: wonder, weight: 0.6}]
-  lines: [{voice: narrator, text: మళ్లీ చూశాను..., at: 0.2, delivery: whispers}]
-- id: s09f_other
-  description: The other end of the lane. The same nothing.
-  duration: 2.6
-  environment: village_lane
-  lighting: midnight
-  camera:
-    template: wide
-    fstop: 0
-    orbit: 0
-    yaw: -46
-    dist: 2.6
-    height: 1.05
-    look: 0.95
-    shift: 0.5
-    lens: 28
-    push: 0.12
-  lines: [{voice: narrator, text: ఎవరూ లేరు., at: 0.5, delivery: whispers}]
 - id: s09h_still
   description: And still he barks, at the empty place, with the boy small behind him.
-  duration: 5.0
+  duration: 4.6
   environment: village_lane
   lighting: midnight
   camera:
@@ -1535,7 +1095,7 @@ shots:
   sounds: [{prompt: 'village dog barking fiercely at a stranger, protective, several barks, outdoors, no music', duration: 3, level: -24, at: 2.6}]
 - id: s10a_say
   description: He thinks about it, there in the moonlight.
-  duration: 3.8
+  duration: 2.6
   environment: village_lane
   lighting: midnight
   camera:
@@ -1556,10 +1116,10 @@ shots:
     actions: [{clip: think, start: 0.3}, {clip: look, start: 0.4, yaw: 14, pitch: -8}]
     emotions: [{at: 0, name: thinking}]
   lines: [{voice: narrator, text: కుక్క ఊరికే మొరిగిందనుకుందాం..., at: 0.2, delivery: curious}]
-  sounds: [{prompt: 'quiet village night, soft crickets, no music', duration: 5, level: -37, at: 0, until: s10i_you}]
+  sounds: [{prompt: 'quiet village night, soft crickets, no music', duration: 5, level: -37, at: 0, until: s10h_truth}]
 - id: s10b_hunter
   description: The whole floor empties from right to left, and after it comes one small kitten.
-  duration: 3.2
+  duration: 2.7
   environment: home_interior
   lighting: home_lamp
   camera:
@@ -1581,7 +1141,7 @@ shots:
   lines: [{voice: narrator, text: 'మరి ఎలుకల్ని వణికించే మా పిల్లి... దేన్ని చూసి వణికింది?', at: 0, delivery: curious}]
 - id: s10c_prey
   description: The same cat, pressed to the ground at midnight.
-  duration: 3.2
+  duration: 2.5
   environment: village_lane
   lighting: midnight
   camera:
@@ -1597,7 +1157,7 @@ shots:
   animals: [{kind: cat, at: [0, 0], facing: 6, actions: [{clip: fear, start: -1}, {clip: look, start: -1, yaw: -14, pitch: 8}]}]
 - id: s10d_both
   description: Both of them, side by side, staring at one and the same place.
-  duration: 4.4
+  duration: 3.6
   environment: village_lane
   lighting: midnight
   camera:
@@ -1616,49 +1176,9 @@ shots:
           pitch: 8}]}]
   lines: [{voice: narrator, text: 'రెండూ... ఒకేసారి... ఎందుకు?', at: 0.3, delivery: whispers}]
   sounds: [{prompt: 'slow deep heartbeat, close, tense, no music', duration: 4, level: -25, at: 0.2}]
-- id: s10e_fear
-  description: The dark he has always known stands close behind him now.
-  duration: 7.625
-  environment: village_lane
-  lighting: midnight
-  camera:
-    template: push_in
-    fstop: 0
-    orbit: 0
-    subject: anil_home
-    yaw: 4
-    dist: 2.7
-    height: 1.0
-    look: 0.95
-    lens: 48
-    push: 0.38
-  actors:
-  - character: anil_home
-    at: [0, 0.6]
-    facing: 0
-    actions: [{clip: look, start: 2.0, yaw: 30, end: 3.6}, {clip: look, start: 4.2, yaw: -30}, {clip: reach, side: R, points: [[2.0, -0.04, 0.13, 0.76], [7.4, -0.04, 0.12, 0.78]], grip: 1.0}]
-    emotions: [{at: 0, name: thinking, weight: 0.5}, {at: 2.0, name: worried}, {at: 4.4, name: wonder, weight: 0.8}]
-  lines: [{voice: narrator, text: 'ఆ ప్రశ్న రాగానే, రోజూ చూసే ఆ చీకటే... కొత్తగా, భయంకరంగా కనిపించింది.', at: 0.2, delivery: nervous}]
-- id: s10f_maybe
-  description: Leaves move at the foot of the wall. Perhaps it was only that.
-  duration: 6.6
-  environment: village_lane
-  lighting: midnight
-  camera:
-    template: wide
-    fstop: 0
-    orbit: 0
-    yaw: -58
-    dist: 2.2
-    height: 0.6
-    look: 0.55
-    lens: 32
-    push: 0.12
-  lines: [{voice: narrator, text: బహుశా ఏదైనా శబ్దం విని ఉండొచ్చు. ఏదైనా జంతువు వచ్చి ఉండొచ్చు., at: 0.3, delivery: thoughtful}]
-  sounds: [{prompt: 'light wind in dry leaves, very quiet, no music', duration: 4, level: -30, at: 0}]
 - id: s10h_truth
   description: He holds Tommy by the neck. Neither of them looks away from the dark.
-  duration: 4.4
+  duration: 4.1
   environment: village_lane
   lighting: midnight
   camera:
@@ -1681,59 +1201,16 @@ shots:
     emotions: [{at: 0, name: worried, weight: 0.8}]
   animals: [{kind: dog, at: [0.44, 0.72], facing: 10, actions: [{clip: alert, start: -1}, {clip: look, start: -1, yaw: -4}]}]
   lines: [{voice: narrator, text: నిజం ఏంటో... నాకు ఇప్పటికీ తెలియదు., at: 0.2, delivery: sighs}]
-- id: s10i_you
-  description: The camera goes past them, slowly, into the dark, and waits there for an answer.
-  duration: 7.4
-  environment: village_lane
-  lighting: midnight
-  camera:
-    template: wide
-    fstop: 0
-    orbit: 0
-    yaw: 3
-    dist: 3.4
-    height: 0.95
-    look: 0.95
-    shift: 0.3
-    lens: 30
-    push: 0.6
-  lines: [{voice: narrator, text: 'మీరే చెప్పండి... ఆ రాత్రి అక్కడ... ఏముండొచ్చు?', at: 0.5, delivery: curious}]
-- id: s11a_brave
-  description: Morning light again. The three of them walk as if nothing had been.
-  duration: 7.4
-  environment: village_road
-  lighting: sunrise
-  camera:
-    template: wide
-    fstop: 0
-    orbit: 0
-    subject: anil_home
-    follow: true
-    yaw: -6
-    dist: 3.7
-    height: 0.85
-    look: 0.62
-    lens: 36
-  actors:
-  - character: anil_home
-    at: [0, 6.4]
-    facing: 0
-    actions: [{clip: walk, start: -0.4, end: 8.0, to: [0, 1.4], stride: 0.55}, {clip: look, start: 2, yaw: 24, pitch: -14, end: 4}]
-    emotions: [{at: 0, name: neutral}, {at: 2.2, name: happy, weight: 0.8}]
-  animals: [{kind: dog, at: [0.62, 6.2], facing: 0, actions: [{clip: trot, start: -0.4, end: 8.0, to: [0.62, 1.2]}, {clip: wag, start: -1}]}, {kind: cat, at: [-0.55, 6.6], facing: 0, actions: [{clip: walk, start: -0.4, end: 8.0,
-          to: [-0.55, 1.6]}]}]
-  lines: [{voice: narrator, text: 'ఆ రాత్రి నాకు ఏమీ కనిపించలేదు. అందుకే, కొన్నాళ్లకు ధైర్యం చెప్పుకున్నాను.', at: 0.3, delivery: mysteriously}]
-  sounds: [{prompt: 'evening in Indian village fields, birds going home, a distant cow bell, light breeze, no music', duration: 6, level: -34, at: 0, until: s11a_brave}]
 - id: s11b_rails
   description: Another evening. Two rails run into the dusk, and beside them a boy walks alone.
-  duration: 5.4
+  duration: 3.6
   environment: railway_banyan
   lighting: dusk
   camera:
     template: wide
     fstop: 0
     orbit: 0
-    subject: anil_home
+    subject: anil_school
     anchor_time: 0
     yaw: -14
     dist: 3.6
@@ -1742,19 +1219,19 @@ shots:
     shift: 0.35
     lens: 28
     push: 0.04
-  actors: [{character: anil_home, at: [-0.6, -1.2], facing: 180, actions: [{clip: walk, start: -0.4, end: 6.0, to: [-0.6, 2.0], stride: 0.5}], emotions: [{at: 0, name: neutral}]}]
+  actors: [{character: anil_school, at: [-0.6, -1.2], facing: 180, actions: [{clip: walk, start: -0.4, end: 6.0, to: [-0.6, 2.0], stride: 0.5}], emotions: [{at: 0, name: neutral}]}]
   lines: [{voice: narrator, text: ఆ తర్వాత... రైలు పట్టాల పక్కన ఉన్న... ఒక మర్రిచెట్టు దగ్గర... నాకు ఎదురైన అనుభవం..., at: 0.5, delivery: whispers}]
   sounds: [{prompt: 'light wind in dry leaves, very quiet, no music', duration: 4, level: -31, at: 0, until: s11f_wait}, {prompt: 'distant train horn at dusk, far away, lonely, no music', duration: 3, level: -28, at: 0}]
 - id: s11c_banyan
   description: The banyan. Its roots hang down like ropes.
-  duration: 5.4
+  duration: 3.5
   environment: railway_banyan
   lighting: dusk
   camera:
     template: low_angle
     fstop: 0
     orbit: 0
-    subject: anil_home
+    subject: anil_school
     anchor_time: 2
     yaw: 22
     dist: 3.2
@@ -1764,17 +1241,17 @@ shots:
     lens: 24
     push: 0.05
     crane: 0.3
-  actors: [{character: anil_home, at: [-0.6, 3.0], facing: 180, actions: [{clip: walk, start: -0.4, end: 6.0, to: [-0.6, 5.6], stride: 0.5}], emotions: [{at: 0, name: neutral}]}]
+  actors: [{character: anil_school, at: [-0.6, 3.0], facing: 180, actions: [{clip: walk, start: -0.4, end: 6.0, to: [-0.6, 5.6], stride: 0.5}], emotions: [{at: 0, name: neutral}]}]
 - id: s11d_stop
   description: He stops. He has heard something.
-  duration: 4.4
+  duration: 4.3
   environment: railway_banyan
   lighting: dusk
   camera:
     template: close_up
     fstop: 0
     orbit: 0
-    subject: anil_home
+    subject: anil_school
     yaw: -8
     dist: 1.6
     height: 1.0
@@ -1782,7 +1259,7 @@ shots:
     lens: 52
     push: 0.12
   actors:
-  - character: anil_home
+  - character: anil_school
     at: [-0.6, 5.0]
     facing: 0
     actions: [{clip: look, start: 0.9, yaw: -36, pitch: -4}]
@@ -1791,7 +1268,7 @@ shots:
   sounds: [{prompt: 'one fox howling far away at night, lonely, no music', duration: 3, level: -27, at: 0.4}]
 - id: s11e_bushes
   description: 'What he sees: bushes, and between them the dark.'
-  duration: 5.4
+  duration: 5.1
   environment: railway_banyan
   lighting: dusk
   camera:
@@ -1809,7 +1286,7 @@ shots:
   lines: [{voice: narrator, text: 'అసలు ఆ రోజు... నేను అక్కడ... [shaky breath] ఏం చూశాను?', at: 0.4, delivery: whispers}]
 - id: s11f_wait
   description: Closer. Nothing moves. That is the worst of it.
-  duration: 5.2
+  duration: 4.4
   environment: railway_banyan
   lighting: dusk
   camera:
@@ -1824,24 +1301,5 @@ shots:
     look_ahead: 6.9
     lens: 38
     push: -0.18
-  lines: [{voice: narrator, text: దాని గురించి... ముందు ముందు... మాట్లాడుకుందాం..., at: 0.5, delivery: whispers}]
+  end_card: {question: 'ఆ మర్రిచెట్టు వెనక ఉన్నది ఎవరు?', youtube: తర్వాతి కథ కోసం సబ్‌స్క్రైబ్ చేసుకోండి., instagram: తర్వాతి కథ కోసం ఫాలో అవ్వండి., at: 0.3}
   sounds: [{prompt: 'slow deep heartbeat, close, tense, no music', duration: 4, level: -27, at: 0.6}]
-- id: s11g_loop
-  description: Black night. Tommy, exactly as in the first picture. The film can start again.
-  duration: 1.0
-  environment: village_lane
-  lighting: midnight
-  camera:
-    template: low_angle
-    fstop: 0
-    orbit: 0
-    yaw: 12
-    dist: 1.45
-    height: 0.36
-    look: 0.52
-    lens: 32
-    handheld: 0.8
-    push: 0
-    crane: 0
-  animals: [{kind: dog, at: [0, 0], facing: 34, actions: [{clip: alert, start: -1}, {clip: look, start: -1, yaw: -8, pitch: 4}]}]
-  sounds: [{prompt: 'quiet village night, soft crickets, no music', duration: 5, level: -36, at: 0}]
