@@ -52,7 +52,8 @@ def camera_at(spec, t, dur, subject, tall=1.0):
     s = sample(t if follow else p.get("anchor_time", dur))
     if follow and spec["template"] != "pov":
         # Symmetric temporal filter avoids a jerky camera on gait starts without introducing lag.
-        s = .25 * sample(t - .10) + .5 * s + .25 * sample(t + .10)
+        h = min(.10, t, dur - t)  # shrink at cuts to keep the window symmetric
+        s = .25 * sample(t - h) + .5 * s + .25 * sample(t + h)
     if spec["template"] == "pov":  # through the character's eyes: yaw is where they look, 0 = towards the viewer's side
         d = _v(math.sin(yaw), -math.cos(yaw), 0)
         bob = 0.010 * math.sin(2 * math.pi * 1.9 * t) * float(np.linalg.norm(sample(t + 0.05) - sample(t - 0.05)) > 0.01)

@@ -1,11 +1,14 @@
 """Regression coverage for reusable shot polish; no network or Blender required."""
+import sys
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 import numpy as np
 
 from studio.animation_engine import clips as C
 from studio.animation_engine.performance import Performance
-from studio.character_engine.pets import PetPerformance
+from studio.character_engine.pets import Pet, PetPerformance
 from studio.scene_engine.cameras import camera_at
 from studio.subtitle_engine import ass, paint
 
@@ -36,6 +39,42 @@ class EpisodePolishTests(unittest.TestCase):
             self.assertLess(abs(face_a["mouth"] - face_b["mouth"]), .001)
         self.assertTrue(any(t > 5 for t in p.blinks))
         self.assertTrue(all(0 <= p.solve(t)[1]["blink"] <= 1 for t in np.arange(0, 12, .1)))
+
+    def test_glint_disappears_before_eye_closes_and_returns(self):
+        # Run the real pose transform with lightweight stand-ins for Blender objects.
+        pet = Pet.__new__(Pet)
+        pet.v = np.empty((0, 3))
+        pet.names = []
+        pet._ears = lambda _: pet.v
+        pet.coat = Mock()
+        pet.J = {"head": np.zeros(3)}
+        pet.perf = Mock(k=1.0, head=1.0)
+        eye, glint, lid = (SimpleNamespace() for _ in range(3))
+        size = np.array([.005, .0034, .0056])
+        pet.parts = [(obj, "head", np.zeros(3), size, role, np.eye(3))
+                     for obj, role in ((eye, "eye"), (glint, "glint"), (lid, "lid"))]
+        bones = {"head": (np.eye(3), np.zeros(3))}
+        with patch.dict(sys.modules, {"mathutils": SimpleNamespace(Matrix=np.array)}):
+            for blink, expected in ((0.0, 1.0), (.2, .5), (.4, .001), (1.0, .001), (0.0, 1.0)):
+                pet.perf.solve.return_value = (bones, {"blink": blink, "wide": 0.0, "fierce": 0.0, "ears": 0.0})
+                pet.pose(0)
+                np.testing.assert_allclose(np.diag(glint.matrix_world)[:3], size * expected)
+                np.testing.assert_allclose(np.diag(eye.matrix_world)[:3], size * (1, 1, max(1 - blink, .001)))
+                np.testing.assert_allclose(np.diag(lid.matrix_world)[:3], size * max(blink, .001))
+
+    def test_tracking_speed_is_constant_through_cuts(self):
+        def subject(t):
+            return np.array([1.3 * t, -.8 * t, 0.0])
+
+        # Turn off intentional framing movement so only the follow filter is measured.
+        for template in ("tracking", "side_tracking"):
+            spec = {"template": template, "orbit": 0, "crane": 0, "handheld": 0}
+            for dur in (2.0, .08):
+                start_pos, start_look, _ = camera_at(spec, 0, dur, subject)
+                for t in np.linspace(0, dur, 101):
+                    pos, look, _ = camera_at(spec, t, dur, subject)
+                    np.testing.assert_allclose(pos - start_pos, subject(t), atol=1e-10)
+                    np.testing.assert_allclose(look - start_look, subject(t), atol=1e-10)
 
     def test_tracking_samples_stay_inside_shot_and_are_repeatable(self):
         def subject(t):
