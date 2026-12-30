@@ -1,13 +1,17 @@
-# Publishing is OFF. Turn a platform on only after its new account exists and you have checked account_id.
+# Nothing is published without the owner's approval of the exact video (docs/publishing.md).
 platforms:
   youtube:
-    enabled: false
-    account_id: ""        # channel ID of నా ప్రయాణం, starts with UC
-    privacy: private      # private | unlisted | public
+    enabled: true
+    account_id: UCin4V4QhxcGc0kCoD5TkSgw   # నా ప్రయాణం | Naa Prayanam, @NaaPrayanamWorld
+    privacy: public       # private | unlisted | public
     category_id: "24"     # Entertainment
+    schedule: {time: "19:30", timezone: Asia/Kolkata, notice_minutes: 60}   # goes public at the next free evening; before that it is private
   instagram:
     enabled: false
     account_id: ""        # Instagram professional account ID (numbers)
     graph_version: v25.0
-# IDs of your older channels. Uploading to these is refused even if the wrong credentials are supplied.
-never_publish_to: []
+# Older channels. Uploading to these is refused even if the wrong credentials are supplied.
+never_publish_to:
+  - UCkcqFnJp5ymoQM9eSay4qJQ   # WeirdoAI
+  - UCIa9kk20rxvzLJ7jyrwCBJQ   # Meeku Telusa
+  - UCec0ceMZ4oBjlT30yjRyHcg   # Ammamma Kathalu

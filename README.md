@@ -23,7 +23,7 @@ flowchart LR
   A --> F
   F --> Q[Quality gates]
   Q --> H{Your review}
-  H -->|approve this exact file| U[Publish<br/>manual only]
+  H -->|approve this exact file| U[Publish<br/>scheduled]
 ```
 
 ## Quick start
@@ -53,7 +53,7 @@ Rendering stops and resumes safely: run the same command again and it continues 
 | `studio qc <episode>` | Quality report |
 | `studio blend <episode>` | Editable `.blend` with the animation baked in |
 | `studio memory-new <name>` | Starts a private memory file |
-| `studio approve` / `studio publish` | Guarded publishing, off by default |
+| `studio approve` / `studio publish` | Guarded publishing, only after the owner's approval |
 
 Run them as `python -m studio …`.
 

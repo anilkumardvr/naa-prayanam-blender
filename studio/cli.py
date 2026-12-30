@@ -240,6 +240,9 @@ def run(a):
     cfg = guard.config()
     pl = guard.verify(out, meta, a.platform, cfg)
     mod = {"youtube": youtube, "instagram": instagram}[a.platform]
-    r = mod.publish(out / "final.mp4", out / "thumbnail.jpg", meta, pl, cfg, guard.Ledger(private_root() / "publications.json"), ep["id"], guard.sha256(out / "final.mp4"))
-    _say({k: r[k] for k in ("state", "id", "url") if k in r})
+    ledger = guard.Ledger(private_root() / "publications.json")
+    guard.in_order(a.platform, ep["id"], ledger)
+    video = out / guard.INSTAGRAM if a.platform == "instagram" and (out / guard.INSTAGRAM).exists() else out / "final.mp4"
+    r = mod.publish(video, out / "thumbnail.jpg", meta, pl, cfg, ledger, ep["id"], guard.sha256(video))
+    _say({k: r[k] for k in ("state", "id", "url", "publish_at", "thumbnail_error") if r.get(k)})
     return 0

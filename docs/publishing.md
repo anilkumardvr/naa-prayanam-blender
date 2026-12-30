@@ -1,22 +1,25 @@
 # Publishing
 
-Off by default, never automatic. **Tested against simulated platforms only: no real account has been connected.**
+Automatic after your approval, never without it. **Tested against simulated platforms; the first real upload is still to come.**
 
-An upload needs all of these:
+## What happens
 
-1. The quality report has no failures.
-2. You approved this exact video and this exact metadata. Changing either voids the approval.
-3. The platform is `enabled` in `config/publishing.yaml`, with the new channel's `account_id`.
-4. The platform confirms the credentials belong to that account, and it is not in `never_publish_to`. **Add your older channels' IDs there.**
-5. You type the line from the draft release, such as `PUBLISH ep_001 1a2b3c4d5e6f`, and approve the `publication` environment. The code comes from the video itself, so it cannot approve a different one.
+1. **Render episode** in `final` quality makes the video and opens an issue, "ep01 is ready for your approval". GitHub notifies you.
+2. Watch it, read the title and description there, and comment the line it gives you, such as `APPROVE ep01 1a2b3c4d5e6f`.
+3. It is uploaded as private, and YouTube makes it public at the next free evening: 7:30 pm India time, one episode an evening. Until then you can stop it in YouTube Studio.
 
-Each upload is recorded before it starts. An interrupted one resumes the same upload session. If the outcome is unknown, the studio stops and asks you to look, because a repeat is worse than a delay.
+For a version rendered earlier, run **Ask for approval** with its release tag.
 
-## Approving
+## What is refused
 
-1. **Render episode** creates a draft release. Watch `final.mp4` and read `quality.json`.
-2. Write `episodes/ep_001.meta.yaml`, shown below.
-3. Run **Publish approved episode** with the tag and the line from the release. Typing it confirms that you reviewed truth, people, acting, wording and sound.
+- a comment from anyone but the owner, or a code that does not match the exact video
+- a video whose quality report has failures
+- any channel other than `account_id` in `config/publishing.yaml`; the older channels are listed in `never_publish_to`
+- an episode before the one it follows, and any second upload of the same episode
+
+An upload is recorded before it starts. An interrupted one resumes. If the outcome is unknown, the studio stops and asks you to look, because a repeat is worse than a delay.
+
+The text comes from the episode's metadata file:
 
 ```yaml
 # episodes/ep_001.meta.yaml
