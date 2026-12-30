@@ -17,11 +17,19 @@ consent:
 - {person: "mother and an elderly neighbour", relationship: "family, neighbour", status: anonymised}
 video: {fps: 24, seed: 4}
 characters: [anil_home, anil_school]
+music:
+- prompt: 'Original instrumental. Gentle nostalgic Indian childhood memory: soft bamboo flute melody, warm nylon guitar and light piano, slow, tender, hopeful, lots of space. No vocals, no drums.'
+  duration: 38
+  level: -24
+  from: s06a_home
+  to: s06b_two
+  fade: 1.0
 shots:
+# Barks are timed to the recording: its onsets are 0.02, 0.70, 1.42, 1.84 and 2.32 s
 # ---- preview 1: horror opening
 - id: s01a_guard
   description: Midnight outside the house. Tommy stands braced in the lane and barks at something beyond the camera.
-  duration: 3.4
+  duration: 4.92
   environment: village_lane
   lighting: midnight
   camera: {template: low_angle, yaw: 12, dist: 1.45, height: 0.36, look: 0.52, lens: 32, push: 0.16, crane: 0, orbit: 0.03, fstop: 0, handheld: 0.8}
@@ -31,14 +39,19 @@ shots:
     facing: 34
     actions:
     - {clip: alert, start: -1}
-    - {clip: growl, start: -1, end: 0.35}
-    - {clip: bark, start: 0.3}
+    - {clip: growl, start: 2.9, end: 4.8}
+    - {clip: bark, start: 0.28, end: 0.60}
+    - {clip: bark, start: 0.96, end: 1.28}
+    - {clip: bark, start: 1.68, end: 2.00}
+    - {clip: bark, start: 2.10, end: 2.42}
+    - {clip: bark, start: 2.58, end: 2.90}
     - {clip: look, start: -1, yaw: -8, pitch: 4}
   lines:
   - {voice: narrator, text: "అర్ధరాత్రి...", at: 0.1, delivery: whispers}
   - {voice: narrator, text: "మా కుక్క చీకట్లోకి చూస్తూ... ఆగకుండా మొరుగుతోంది.", at: 1.6, delivery: nervous}
   sounds:
   - {prompt: "village dog barking fiercely at a stranger, protective, several barks, outdoors, no music", duration: 3, level: -21, at: 0.3}
+  - {prompt: "village dog barking fiercely at a stranger, protective, several barks, outdoors, no music", duration: 3, level: -27, at: 4.9}
   - {prompt: "quiet village night, soft crickets, no music", duration: 5, level: -36, at: 0, until: s01b_eyes}
 - id: s01b_eyes
   description: Pinky by the wall. Ears go flat, the body sinks, the eyes widen. Then she bolts.
@@ -93,7 +106,7 @@ shots:
   - {prompt: "happy dog panting softly, close up, no music", duration: 2.5, level: -25, at: 1.0}
 - id: s06b_two
   description: Evening gold. He sits between them, one hand on Tommy, Pinky leaning on his knee.
-  duration: 4.4
+  duration: 4.71
   environment: village_lane
   lighting: sunset
   camera: {template: medium, subject: anil_home, yaw: -6, dist: 2.4, height: 0.70, look: 0.50, shift: 0.06, lens: 35, push: 0.14, orbit: 0.02, fstop: 0}
@@ -129,7 +142,7 @@ shots:
 # ---- preview 3: he goes out to look
 - id: s09a_fixed
   description: Tommy does not turn to him. Rigid, growling, fixed on one place. Pinky cowers behind.
-  duration: 3.0
+  duration: 4.8
   environment: village_lane
   lighting: midnight
   camera: {template: low_angle, yaw: 50, dist: 1.8, height: 0.36, look: 0.46, lens: 30, push: 0.12, crane: 0, orbit: 0.03, fstop: 0}
@@ -139,8 +152,9 @@ shots:
     facing: 20
     actions:
     - {clip: alert, start: -1}
-    - {clip: growl, start: -1, end: 1.7}
-    - {clip: bark, start: 1.7}
+    - {clip: growl, start: -1, end: 3.95}
+    - {clip: bark, start: 3.98, end: 4.30}
+    - {clip: bark, start: 4.66, end: 4.98}
   - kind: cat
     at: [-0.35, 0.90]
     facing: 30
@@ -150,10 +164,10 @@ shots:
   - {voice: narrator, text: "మా కుక్క నా వైపు చూడలేదు. ఒకే వైపు చూస్తూ... మొరుగుతోంది.", at: 0.1, delivery: nervous}
   sounds:
   - {prompt: "quiet village night, soft crickets, no music", duration: 5, level: -36, at: 0, until: s09c_nothing}
-  - {prompt: "village dog barking fiercely at a stranger, protective, several barks, outdoors, no music", duration: 3, level: -25, at: 1.7}
+  - {prompt: "village dog barking fiercely at a stranger, protective, several barks, outdoors, no music", duration: 3, level: -26, at: 4.0}
 - id: s09b_face
   description: Anil in front of the house, afraid to come closer. His eyes go first, then his head.
-  duration: 2.2
+  duration: 2.9
   environment: village_lane
   lighting: midnight
   camera: {template: close_up, subject: anil_home, yaw: 14, dist: 1.5, height: 1.02, look: 0.96, lens: 60, push: 0.16, orbit: 0}
@@ -162,11 +176,12 @@ shots:
     at: [-0.7, 1.3]
     facing: 20
     actions:
-    - {clip: look, start: 0.7, yaw: -30, pitch: -2}
-    - {clip: reach, side: R, points: [[-1, -0.05, 0.13, 0.76], [2.4, -0.04, 0.12, 0.78]], grip: 1.0}
+    - {clip: look, start: 0.3, yaw: 14, pitch: -8, end: 2.2}
+    - {clip: look, start: 2.25, yaw: -34, pitch: -2}
+    - {clip: reach, side: R, points: [[-1, -0.05, 0.13, 0.76], [3.0, -0.04, 0.12, 0.78]], grip: 1.0}
     emotions:
     - {at: 0, name: worried}
-    - {at: 0.9, name: wonder, weight: 0.75, blend: 0.5}
+    - {at: 2.3, name: wonder, weight: 0.75, blend: 0.4}
   lines:
   - {voice: narrator, text: "నేనూ... అటే చూశాను.", at: 0.2, delivery: slowly}
 - id: s09c_nothing
