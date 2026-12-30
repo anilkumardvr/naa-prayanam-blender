@@ -205,7 +205,10 @@ def _picture(stage, path):
 
     stage.scene.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
-    return cv2.imread(str(path))
+    picture = cv2.imread(str(path))
+    if picture is None:
+        raise RuntimeError(f"Blender did not write a readable picture: {path}")
+    return picture
 
 
 def _save(fd, f, img, ext="png"):
@@ -213,7 +216,8 @@ def _save(fd, f, img, ext="png"):
 
     tmp = fd / f"tmp_{os.getpid()}.{ext}"
     how = [cv2.IMWRITE_PNG_COMPRESSION, 1] if ext == "png" else [cv2.IMWRITE_JPEG_QUALITY, 98, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444]
-    cv2.imwrite(str(tmp), img, how)
+    if not cv2.imwrite(str(tmp), img, how):
+        raise RuntimeError(f"Could not write frame {f}: {tmp}")
     tmp.replace(fd / f"{f:05d}.{ext}")  # atomic: a killed job never leaves half a frame
 
 

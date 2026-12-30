@@ -6,7 +6,7 @@ import re
 from ..paths import REPO
 
 FONT = REPO / "assets/fonts/NotoSansTelugu.ttf"
-W, H, MARGIN, SIZE = 1080, 1920, 90, 62
+W, H, MARGIN, SIZE = 1080, 1920, 120, 68
 BREAK = re.compile(r"[.!?।,;…]$")
 
 
@@ -102,7 +102,7 @@ def _end(question, cta, a, b):
 
 def wrap_card(text, width=17):
     """Two balanced lines at most."""
-    if len(text) <= width:
+    if len(text) <= width or len(text.split()) < 2:
         return _safe(text)
     w = text.split()
     k = min(range(1, len(w)), key=lambda i: abs(len(" ".join(w[:i])) - len(" ".join(w[i:]))))
@@ -120,7 +120,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Alignment, MarginL, MarginR, MarginV, BorderStyle, Outline, Shadow, Encoding
-Style: Te,Noto Sans Telugu,{SIZE},&H00F4FBFF,&H00182038,&H80000000,-1,2,{MARGIN},{MARGIN},430,1,5,2,1
+Style: Te,Noto Sans Telugu,{SIZE},&H00F4FBFF,&H00182038,&H80000000,-1,2,{MARGIN},{MARGIN},480,1,7,2,1
 Style: Title,Ramabhadra,310,&H00EAF6FF,&H00203A6E,&H64101828,0,5,60,60,0,1,7,5,1
 Style: Sub,Noto Sans Telugu,50,&H00EAF6FF,&H00203A6E,&H64101828,-1,5,60,60,0,1,3,2,1
 

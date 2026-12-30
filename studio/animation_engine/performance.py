@@ -110,8 +110,14 @@ class Performance:
         if self.speech:
             C.add(ch, C.talk(t, self.speech))
         # eye darts: small fixations that make a held look feel alive
-        r = np.random.default_rng([self.seed, int(t / 0.9)])
-        C.add(ch, {"gaze": tuple(r.uniform(-1, 1, 2) * (0.035, 0.02))})
+        gaze = C.fixation(t, self.seed) * (0.048, 0.028)
+        # Eyelines settle first; a tiny, asynchronous brow movement keeps emotional holds alive.
+        C.add(ch, {"gaze": gaze})
+        expression = max((float(v) for k, v in ch.items() if k.startswith("face:brow:")), default=0.0)
+        if expression > 0:
+            for k in tuple(ch):
+                if k.startswith("face:brow:"):
+                    ch[k] = float(np.clip(ch[k] * (1 + 0.07 * C.drift(t, self.seed + 31, 0.55)), 0, 1))
         return C.normalise_face(ch)
 
     def at(self, t):

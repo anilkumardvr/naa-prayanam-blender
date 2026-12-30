@@ -10,7 +10,7 @@ import math
 
 import numpy as np
 
-from ..animation_engine.clips import drift, ease
+from ..animation_engine.clips import auto_blinks, blink, drift, ease
 from . import sdf as S
 from .body import capsule_weights
 from .skeleton import two_bone_ik
@@ -159,6 +159,7 @@ class PetPerformance:
         kind = actor.get("kind", "dog")
         small, self.head = YOUNG[kind] if actor.get("young") else (1.0, 1.0)
         self.J, self.k = JOINTS[kind], SIZE[kind] * small * actor.get("scale", 1.0)
+        self.blinks = auto_blinks(max(duration, 0), seed, first=1.7 + .3 * (seed % 5))
         self.moves, pos, yaw = [], np.array(actor["at"], float), math.radians(actor.get("facing", 0))
         for k in actor.get("actions", []):
             if k["clip"] in ("trot", "walk"):
@@ -209,7 +210,8 @@ class PetPerformance:
         lk, look = self._amount("look", t, .35)
         cyc = .62 if kind == "trot" else .46
         ph = dist / cyc
-        br = math.sin(2 * math.pi * t * (2.6 if pant else .42) + self.seed)
+        # Crossfade fixed-frequency breathing and panting instead of abruptly changing phase.
+        br = (1 - pant) * math.sin(2 * math.pi * t * .42 + self.seed) + pant * math.sin(2 * math.pi * t * 2.6 + self.seed)
         bob = .010 * math.sin(4 * math.pi * ph + .6) * speed
         P = {k: v.copy() for k, v in J.items()}
         up = np.array([0, 0, 1.0])
@@ -234,7 +236,14 @@ class PetPerformance:
         P["head"] = P["neck"] + nk @ nd
         R["head"] = S.rot(rx=(.35 if self.a.get("asleep") else 0) * lie - .75 * rp + .02 * math.sin(4 * math.pi * ph) * speed, ry=.16 * lk * math.sin(ry) + .05 * drift(t, self.seed + 7, .3), rz=ry)
         # tail
-        swing = (.12 + .75 * wag * wk.get("amount", 1.0)) * math.sin(2 * math.pi * ((.35 if cat else 1.2) + (.45 if cat else 2.6) * wag) * t) * (1 - lie * .95) + .10 * math.sin(2 * math.pi * ph) * speed
+        phase = self.seed * .37
+        idle_rate, excited_rate = (.35, .8) if cat else (1.2, 3.8)
+        idle = .12 * math.sin(2 * math.pi * idle_rate * t + phase)
+        excited = (.12 + .75 * wk.get("amount", 1.0)) * math.sin(2 * math.pi * excited_rate * t + phase)
+        swing = ((1 - wag) * idle + wag * excited) * (1 - lie * .95) + .10 * math.sin(2 * math.pi * ph) * speed
+        # A relaxed puppy's tail has a little more follow-through without changing paw contact.
+        if self.a.get("kind", "dog") == "dog" and self.a.get("young"):
+            swing *= 1.10
         droop = (1.30 * lie + .95 * sit) if cat else 0 if self.a.get("kind") == "rat" else (1.05 * lie + .25 * sit)
         base, rot = P["pelvis"] + R["pelvis"] @ (J["tail0"] - J["pelvis"]), R["pelvis"]
         for i in range(3):
@@ -266,8 +275,7 @@ class PetPerformance:
             R[f"{g}2"] = S.rot(rx=curl + (-1.0 if g[0] == "F" else -.75) * lie + (-.55 * sit if g[0] == "H" else 0))
         turn, org = S.rot(rz=yaw), np.array([pos[0], pos[1], self.a.get("height", 0.0)])
         bl = 1.0 if self.a.get("asleep") else 0.0
-        for q in (1.7 + .9 * (self.seed % 3), 4.4 + .3 * (self.seed % 5)):
-            bl = max(bl, ease(t, q, q + .06) * (1 - ease(t, q + .09, q + .17)))
+        bl = max(bl, blink(t, self.blinks)["face:lid:blink"])
         return {b: (turn @ R[b], org + turn @ P[b] * self.k) for b in R}, {"blink": bl, "mouth": max(.55 * pant * (.75 + .25 * br), bark * abs(math.sin(9 * (t - bk.get("start", 0))))), "tongue": pant}
 
 
@@ -315,7 +323,7 @@ class Pet:
         for m in (1, -1) if cat else ():
             part(f"eye{m}", "head", (m * .050, -.3400, .565), (.0260, .0150, .0290), M.painted("NP_CatEye", "#c9a21c", scale=30, amount=.3, gloss=.10, rim=.2, haze=False), "eye", (0, 0, m * .32))
             part(f"pupil{m}", "head", (m * .0485, -.3515, .565), (.0145, .0065, .0225), brown, "eye", (0, 0, m * .32))
-            part(f"glint{m}", "head", (m * .050 - .006, -.3580, .576), (.0050, .0034, .0056), white, "eye")
+            part(f"glint{m}", "head", (m * .050 - .006, -.3580, .576), (.0050, .0034, .0056), white, "glint")
             part(f"lid{m}", "head", (m * .050, -.3400, .565), (.0276, .0166, .0306), M.painted("NP_CatLid", "#c87a34", scale=30, amount=.2, rim=.1, haze=False), "lid", (0, 0, m * .32))
             for i in range(3):
                 w = G.mesh(f"{name}_whisker{m}{i}", *G.tube([(m * .040, -.362, .512 - .006 * i), (m * .150, -.350 + .012 * i, .520 - .020 * i)], .0011, 5), M.flat("NP_Whisker", "#f4ece0", .8), coll)
@@ -324,7 +332,7 @@ class Pet:
         if rat:
             for m in (1, -1):
                 part(f"eye{m}", "head", (m * .062, -.335, .478), (.0260, .0170, .0300), black, "eye", (0, 0, m * .55))
-                part(f"glint{m}", "head", (m * .064 - .007, -.3530, .4910), (.0070, .0050, .0080), white, "eye")
+                part(f"glint{m}", "head", (m * .064 - .007, -.3530, .4910), (.0070, .0050, .0080), white, "glint")
                 part(f"lid{m}", "head", (m * .062, -.335, .478), (.0275, .0185, .0315), M.painted("NP_RatLid", "#6a5646", scale=30, amount=.2, rim=.1, haze=False), "lid", (0, 0, m * .55))
                 part(f"tooth{m}", "head", (m * .0085, -.425, .376), (.0075, .0050, .0150), white)
                 for i in range(3):
@@ -337,7 +345,7 @@ class Pet:
         part("nose", "head", *(((0, -.373, .525), (.0125, .0075, .0085), M.painted("NP_CatNose", "#b8544e", scale=60, amount=.2, gloss=.2, rim=.2, haze=False)) if cat else ((0, -.452, .580), (.018, .014, .014), black)))
         for m in () if cat else (1, -1):
             part(f"eye{m}", "head", (m * .0365, -.340, .619), (.0180, .0110, .0205), brown, "eye", (0, 0, m * .35))
-            part(f"glint{m}", "head", (m * .0365 - .005, -.3500, .6270), (.0036, .0026, .0042), white, "eye")
+            part(f"glint{m}", "head", (m * .0365 - .005, -.3500, .6270), (.0036, .0026, .0042), white, "glint")
             part(f"lid{m}", "head", (m * .0365, -.340, .619), (.0196, .0122, .0222), lid, "lid", (0, 0, m * .35))
         part("mouth", "head", (0, -.358, .494) if cat else (0, -.398, .540), (.017, .016, .013) if cat else (.019, .040, .012), M.flat("NP_MouthDark", "#3a0d0d"), "mouth")
         if cat:
@@ -370,7 +378,9 @@ class Pet:
             R, p = B[bone]
             s = size.copy()
             if role == "eye":
-                s = s * (1 if face["blink"] < .5 else 1e-3)
+                s = s * (1, 1, max(1 - face["blink"], 1e-3))
+            elif role == "glint":  # the sparkle goes out before the lid covers the eye
+                s = s * max(1 - 2.5 * face["blink"], 1e-3)
             elif role == "lid":
                 s = s * max(face["blink"], 1e-3)
             elif role == "mouth":

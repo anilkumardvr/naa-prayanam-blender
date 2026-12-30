@@ -38,6 +38,16 @@ def drift(t, seed, speed=0.35):
     return float(np.sin(TAU * f * t + p) @ np.array([0.45, 0.30, 0.16, 0.09]))
 
 
+def fixation(t, seed, interval=0.9, travel=0.16):
+    """Deterministic eye targets with a short, eased saccade; no frame-to-frame random jumps."""
+    t = max(t, 0.0)
+    i = int(t / interval)
+    target = lambda n: np.random.default_rng([seed, n]).uniform(-1, 1, 2)
+    a, b = target(max(0, i - 1)), target(i)
+    k = ease(t - i * interval, 0, travel)
+    return a * (1 - k) + b * k
+
+
 def add(dst, src, w=1.0):
     for k, v in src.items():
         if np.isscalar(v):

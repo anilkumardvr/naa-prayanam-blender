@@ -50,7 +50,7 @@ class Stage:
             for a in s.get("animals", []):
                 k = (a["kind"], bool(a.get("young")))
                 n[k] = n.get(k, 0) + 1
-                self.pet_perf[(s["id"], (*k, n[k]))] = PetPerformance(a, 0, seed + zlib.crc32(s["id"].encode()) % 7 + 3 * (n[k] - 1))
+                self.pet_perf[(s["id"], (*k, n[k]))] = PetPerformance(a, s["duration"], seed + zlib.crc32(s["id"].encode()) % 7 + 3 * (n[k] - 1))
         self.pets = {k: Pet(colls["CAST"], {"kind": k[0], "young": k[1], "at": (0, 0)}, 0) for k in sorted({k for _, k in self.pet_perf})}
         self.air = props.Atmosphere(colls["PROPS"], seed)
         self.rain = props.Rain(colls["PROPS"], seed) if key[1] == "rain" else None
@@ -153,9 +153,9 @@ class Stage:
         # soft key fill rides near camera so that faces read even against a bright sky
         head = np.asarray(subj(t)) + (0, 0, 1.05 * k if who else spec.get("look", 1.0))  # animals alone are lit at their own height
         d = np.asarray(pos) - head
-        d = d / np.linalg.norm(d)
+        d = d / max(np.linalg.norm(d), 1e-6)
         fp = head + d * 2.1 + np.cross((0, 0, 1.0), d) * -1.3 + (0, 0, 0.9)
-        self.lights["fill"].data.energy = self.fill_energy * (1 + 0.45 * max(len(s.get("actors", [])) - 1, 0))  # light the whole group
+        self.lights["fill"].data.energy = lighting.fill_energy(self.fill_energy, self.key[1], spec["template"], len(s.get("actors", [])))
         self.lights["fill"].matrix_world = Matrix.Translation(Vector(fp)) @ (Vector(head) - Vector(fp)).to_track_quat("-Z", "Y").to_matrix().to_4x4()
 
     def save_blend(self, path):
