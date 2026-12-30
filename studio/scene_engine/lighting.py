@@ -26,6 +26,9 @@ PRESETS = {
     # the hour when nobody is awake: a cold moon from behind draws the edges, the face fill keeps expressions readable
     "midnight": dict(sun="#a9c4ff", e=1.9, az=8, el=52, size=1.0, zen="#050a1c", mid="#0c1736", hor="#1d2f5a", cloud="#22335f", shade="#0a1330", amb=0.42,
                      fill="#b4c6f7", fill_e=24, haze="#142248", near=5, far=42, dens=0.90, glow=0.0),
+    # the last light, when a child should already be home
+    "dusk": dict(sun="#ff9a62", e=1.5, az=16, el=7, size=3.0, zen="#1c2547", mid="#54496f", hor="#c9745a", cloud="#8a5a6e", shade="#2c2c50", amb=0.55,
+                 fill="#c8c0ee", fill_e=22, haze="#5b4a66", near=6, far=55, dens=0.86, glow=0.7),
     "nostalgic": dict(sun="#ffc37a", e=4.6, az=52, el=24, size=2.6, zen="#9aa7a8", mid="#ecc79a", hor="#ffe3ae", cloud="#fff0cf", shade="#d9b08f", amb=1.05,
                       fill="#ffe2bd", fill_e=30, haze="#f8d6a2", near=5, far=70, dens=0.85, glow=1.2),
     "indoor": dict(sun="#ffdba8", e=3.0, az=120, el=30, size=3.0, zen="#8a8078", mid="#a89a8a", hor="#c9b8a0", cloud="#c9b8a0", shade="#a89a8a", amb=0.55,

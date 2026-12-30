@@ -152,7 +152,7 @@ def _between(a0, b0, a1, b1, hint0, hint1):
 
 
 # one full cycle in body lengths, share of it with the paw on the ground, height of the step
-GAITS = {"walk": (.46, .56, .055), "trot": (.62, .56, .055), "dash": (1.50, .30, .085)}
+GAITS = {"walk": (.46, .56, .055), "trot": (.62, .56, .055), "dash": (1.50, .30, .085), "carry": (1.0, .56, 0.0)}  # carry: in somebody's arms, legs still
 
 
 def bark_burst(x):
@@ -192,7 +192,7 @@ class PetPerformance:
             if k["clip"] in GAITS:
                 to = np.array(k["to"], float)
                 d = to - pos
-                y = math.atan2(d[0], -d[1])
+                y = yaw if k["clip"] == "carry" else math.atan2(d[0], -d[1])
                 self.moves.append((k.get("start", 0), k.get("end", duration), pos, to, yaw, y, k["clip"]))
                 pos, yaw = to, y
 
@@ -205,13 +205,13 @@ class PetPerformance:
             L = float(np.linalg.norm(q - p))
             if t < b or i == len(self.moves) - 1:
                 x = min(max((t - a) / (b - a), 0), 1)
-                r = .12
+                r = .16 if kind == "carry" else .12  # the same rhythm as the person who carries it
                 s = x * x / (2 * r) if x < r else 1 - r - (1 - x) ** 2 / (2 * r) if x > 1 - r else x - r / 2
                 s /= 1 - r
                 sp = min(x / r, (1 - x) / r, 1.0)
                 turn = ease(t, a - .14, a + .10) if kind == "dash" else ease(t, a - .45, a + .15) if i or abs(y1 - y0) > 1e-3 else 1.0
                 d = (y1 - y0 + math.pi) % (2 * math.pi) - math.pi
-                return p + (q - p) * s, y0 + d * (turn if i or kind == "dash" else 1.0), done + L * s, max(sp, 0.0), kind
+                return p + (q - p) * s, y0 + d * (turn if i or kind == "dash" else 1.0), done + L * s, 0.0 if kind == "carry" else max(sp, 0.0), kind
             done += L
         raise AssertionError
 
@@ -328,7 +328,7 @@ class PetPerformance:
         bl = 1.0 if self.a.get("asleep") else 0.0
         bl = max(bl, blink(t, self.blinks)["face:lid:blink"])
         return {b: (turn @ R[b], org + turn @ P[b] * self.k) for b in R}, {"blink": bl, "mouth": max(.55 * pant * (.75 + .25 * br), jaw, growl * (.24 + .05 * math.sin(2 * math.pi * 13 * t))), "tongue": pant,
-            "wide": max(fear, .45 * alert), "ears": (fear + .55 * growl * (1 - fear), alert, self._twitch(t))}
+            "wide": fear, "fierce": max(.70 * alert, growl), "ears": (fear + .55 * growl * (1 - fear), alert, self._twitch(t))}
 
 
 class Pet:
@@ -400,6 +400,10 @@ class Pet:
             part(f"eye{m}", "head", (m * .0365, -.340, .619), (.0180, .0110, .0205), brown, "eye", (0, 0, m * .35))
             part(f"glint{m}", "head", (m * .0365 - .005, -.3500, .6270), (.0036, .0026, .0042), white, "eye")
             part(f"lid{m}", "head", (m * .0365, -.340, .619), (.0196, .0122, .0222), lid, "lid", (0, 0, m * .35))
+        for m in () if cat else (1, -1):  # seen only when it threatens
+            part(f"brow{m}", "head", (m * .0385, -.3440, .6395), (.0250, .0130, .0090), lid, "brow", (0, -m * .50, m * .35))
+            part(f"fang{m}", "head", (m * .0190, -.4400, .5450), (.0042, .0050, .0120), M.painted("NP_DogTooth", "#cfc4a8", scale=40, amount=.15, gloss=.15, rim=.05, haze=False), "teeth")
+            part(f"tooth{m}", "head", (m * .0065, -.4520, .5480), (.0050, .0040, .0068), M.painted("NP_DogTooth", "#cfc4a8", scale=40, amount=.15, gloss=.15, rim=.05, haze=False), "teeth")
         part("mouth", "head", (0, -.358, .494) if cat else (0, -.398, .540), (.017, .016, .013) if cat else (.019, .040, .012), M.flat("NP_MouthDark", "#3a0d0d"), "mouth")
         if cat:
             return
@@ -447,7 +451,11 @@ class Pet:
             if role in ("eye", "pupil"):
                 w = face["wide"]
                 s = s * ((1 + .50 * w, 1 + .2 * w, 1 + .20 * w) if role == "pupil" else (1 + .10 * w, 1 + .04 * w, 1 + .14 * w))
-                s = s * (1, 1, max(1 - face["blink"], 1e-3))
+                s = s * (1, 1, max((1 - .34 * face["fierce"]) * (1 - face["blink"]), 1e-3))
+            elif role == "brow":
+                s = s * max(face["fierce"], 1e-3)
+            elif role == "teeth":
+                s = s * max(face["fierce"] * min(face["mouth"] * 4, 1), 1e-3)
             elif role == "lid":
                 s = s * max(face["blink"], 1e-3)
             elif role == "mouth":

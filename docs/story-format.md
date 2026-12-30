@@ -38,7 +38,7 @@ A line with `character` moves that character's lips. Without it, the line is nar
 | Clips | walk, run, sit, look, wave, nod, think, laugh, cry, anticipate, squat, floor_sit, tiptoe, lie, cheer, bowl, swagger, reach (breathing, blinking and eye darts are automatic) |
 | Emotions | neutral, happy, joy, wonder, curious, sad, worried, thinking, angry |
 | Cameras | establishing, wide, medium, close_up, extreme_close_up, reaction, push_in, tracking, side_tracking, over_shoulder, low_angle, pov, reveal |
-| Light and weather | midnight, sunrise, daylight, afternoon, sunset, night, nostalgic, cloudy, rain, indoor, home_morning, home_evening, home_night, tv_night |
+| Light and weather | midnight, dusk, sunrise, daylight, afternoon, sunset, night, nostalgic, cloudy, rain, indoor, home_morning, home_evening, home_night, tv_night |
 | Environments | village_lane, school_yard, school_gate, home_interior, neighbour_tv |
 | Props | kite, bat, ball, stump, plate, ladle, badam, blanket, marble_green/blue/red/amber |
 | Transitions | cut; fade in at the start; fade out at the end |
