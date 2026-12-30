@@ -50,3 +50,11 @@ def test_only_ears_belong_to_the_ears():
 def test_revision_uses_midnight_and_leaves_the_first_cut_alone():
     ep = load(REPO / "episodes/ep02b.yaml")
     assert ep["id"] == "ep02b" and "midnight" in PRESETS and {s["lighting"] for s in ep["shots"]} >= {"midnight", "sunset"}
+
+
+def test_a_sentence_does_not_leave_its_last_word_alone():
+    from studio.subtitle_engine.ass import chunks
+
+    ws = [(w, i * 0.4, i * 0.4 + 0.35) for i, w in enumerate("నా దగ్గర ఖరీదైన బొమ్మలు లేవు.".split())]
+    got = [t for t, *_ in chunks(ws)]
+    assert " ".join(got) == " ".join(w for w, *_ in ws) and min(len(t.split()) for t in got) >= 2

@@ -49,6 +49,9 @@ def chunks(ws, max_words=4, max_width=W - 2 * MARGIN):
             cur = []
     if cur:
         out.append(cur)
+    for a, b in zip(out, out[1:]):  # the last word of a sentence never stands alone when its neighbour can join it
+        if len(b) == 1 and len(a) > 2 and not BREAK.search(a[-1][0]) and b[0][1] - a[-1][2] <= 0.6 and width(f"{a[-1][0]} {b[0][0]}") <= max_width:
+            b.insert(0, a.pop())
     res = [[" ".join(x[0] for x in c), c[0][1], c[-1][2] + 0.12] for c in out]
     for a, b in zip(res, res[1:]):
         a[2] = min(a[2], b[1])
