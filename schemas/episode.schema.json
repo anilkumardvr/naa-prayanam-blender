@@ -783,6 +783,7 @@
             "rain",
             "home_morning",
             "home_evening",
+            "home_lamp",
             "home_night",
             "tv_night", "midnight", "dusk"
           ]

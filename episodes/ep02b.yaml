@@ -404,7 +404,7 @@ shots:
   description: She turns from the hearth. A boy, and behind the boy a tail.
   duration: 4.6
   environment: home_interior
-  lighting: home_evening
+  lighting: home_lamp
   camera:
     template: wide
     subject: mother
@@ -436,7 +436,7 @@ shots:
   description: He kneels with folded hands. The puppy sits up beside him with exactly the same face.
   duration: 7.0
   environment: home_interior
-  lighting: home_evening
+  lighting: home_lamp
   camera:
     template: medium
     subject: anil_school
@@ -462,7 +462,7 @@ shots:
   description: Amma, close. She means it. The corner of her mouth does not quite.
   duration: 4.8
   environment: home_interior
-  lighting: home_evening
+  lighting: home_lamp
   camera:
     template: close_up
     fstop: 0
@@ -484,7 +484,7 @@ shots:
   description: Nobody can say no to this face.
   duration: 3.0
   environment: home_interior
-  lighting: home_evening
+  lighting: home_lamp
   camera:
     template: close_up
     yaw: -4
@@ -508,7 +508,7 @@ shots:
   description: She holds out as long as she can. Then she smiles.
   duration: 3.0
   environment: home_interior
-  lighting: home_evening
+  lighting: home_lamp
   camera:
     template: close_up
     fstop: 0
@@ -523,13 +523,13 @@ shots:
   - character: mother
     at: [0, 0.62]
     facing: -6
-    actions: [{clip: look, start: -1, yaw: -6, pitch: -24}, {clip: nod, start: 1.7, end: 2.7}]
-    emotions: [{at: 0, name: angry, weight: 0.5}, {at: 0.7, name: neutral}, {at: 1.4, name: happy}]
+    actions: [{clip: look, start: -1, yaw: -6, pitch: -20, end: 1.2}, {clip: look, start: 1.2, yaw: -4, pitch: -5}, {clip: nod, start: 2.1, end: 2.8, amount: 0.5}]
+    emotions: [{at: 0, name: angry, weight: 0.5}, {at: 0.6, name: neutral}, {at: 1.2, name: joy, weight: 0.75}]
 - id: s03f_friend
   description: He jumps. The puppy barks and spins its tail.
   duration: 5.0
   environment: home_interior
-  lighting: home_evening
+  lighting: home_lamp
   camera:
     template: medium
     subject: anil_school
@@ -560,7 +560,7 @@ shots:
   description: Night. One rat crosses the floor. Then all of them.
   duration: 6.4
   environment: home_interior
-  lighting: home_evening
+  lighting: home_lamp
   camera:
     template: wide
     yaw: -6
@@ -585,7 +585,7 @@ shots:
   description: A rat rolls a laddu past the sleeping guard dog. A second rat stops, looks at the dog, and tiptoes on.
   duration: 3.6
   environment: home_interior
-  lighting: home_evening
+  lighting: home_lamp
   camera:
     template: low_angle
     yaw: 0
@@ -619,7 +619,7 @@ shots:
   description: One runs over her foot.
   duration: 2.6
   environment: home_interior
-  lighting: home_evening
+  lighting: home_lamp
   camera:
     template: medium
     subject: mother
@@ -851,7 +851,7 @@ shots:
   description: The whole floor empties from right to left, and after it comes one small kitten.
   duration: 3.6
   environment: home_interior
-  lighting: home_evening
+  lighting: home_lamp
   camera:
     template: wide
     yaw: 8
@@ -872,7 +872,7 @@ shots:
   description: Asleep in one heap by the wall, the kitten against the dog.
   duration: 5.2
   environment: home_interior
-  lighting: home_evening
+  lighting: home_lamp
   camera:
     template: medium
     fstop: 0
@@ -1561,7 +1561,7 @@ shots:
   description: The whole floor empties from right to left, and after it comes one small kitten.
   duration: 3.2
   environment: home_interior
-  lighting: home_evening
+  lighting: home_lamp
   camera:
     template: wide
     yaw: 8

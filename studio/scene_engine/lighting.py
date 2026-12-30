@@ -38,6 +38,9 @@ PRESETS = {
                          fill="#ffecd2", fill_e=16, haze="#e8d2b0", near=30, far=200, dens=0.2, glow=0.0),
     "home_evening": dict(sun="#ffb066", e=0.0, az=120, el=30, size=3.0, zen="#4a3a34", mid="#5c463a", hor="#6e5242", cloud="#6e5242", shade="#5c463a", amb=0.55,
                          fill="#ffd9ae", fill_e=11, haze="#6e5242", near=30, far=200, dens=0.2, glow=0.0),
+    # the same room after sunset with a stronger bulb: faces stay readable on a phone
+    "home_lamp": dict(sun="#ffb066", e=0.0, az=120, el=30, size=3.0, zen="#6a584e", mid="#7e6656", hor="#927462", cloud="#927462", shade="#7e6656", amb=0.80,
+                      fill="#ffe2c2", fill_e=21, haze="#6e5242", near=30, far=200, dens=0.2, glow=0.0),
     "home_night": dict(sun="#9db8ff", e=0.0, az=120, el=30, size=3.0, zen="#141c38", mid="#1c2648", hor="#263158", cloud="#263158", shade="#1c2648", amb=0.60,
                        fill="#b8c4ea", fill_e=7, haze="#1b2a52", near=30, far=200, dens=0.2, glow=0.0),
     "tv_night": dict(sun="#9db8ff", e=0.55, az=-150, el=42, size=1.5, zen="#0b1430", mid="#182a55", hor="#30406e", cloud="#33456f", shade="#141d3c", amb=0.85,
@@ -48,7 +51,7 @@ PRESETS = {
 def fill_energy(base, preset, template, actors):
     """A restrained face lift for emotional close-ups, preserving night and warm room colours."""
     group = 1 + 0.45 * max(actors - 1, 0)
-    interior = preset in ("indoor", "home_morning", "home_evening", "home_night", "tv_night")
+    interior = preset in ("indoor", "home_morning", "home_evening", "home_lamp", "home_night", "tv_night")
     close = template in ("close_up", "extreme_close_up", "reaction", "medium", "push_in")
     return base * group * (1.25 if interior and close else 1.0)
 
