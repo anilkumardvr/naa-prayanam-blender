@@ -38,7 +38,7 @@ A line with `character` moves that character's lips. Without it, the line is nar
 | Clips | walk, run, sit, look, wave, nod, think, laugh, cry, anticipate, squat, floor_sit, tiptoe, lie, cheer, bowl, swagger, reach (breathing, blinking and eye darts are automatic) |
 | Emotions | neutral, happy, joy, wonder, curious, sad, worried, thinking, angry |
 | Cameras | establishing, wide, medium, close_up, extreme_close_up, reaction, push_in, tracking, side_tracking, over_shoulder, low_angle, pov, reveal |
-| Light and weather | sunrise, daylight, afternoon, sunset, night, nostalgic, cloudy, rain, indoor, home_morning, home_evening, home_night, tv_night |
+| Light and weather | midnight, sunrise, daylight, afternoon, sunset, night, nostalgic, cloudy, rain, indoor, home_morning, home_evening, home_night, tv_night |
 | Environments | village_lane, school_yard, school_gate, home_interior, neighbour_tv |
 | Props | kite, bat, ball, stump, plate, ladle, badam, blanket, marble_green/blue/red/amber |
 | Transitions | cut; fade in at the start; fade out at the end |
@@ -49,7 +49,7 @@ A line with `character` moves that character's lips. Without it, the line is nar
 
 **Loudness.** Give sounds and music a `level` in LUFS, not `gain_db`: recordings arrive anywhere between -6 and -55. The voice plays at -17. Good values: music -24, room sounds -33, single sounds -23. Music steps back by itself while somebody speaks.
 
-**Animals.** `animals: [{kind: dog, at: [x, y], facing: 20, actions: [...]}]`, at most one `dog` and one `cat` in a shot. Actions: `walk` and `trot` (with `to`), `sit`, `lie`, `look`, `wag`, `pant` and `bark` (the cat opens its mouth to mew). `asleep: true` closes the eyes, `height` puts it on a cot or wall.
+**Animals.** `animals: [{kind: dog, at: [x, y], facing: 20, actions: [...]}]`, at most one `dog` and one `cat` in a shot. Actions: `walk` and `trot` (with `to`), `sit`, `lie`, `look`, `wag`, `pant` and `bark` (the cat opens its mouth to mew), `alert` (rigid, on guard; barks come in bursts), `growl`, `fear` (crouched, ears flat, eyes wide) and `dash` (a sprint, with `to`). `asleep: true` closes the eyes, `height` puts it on a cot or wall.
 
 **Hands and props.** `{clip: reach, side: R, points: [[time, sideways, forward, height], ...]}` puts the palm at real places in metres. A prop with `hold: {character, side}` stays in that hand; with `until` it is let go and follows `path`.
 

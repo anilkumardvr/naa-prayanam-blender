@@ -1,0 +1,190 @@
+# Episode 2, horror revision. Only the three preview moments so far; the words are the owner's approved script, unchanged.
+# The first published-style cut stays untouched in ep02.yaml.
+schema_version: 1
+id: ep02b
+title: {te: "నాకు కనిపించనిది… వాటికి కనిపించిందా?", en: "Did they see what I could not?"}
+hook: {te: "అర్ధరాత్రి…"}
+takeaway: {te: "నా కోసం ఎదురుచూసే… రెండు ప్రాణాలు ఉండేవి."}
+cliffhanger:
+  question: {te: "అసలు ఆ రోజు నేను అక్కడ ఏం చూశాను?"}
+  leads_to: what he met near a banyan tree beside the railway tracks
+source:
+  kind: personal_memory
+  memory_ref: owner, final script given in chat on 29 Dec 2026
+  facts_confirmed: true
+  public_release: true
+consent:
+- {person: "mother and an elderly neighbour", relationship: "family, neighbour", status: anonymised}
+video: {fps: 24, seed: 4}
+characters: [anil_home, anil_school]
+shots:
+# ---- preview 1: horror opening
+- id: s01a_guard
+  description: Midnight outside the house. Tommy stands braced in the lane and barks at something beyond the camera.
+  duration: 3.4
+  environment: village_lane
+  lighting: midnight
+  camera: {template: low_angle, yaw: 12, dist: 1.45, height: 0.36, look: 0.52, lens: 32, push: 0.16, crane: 0, orbit: 0.03, fstop: 0, handheld: 0.8}
+  animals:
+  - kind: dog
+    at: [0, 0]
+    facing: 34
+    actions:
+    - {clip: alert, start: -1}
+    - {clip: growl, start: -1, end: 0.35}
+    - {clip: bark, start: 0.3}
+    - {clip: look, start: -1, yaw: -8, pitch: 4}
+  lines:
+  - {voice: narrator, text: "అర్ధరాత్రి...", at: 0.1, delivery: whispers}
+  - {voice: narrator, text: "మా కుక్క చీకట్లోకి చూస్తూ... ఆగకుండా మొరుగుతోంది.", at: 1.6, delivery: nervous}
+  sounds:
+  - {prompt: "village dog barking fiercely at a stranger, protective, several barks, outdoors, no music", duration: 3, level: -21, at: 0.3}
+  - {prompt: "quiet village night, soft crickets, no music", duration: 5, level: -36, at: 0, until: s01b_eyes}
+- id: s01b_eyes
+  description: Pinky by the wall. Ears go flat, the body sinks, the eyes widen. Then she bolts.
+  duration: 2.1
+  environment: village_lane
+  lighting: midnight
+  camera: {template: extreme_close_up, yaw: -8, dist: 0.68, height: 0.24, look: 0.27, tilt: -0.07, lens: 50, push: 0.10, crane: 0, orbit: 0, fstop: 0}
+  animals:
+  - kind: cat
+    at: [-0.05, 0]
+    facing: -8
+    actions:
+    - {clip: look, start: -1, yaw: 10, pitch: 6}
+    - {clip: fear, start: 0.35}
+    - {clip: dash, start: 1.5, end: 2.5, to: [-1.9, -0.9]}
+# ---- preview 2: two lives waiting for him
+- id: s06a_home
+  description: He is back from school. The bag is still on his back when Tommy reaches him and Pinky comes to his legs.
+  duration: 3.2
+  environment: village_lane
+  lighting: sunset
+  camera: {template: wide, subject: anil_school, anchor_time: 2, yaw: 14, dist: 3.3, height: 0.72, look: 0.60, shift: 0.10, lens: 34, push: 0.10, orbit: 0.03, fstop: 0}
+  actors:
+  - character: anil_school
+    at: [-0.1, 2.9]
+    facing: 0
+    actions:
+    - {clip: walk, start: -0.6, end: 1.0, to: [0, 1.6], stride: 0.6}
+    - {clip: squat, start: 1.0}
+    - {clip: look, start: 0.2, yaw: 24, pitch: -16}
+    - {clip: reach, side: L, points: [[1.7, 0.34, 0.22, 0.52], [2.3, 0.38, 0.16, 0.55], [2.9, 0.34, 0.22, 0.52], [3.6, 0.38, 0.16, 0.55]], grip: 0.2, blend: 0.6}
+    emotions:
+    - {at: 0, name: happy}
+    - {at: 0.7, name: joy, blend: 0.4}
+  animals:
+  - kind: dog
+    at: [1.75, 0.1]
+    actions:
+    - {clip: trot, start: -0.5, end: 1.5, to: [0.66, 1.42]}
+    - {clip: wag, start: -1}
+    - {clip: pant, start: 0.2}
+    - {clip: look, start: 1.2, yaw: -30, pitch: 14}
+  - kind: cat
+    at: [-1.25, 0.5]
+    actions:
+    - {clip: walk, start: -0.6, end: 2.5, to: [-0.34, 1.20]}
+    - {clip: look, start: 1.6, yaw: 20, pitch: 18}
+  lines:
+  - {voice: narrator, text: "నా దగ్గర ఖరీదైన బొమ్మలు లేవు.", at: 0.2, delivery: softly}
+  sounds:
+  - {prompt: "evening in Indian village fields, birds going home, a distant cow bell, light breeze, no music", duration: 6, level: -33, at: 0, until: s06b_two}
+  - {prompt: "happy dog panting softly, close up, no music", duration: 2.5, level: -25, at: 1.0}
+- id: s06b_two
+  description: Evening gold. He sits between them, one hand on Tommy, Pinky leaning on his knee.
+  duration: 4.4
+  environment: village_lane
+  lighting: sunset
+  camera: {template: medium, subject: anil_home, yaw: -6, dist: 2.4, height: 0.70, look: 0.50, shift: 0.06, lens: 35, push: 0.14, orbit: 0.02, fstop: 0}
+  actors:
+  - character: anil_home
+    at: [0, 1.6]
+    facing: 4
+    actions:
+    - {clip: floor_sit, start: -1}
+    - {clip: reach, side: L, points: [[-1, 0.36, 0.12, 0.46], [1.1, 0.40, 0.04, 0.44], [2.2, 0.36, 0.12, 0.46], [3.4, 0.40, 0.04, 0.44], [4.6, 0.36, 0.12, 0.46]], grip: 0.2}
+    - {clip: look, start: 0.3, yaw: 28, pitch: -4, end: 2.0}
+    - {clip: look, start: 2.3, yaw: -26, pitch: -20}
+    emotions:
+    - {at: 0, name: happy}
+    - {at: 2.4, name: joy, weight: 0.7, blend: 0.8}
+  animals:
+  - kind: dog
+    at: [0.50, 1.68]
+    facing: -12
+    actions:
+    - {clip: sit, start: -1}
+    - {clip: wag, start: -1}
+    - {clip: pant, start: 0.8, end: 2.6}
+    - {clip: look, start: 0.4, yaw: -30, pitch: 12, end: 2.8}
+  - kind: cat
+    at: [-0.40, 1.36]
+    facing: 22
+    actions:
+    - {clip: sit, start: -1}
+    - {clip: look, start: 2.0, yaw: 26, pitch: 20}
+  lines:
+  - {voice: narrator, text: "కానీ నా కోసం ఎదురుచూసే... రెండు ప్రాణాలు ఉండేవి.", at: 0.3, delivery: softly}
+# ---- preview 3: he goes out to look
+- id: s09a_fixed
+  description: Tommy does not turn to him. Rigid, growling, fixed on one place. Pinky cowers behind.
+  duration: 3.0
+  environment: village_lane
+  lighting: midnight
+  camera: {template: low_angle, yaw: 50, dist: 1.8, height: 0.36, look: 0.46, lens: 30, push: 0.12, crane: 0, orbit: 0.03, fstop: 0}
+  animals:
+  - kind: dog
+    at: [0, 0]
+    facing: 20
+    actions:
+    - {clip: alert, start: -1}
+    - {clip: growl, start: -1, end: 1.7}
+    - {clip: bark, start: 1.7}
+  - kind: cat
+    at: [-0.35, 0.90]
+    facing: 30
+    actions:
+    - {clip: fear, start: -1}
+  lines:
+  - {voice: narrator, text: "మా కుక్క నా వైపు చూడలేదు. ఒకే వైపు చూస్తూ... మొరుగుతోంది.", at: 0.1, delivery: nervous}
+  sounds:
+  - {prompt: "quiet village night, soft crickets, no music", duration: 5, level: -36, at: 0, until: s09c_nothing}
+  - {prompt: "village dog barking fiercely at a stranger, protective, several barks, outdoors, no music", duration: 3, level: -25, at: 1.7}
+- id: s09b_face
+  description: Anil in front of the house, afraid to come closer. His eyes go first, then his head.
+  duration: 2.2
+  environment: village_lane
+  lighting: midnight
+  camera: {template: close_up, subject: anil_home, yaw: 14, dist: 1.5, height: 1.02, look: 0.96, lens: 60, push: 0.16, orbit: 0}
+  actors:
+  - character: anil_home
+    at: [-0.7, 1.3]
+    facing: 20
+    actions:
+    - {clip: look, start: 0.7, yaw: -30, pitch: -2}
+    - {clip: reach, side: R, points: [[-1, -0.05, 0.13, 0.76], [2.4, -0.04, 0.12, 0.78]], grip: 1.0}
+    emotions:
+    - {at: 0, name: worried}
+    - {at: 0.9, name: wonder, weight: 0.75, blend: 0.5}
+  lines:
+  - {voice: narrator, text: "నేనూ... అటే చూశాను.", at: 0.2, delivery: slowly}
+- id: s09c_nothing
+  description: Over his shoulder, past Tommy. The lane, the moon, and nobody.
+  duration: 2.6
+  environment: village_lane
+  lighting: midnight
+  camera: {template: over_shoulder, subject: anil_home, yaw: 8, dist: 1.1, height: 1.22, look: 0.86, shift: 0.42, lens: 28, push: 0.12, orbit: 0, fstop: 0}
+  actors:
+  - character: anil_home
+    at: [-0.35, 0.2]
+    facing: 180
+    emotions:
+    - {at: 0, name: worried}
+  animals:
+  - kind: dog
+    at: [0.32, 1.75]
+    facing: 176
+    actions:
+    - {clip: alert, start: -1}
+    - {clip: growl, start: -1}

@@ -536,5 +536,12 @@ def build(coll, params):
     _hand_pump(coll, 1.72, 6.9)
     _haystack(coll, rng, -4.9, 9.4, 0.85)
     _banana(coll, rng, ((3.1, 7.6, 0.95), (3.7, 8.3, 1.15), (3.0, 9.0, 0.8), (-2.9, 8.3, 0.9)))
-    moving = [_washing(coll, (-2.55, 7.35, 1.72), (-2.15, 10.3, 1.75)), _hens(coll, ((-1.45, 4.3, 2.1, "#8a4a26"), (1.35, 5.2, -0.7, "#2f2724"), (1.62, 4.7, 1.2, "#c9a06a")))]
+    from ...animation_engine.clips import drift
+    from .common import lamp
+
+    night = params.get("lighting") in ("night", "midnight")
+    moving = [_washing(coll, (-2.55, 7.35, 1.72), (-2.15, 10.3, 1.75)), *([] if night else [_hens(coll, ((-1.45, 4.3, 2.1, "#8a4a26"), (1.35, 5.2, -0.7, "#2f2724"), (1.62, 4.7, 1.2, "#c9a06a")))])]
+    if night:  # the lantern of the house is the only warm light; the hens are asleep
+        glow = lamp(params.get("lights", coll), "porch_lantern", (-2.40, 2.30, 1.55), "#ffac58", 16, 0.06)
+        moving.append(lambda t: setattr(glow.data, "energy", 16 * (1 + 0.14 * drift(t, 300, 3.0) + 0.06 * drift(t, 320, 8.0))))
     return {"sway": palms, "animate": moving}

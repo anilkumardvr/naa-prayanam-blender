@@ -151,8 +151,35 @@ def _between(a0, b0, a1, b1, hint0, hint1):
     return frame(b1 - a1, hint1) @ frame(b0 - a0, hint0).T
 
 
+# one full cycle in body lengths, share of it with the paw on the ground, height of the step
+GAITS = {"walk": (.46, .56, .055), "trot": (.62, .56, .055), "dash": (1.50, .30, .085)}
+
+
+def bark_burst(x):
+    """Jaw 0..1: two or three sharp barks, a breath, again. Opens fast, closes slower."""
+    if x < 0:
+        return 0.0
+    x = x % 1.62
+    for a, size in ((.04, 1.0), (.40, .85), (.74, 1.0)):
+        if a <= x < a + .27:
+            u = (x - a) / .27
+            return size * (ease(u, 0, .22) * (1 - ease(u, .35, 1.0)))
+    return 0.0
+
+
+def ear_shape(kind, v):
+    """Which part of the coat is an ear: weight per vertex, and the hinge of the left one."""
+    z0, hinge = (.612, (.066, -.255, .612)) if kind == "cat" else (.660, (.060, -.247, .660))
+    if kind == "rat":
+        return None, None
+    s = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
+    return s((v[:, 2] - z0) / .028) * s((np.abs(v[:, 0]) - .032) / .018), np.array(hinge)
+
+
 class PetPerformance:
-    """actor: {kind, at, facing, actions: [{clip: trot|walk|sit|lie|look|wag|pant|bark (the cat mews), start, end, to, yaw, pitch, amount}]}"""
+    """actor: {kind, at, facing, actions: [{clip: trot|walk|dash|sit|lie|look|wag|pant|bark (the cat mews)|alert|growl|fear, start, end, to, yaw, pitch, amount}]}
+
+    alert: a dog on guard, braced and rigid, whose barks come in separate bursts. fear: a cat pressed to the ground, ears flat, eyes wide."""
 
     def __init__(self, actor, duration, seed=0):
         self.a, self.dur, self.seed = actor, duration, seed
@@ -162,7 +189,7 @@ class PetPerformance:
         self.blinks = auto_blinks(max(duration, 0), seed, first=1.7 + .3 * (seed % 5))
         self.moves, pos, yaw = [], np.array(actor["at"], float), math.radians(actor.get("facing", 0))
         for k in actor.get("actions", []):
-            if k["clip"] in ("trot", "walk"):
+            if k["clip"] in GAITS:
                 to = np.array(k["to"], float)
                 d = to - pos
                 y = math.atan2(d[0], -d[1])
@@ -182,9 +209,9 @@ class PetPerformance:
                 s = x * x / (2 * r) if x < r else 1 - r - (1 - x) ** 2 / (2 * r) if x > 1 - r else x - r / 2
                 s /= 1 - r
                 sp = min(x / r, (1 - x) / r, 1.0)
-                turn = ease(t, a - .45, a + .15) if i or abs(y1 - y0) > 1e-3 else 1.0
+                turn = ease(t, a - .14, a + .10) if kind == "dash" else ease(t, a - .45, a + .15) if i or abs(y1 - y0) > 1e-3 else 1.0
                 d = (y1 - y0 + math.pi) % (2 * math.pi) - math.pi
-                return p + (q - p) * s, y0 + d * (turn if i else 1.0), done + L * s, max(sp, 0.0), kind
+                return p + (q - p) * s, y0 + d * (turn if i or kind == "dash" else 1.0), done + L * s, max(sp, 0.0), kind
             done += L
         raise AssertionError
 
@@ -197,6 +224,14 @@ class PetPerformance:
                     out, last = x, k
         return out, last
 
+    def _twitch(self, t):
+        """(left, right): an ear flicks now and then, never both together."""
+        out = []
+        for i, every in enumerate((3.1, 4.3)):
+            x = (t + self.seed * .7 + 1.3 * i) % every
+            out.append(math.sin(math.pi * x / .22) if x < .22 else 0.0)
+        return out
+
     def solve(self, t):
         """World joints and rotations: {bone: (rotation, new head position)}, plus face values."""
         J, cat = self.J, self.a.get("kind") == "cat"
@@ -208,7 +243,15 @@ class PetPerformance:
         pant, _ = self._amount("pant", t, .3)
         bark, bk = self._amount("bark", t, .06)
         lk, look = self._amount("look", t, .35)
-        cyc = .62 if kind == "trot" else .46
+        alert, _ = self._amount("alert", t, .25)
+        growl, _ = self._amount("growl", t, .3)
+        fear, _ = self._amount("fear", t, .16)
+        cyc, st, high = GAITS[kind]
+        dash = speed if kind == "dash" else 0.0
+        jaw = bark * abs(math.sin(9 * (t - bk.get("start", 0))))
+        if alert > 0:  # separate barks thrown forward by the whole body, not a flapping jaw
+            jaw = jaw * (1 - alert) + alert * bark * bark_burst(t - bk.get("start", 0))
+        still = 1 - .8 * alert  # a dog on guard does not let its head wander
         ph = dist / cyc
         # Crossfade fixed-frequency breathing and panting instead of abruptly changing phase.
         br = (1 - pant) * math.sin(2 * math.pi * t * .42 + self.seed) + pant * math.sin(2 * math.pi * t * 2.6 + self.seed)
@@ -218,6 +261,12 @@ class PetPerformance:
         # trunk
         pel = J["pelvis"] + (0.006 * math.sin(2 * math.pi * ph) * speed, 0, bob)
         che = J["chest"] + (-.004 * math.sin(2 * math.pi * ph) * speed, 0, -bob * .6 + .0025 * br)
+        if alert or fear or dash:
+            shiver = .0016 * math.sin(2 * math.pi * 11 * t) * fear * (1 - dash)
+            flex = math.sin(2 * math.pi * ph) * dash  # a sprinting cat folds and stretches its back
+            pel = pel + np.array([0, .018, -.022]) * alert + np.array([shiver, .02, -.085 * (1 - dash)]) * fear + np.array([0, -.030 * flex, .030 * flex])
+            che = che + np.array([0, -.020 - .024 * jaw, .012 + .012 * jaw]) * alert + np.array([shiver, .02, -.110 * (1 - dash)]) * fear + np.array([0, .018 * flex, -.020 * flex])
+            che = che + np.array([0, -.010, -.030]) * growl
         pel = pel * (1 - sit) + np.array([0, .150, .120]) * sit
         che = che * (1 - sit) + np.array([0, -.060, .352 + .002 * br]) * sit
         pel = pel * (1 - lie) + np.array([.010, .165, .112]) * lie
@@ -227,11 +276,11 @@ class PetPerformance:
         R = {"pelvis": _between(J["pelvis"], J["chest"], pel, che, up, up)}
         P["pelvis"], P["chest"] = pel, che
         # neck and head: level gaze whatever the body does
-        ry, rp = math.radians(look.get("yaw", 0)) * lk + .10 * drift(t, self.seed + 5, .35), math.radians(look.get("pitch", 0)) * lk + .05 * drift(t, self.seed + 6, .4) + .30 * bark * abs(math.sin(9 * (t - bk.get("start", 0))))
+        ry, rp = math.radians(look.get("yaw", 0)) * lk + .10 * still * drift(t, self.seed + 5, .35), math.radians(look.get("pitch", 0)) * lk + .05 * still * drift(t, self.seed + 6, .4) + (.30 - .26 * alert) * jaw - .10 * alert - .16 * growl + .10 * fear
         R["chest"] = R["pelvis"] @ S.rot(rx=-.25 * sit)
         P["neck"] = che + R["chest"] @ (J["neck"] - J["chest"])
         nd = J["head"] - J["neck"]
-        nk = S.rot(rx=.10 * speed + .35 * lie * (1.9 if self.a.get("asleep") else 1.0) - .10 * sit - .35 * rp, rz=.45 * ry)
+        nk = S.rot(rx=.10 * speed + .35 * lie * (1.9 if self.a.get("asleep") else 1.0) - .10 * sit - .35 * rp + .22 * alert + .30 * growl + .35 * fear, rz=.45 * ry)
         R["neck"] = nk
         P["head"] = P["neck"] + nk @ nd
         R["head"] = S.rot(rx=(.35 if self.a.get("asleep") else 0) * lie - .75 * rp + .02 * math.sin(4 * math.pi * ph) * speed, ry=.16 * lk * math.sin(ry) + .05 * drift(t, self.seed + 7, .3), rz=ry)
@@ -240,27 +289,29 @@ class PetPerformance:
         idle_rate, excited_rate = (.35, .8) if cat else (1.2, 3.8)
         idle = .12 * math.sin(2 * math.pi * idle_rate * t + phase)
         excited = (.12 + .75 * wk.get("amount", 1.0)) * math.sin(2 * math.pi * excited_rate * t + phase)
-        swing = ((1 - wag) * idle + wag * excited) * (1 - lie * .95) + .10 * math.sin(2 * math.pi * ph) * speed
+        swing = ((1 - wag) * idle + wag * excited) * (1 - lie * .95) * (1 - .85 * alert) + .10 * math.sin(2 * math.pi * ph) * speed
         # A relaxed puppy's tail has a little more follow-through without changing paw contact.
         if self.a.get("kind", "dog") == "dog" and self.a.get("young"):
             swing *= 1.10
         droop = (1.30 * lie + .95 * sit) if cat else 0 if self.a.get("kind") == "rat" else (1.05 * lie + .25 * sit)
+        droop += 1.25 * fear * (1 - .55 * dash) - .30 * alert  # tucked in fear, stiff and high on guard
         base, rot = P["pelvis"] + R["pelvis"] @ (J["tail0"] - J["pelvis"]), R["pelvis"]
         for i in range(3):
             rot = rot @ S.rot(rx=-droop * (1.0 if i == 0 else .15), rz=swing * (.55 + .30 * i))
             R[f"tail{i}"], P[f"tail{i}"] = rot, base
             base = base + rot @ (J[f"tail{i + 1}"] - J[f"tail{i}"])
         # legs
-        off = {"FL": 0.0, "HR": .04, "FR": .5, "HL": .54}
+        off = {"FL": 0.0, "FR": .10, "HL": .50, "HR": .58} if kind == "dash" else {"FL": 0.0, "HR": .04, "FR": .5, "HL": .54}
         for g in LEGS:
             m = 1 if g[1] == "L" else -1
             body = "chest" if g[0] == "F" else "pelvis"
             top = P[body] + (R["pelvis"] if body == "pelvis" else R["pelvis"]) @ (J[f"{g}0"] - J[body])
             c = (ph + off[g]) % 1.0
-            st = .56
             fwd = cyc * st * (.5 - c / st) if c < st else cyc * st * (-.5 + ease((c - st) / (1 - st)))
-            lift = 0.0 if c < st else .055 * math.sin(math.pi * (c - st) / (1 - st))
+            lift = 0.0 if c < st else high * math.sin(math.pi * (c - st) / (1 - st))
             tgt = J[f"{g}2"] + (0, -fwd * speed, lift * speed)
+            tgt = tgt + np.array([m * .020, -.030 if g[0] == "F" else .040, 0]) * alert * (1 - speed)  # braced: feet apart and planted
+            tgt = tgt + np.array([m * .012, -.055 if g[0] == "F" else .010, 0]) * fear * (1 - speed)  # paws in front, elbows folded back
             curl = (.9 * math.sin(math.pi * (c - st) / (1 - st)) if c >= st else 0.0) * speed
             sitp = np.array([m * .066, -.140, .070]) if g[0] == "F" else np.array([m * .098, .110, .062])
             liep = np.array([m * .060, -.300, .030]) if g[0] == "F" else np.array([m * .120, .130, .030])
@@ -276,7 +327,8 @@ class PetPerformance:
         turn, org = S.rot(rz=yaw), np.array([pos[0], pos[1], self.a.get("height", 0.0)])
         bl = 1.0 if self.a.get("asleep") else 0.0
         bl = max(bl, blink(t, self.blinks)["face:lid:blink"])
-        return {b: (turn @ R[b], org + turn @ P[b] * self.k) for b in R}, {"blink": bl, "mouth": max(.55 * pant * (.75 + .25 * br), bark * abs(math.sin(9 * (t - bk.get("start", 0))))), "tongue": pant}
+        return {b: (turn @ R[b], org + turn @ P[b] * self.k) for b in R}, {"blink": bl, "mouth": max(.55 * pant * (.75 + .25 * br), jaw, growl * (.24 + .05 * math.sin(2 * math.pi * 13 * t))), "tongue": pant,
+            "wide": max(fear, .45 * alert), "ears": (fear + .55 * growl * (1 - fear), alert, self._twitch(t))}
 
 
 class Pet:
@@ -298,6 +350,7 @@ class Pet:
         self.W = np.stack([W[n] for n in self.names], 1).astype(np.float32)
         self.coat = _mesh(f"{name}_coat", self.v, f, coll, col, rest=self.v)
         self.v = self.v.astype(float)
+        self.ear, self.hinge = ear_shape(kind, self.v)
         fur = M.painted("NP_DogCoat", "#a5672f", dark="#7c4720", light="#c88a4a", scale=26, stretch=(1, .35, 1), amount=.45, toon=.15, rim=.28, rim_color="#ffc48a", use_attr=True, haze=False, coords="Rest", bump=(210, .45, .0016))
         self.coat.data.materials.append(fur)
         ink = bpy.data.objects.new(f"{name}_ink", self.coat.data)
@@ -322,7 +375,7 @@ class Pet:
 
         for m in (1, -1) if cat else ():
             part(f"eye{m}", "head", (m * .050, -.3400, .565), (.0260, .0150, .0290), M.painted("NP_CatEye", "#c9a21c", scale=30, amount=.3, gloss=.10, rim=.2, haze=False), "eye", (0, 0, m * .32))
-            part(f"pupil{m}", "head", (m * .0485, -.3515, .565), (.0145, .0065, .0225), brown, "eye", (0, 0, m * .32))
+            part(f"pupil{m}", "head", (m * .0485, -.3515, .565), (.0145, .0065, .0225), brown, "pupil", (0, 0, m * .32))
             part(f"glint{m}", "head", (m * .050 - .006, -.3580, .576), (.0050, .0034, .0056), white, "eye")
             part(f"lid{m}", "head", (m * .050, -.3400, .565), (.0276, .0166, .0306), M.painted("NP_CatLid", "#c87a34", scale=30, amount=.2, rim=.1, haze=False), "lid", (0, 0, m * .32))
             for i in range(3):
@@ -362,22 +415,38 @@ class Pet:
         for o in self.objs:
             o.hide_render = x
 
+    def _ears(self, state):
+        """Flat back in fear, pricked on guard, a flick when nothing happens."""
+        back, up, twitch = state
+        if self.ear is None or (back < 1e-3 and up < 1e-3 and max(twitch) < 1e-3):
+            return self.v
+        v = self.v.copy()
+        for m, f in ((1, twitch[0]), (-1, twitch[1])):
+            k = (self.ear > 1e-3) & (v[:, 0] * m > 0)
+            h = self.hinge * (m, 1, 1)
+            R = S.rot(rx=-1.15 * back - .30 * up * (1 - back) - .22 * f, ry=m * (.50 * back - .12 * up * (1 - back) + .10 * f))
+            v[k] += self.ear[k, None] * ((v[k] - h) @ R.T + h - v[k])
+        return v
+
     def pose(self, t):
         from mathutils import Matrix
 
         B, face = self.perf.solve(t)
+        rest = self._ears(face["ears"])
         out = np.zeros_like(self.v)
         for i, n in enumerate(self.names):
             w = self.W[:, i]
             k = w > 1e-3
             R, p = B[n]
-            out[k] += w[k, None] * ((self.v[k] - self.J[n]) * self.perf.k * (self.perf.head if n == "head" else 1) @ R.T + p)
+            out[k] += w[k, None] * ((rest[k] - self.J[n]) * self.perf.k * (self.perf.head if n == "head" else 1) @ R.T + p)
         self.coat.data.vertices.foreach_set("co", out.astype(np.float32).ravel())
         self.coat.data.update()
         for o, bone, at, size, role, r in self.parts:
             R, p = B[bone]
             s = size.copy()
-            if role == "eye":
+            if role in ("eye", "pupil"):
+                w = face["wide"]
+                s = s * ((1 + .50 * w, 1 + .2 * w, 1 + .20 * w) if role == "pupil" else (1 + .10 * w, 1 + .04 * w, 1 + .14 * w))
                 s = s * (1, 1, max(1 - face["blink"], 1e-3))
             elif role == "lid":
                 s = s * max(face["blink"], 1e-3)

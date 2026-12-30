@@ -784,7 +784,7 @@
             "home_morning",
             "home_evening",
             "home_night",
-            "tv_night"
+            "tv_night", "midnight"
           ]
         },
         "transition": {
@@ -972,7 +972,7 @@
                         "look",
                         "wag",
                         "pant",
-                        "bark"
+                        "bark", "dash", "alert", "growl", "fear"
                       ]
                     },
                     "start": {

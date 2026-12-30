@@ -23,6 +23,9 @@ PRESETS = {
                      fill="#dcecff", fill_e=14, haze="#cfe3ea", near=14, far=120, dens=0.62, glow=0.2),
     "night": dict(sun="#9db8ff", e=0.85, az=-140, el=48, size=1.2, zen="#0b1430", mid="#182a55", hor="#30406e", cloud="#33456f", shade="#141d3c", amb=0.55,
                   fill="#8ea6e6", fill_e=5, haze="#1b2a52", near=8, far=70, dens=0.72, glow=0.0),
+    # the hour when nobody is awake: a cold moon from behind draws the edges, the face fill keeps expressions readable
+    "midnight": dict(sun="#a9c4ff", e=1.9, az=8, el=52, size=1.0, zen="#050a1c", mid="#0c1736", hor="#1d2f5a", cloud="#22335f", shade="#0a1330", amb=0.42,
+                     fill="#b4c6f7", fill_e=24, haze="#142248", near=5, far=42, dens=0.90, glow=0.0),
     "nostalgic": dict(sun="#ffc37a", e=4.6, az=52, el=24, size=2.6, zen="#9aa7a8", mid="#ecc79a", hor="#ffe3ae", cloud="#fff0cf", shade="#d9b08f", amb=1.05,
                       fill="#ffe2bd", fill_e=30, haze="#f8d6a2", near=5, far=70, dens=0.85, glow=1.2),
     "indoor": dict(sun="#ffdba8", e=3.0, az=120, el=30, size=3.0, zen="#8a8078", mid="#a89a8a", hor="#c9b8a0", cloud="#c9b8a0", shade="#a89a8a", amb=0.55,
