@@ -152,7 +152,7 @@ shots:
   sounds: [{prompt: 'village dog barking fiercely at a stranger, protective, several barks, outdoors, no music', duration: 3, level: -25, at: 0.1}]
 - id: s01d_eyes
   description: Pinky by the wall. Ears go flat, the body sinks, the eyes widen. Then she bolts.
-  duration: 2.7
+  duration: 3.125
   environment: village_lane
   lighting: midnight
   camera:
@@ -176,7 +176,7 @@ shots:
   sounds: [{prompt: 'small kitten, one brave little hiss and growl, no music', duration: 1.5, level: -24, at: 0.5}]
 - id: s01e_wake
   description: Anil has come out. He turns his face to where they were looking.
-  duration: 2.8
+  duration: 3.75
   environment: village_lane
   lighting: midnight
   camera:
@@ -199,7 +199,7 @@ shots:
   lines: [{voice: narrator, text: అవి చూసిన వైపే... నేనూ చూశాను., at: 0.15, delivery: slowly}]
 - id: s01f_empty
   description: 'Over his shoulder: the lane, the moon, and nobody.'
-  duration: 2.6
+  duration: 3.0
   environment: village_lane
   lighting: midnight
   camera:
@@ -218,7 +218,7 @@ shots:
   lines: [{voice: narrator, text: అక్కడ... ఎవరూ లేరు., at: 0.4, delivery: whispers}]
 - id: s01g_dark
   description: The empty dark itself, coming slowly nearer.
-  duration: 3.3
+  duration: 4.5
   environment: village_lane
   lighting: midnight
   camera:
@@ -232,7 +232,7 @@ shots:
     shift: 0.3
     lens: 30
     push: 0.3
-  lines: [{voice: narrator, text: 'మరి అవి... దేన్ని చూసి భయపడ్డాయి?', at: 0.3, delivery: curious}]
+  lines: [{voice: narrator, text: 'మరి అవి... దేన్ని చూసి భయపడ్డాయి?', at: 1.0, delivery: curious}]
 - id: s01h_mark
   description: A red question mark lands on the dark. Hold. Then the past.
   duration: 1.5
@@ -1127,7 +1127,7 @@ shots:
   lines: [{voice: narrator, text: 'నేను మాత్రం మనసులో ఒకటే అడిగేవాడిని... ఇది నిజమేనా?', at: 0.2, delivery: skeptical}]
 - id: s07f_tales
   description: Evening. An old neighbour tells a ghost story with both hands. One small listener is not impressed.
-  duration: 9.0
+  duration: 7.5
   environment: village_lane
   lighting: sunset
   camera:
@@ -1618,7 +1618,7 @@ shots:
   sounds: [{prompt: 'slow deep heartbeat, close, tense, no music', duration: 4, level: -25, at: 0.2}]
 - id: s10e_fear
   description: The dark he has always known stands close behind him now.
-  duration: 7.0
+  duration: 7.625
   environment: village_lane
   lighting: midnight
   camera:
