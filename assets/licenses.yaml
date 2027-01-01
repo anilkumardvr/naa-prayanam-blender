@@ -20,3 +20,9 @@ assets:
     author: Anil Kumar Devandla
     license: original
     commercial_use: true
+  - path: episodes/thumbnails
+    title: Episode thumbnails (lettering in Baloo Tammudu 2, OFL-1.1)
+    source: Rendered by this repository
+    author: Anil Kumar Devandla
+    license: original
+    commercial_use: true

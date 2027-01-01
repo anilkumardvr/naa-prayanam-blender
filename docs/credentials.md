@@ -10,6 +10,6 @@ The demo, the tests and the preview need **no credentials**.
 | `NP_VOICE_NARRATOR` | secret | – | narrator | ElevenLabs → Voices → copy voice ID |
 | `NP_VOICE_CHILD` | secret | – | child's lines | same |
 | `YOUTUBE_SIGNIN` | secret | – | YouTube | `python3 scripts/connect_youtube.py <client file>`; it accepts only the Naa Prayanam channel |
-| `IG_ACCESS_TOKEN` | secret | publication | Instagram, later | a new Meta app, with the new professional account |
+| `IG_ACCESS_TOKEN` | secret | publication | Instagram | Meta Business settings → System users → Generate token, for @naaprayanamworld only (starts with `EAA`). Test it: Actions → Instagram at episode time → Run workflow → check |
 
 Do not reuse sign-ins from your other channels: separate keys are what make a mix-up impossible.

@@ -11,9 +11,10 @@ CODE=$(sha256sum "$T/final.mp4" | cut -c1-12)
 {
   echo "@${GITHUB_REPOSITORY_OWNER} this episode is ready."
   echo; echo "**1. Watch it:** [small copy, plays in the browser](https://github.com/$R/blob/media/$ID/review_final.mp4) or the full video in [Releases](https://github.com/$R/releases) under \`$TAG\`"
+  if [ -f "episodes/thumbnails/$ID.jpg" ]; then echo; echo "<img src=\"https://raw.githubusercontent.com/$R/main/episodes/thumbnails/$ID.jpg\" width=\"220\" alt=\"Thumbnail\">"; fi
   echo; echo "**2. Check the text that goes with it**"; echo; echo '```yaml'; cat "episodes/$ID.meta.yaml"; echo '```'
   echo; echo "**3. Happy with everything? Copy this line into a comment:**"; echo; echo '```'; echo "APPROVE $ID $CODE"; echo '```'
-  echo; echo "It is then uploaded by itself and goes public at the next free evening slot (\`config/publishing.yaml\`). Without that comment, nothing is published. To change something, write what in a comment instead."
+  echo; echo "It is then uploaded by itself and goes public on YouTube and Instagram at the next free evening slot (\`config/publishing.yaml\`). Without that comment, nothing is published. To change something, write what in a comment instead."
 } > "$T/body.md"
 gh label create episode-approval --repo "$R" --color F7893F --description "Waiting for the owner's approval" 2>/dev/null || true
 for n in $(gh issue list --repo "$R" --label episode-approval --state open --json number,title --jq ".[] | select(.title | startswith(\"$ID \")) | .number"); do

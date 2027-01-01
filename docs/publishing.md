@@ -6,7 +6,9 @@ Automatic after your approval, never without it. **Tested against simulated plat
 
 1. **Render episode** in `final` quality makes the video and opens an issue, "ep01 is ready for your approval". GitHub notifies you.
 2. Watch it, read the title and description there, and comment the line it gives you, such as `APPROVE ep01 1a2b3c4d5e6f`.
-3. It is uploaded as private, and YouTube makes it public at the next free evening: 7:30 pm India time, one episode an evening. Until then you can stop it in YouTube Studio.
+3. It is uploaded as private, and YouTube makes it public at the next free evening: 7:30 pm India time, one episode an evening. Until then you can stop it in YouTube Studio. Instagram gets its own version of the video at the same time.
+
+A picture named `episodes/thumbnails/ep01.jpg` is used as the thumbnail on both platforms. Without one, a frame of the video is used.
 
 For a version rendered earlier, run **Ask for approval** with its release tag.
 
