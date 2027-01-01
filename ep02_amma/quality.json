@@ -1,0 +1,161 @@
+{
+  "episode": "ep02_amma",
+  "ok": true,
+  "checks": [
+    {
+      "check": "aspect_ratio",
+      "status": "pass",
+      "detail": "1080x1920"
+    },
+    {
+      "check": "frame_rate",
+      "status": "pass",
+      "detail": "24"
+    },
+    {
+      "check": "duration",
+      "status": "pass",
+      "detail": "166.83s, storyboard 166.83s"
+    },
+    {
+      "check": "episode_length",
+      "status": "pass",
+      "detail": "167s, target 60-180s"
+    },
+    {
+      "check": "black_frames",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "frozen_picture",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "audio_present",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "audio_video_length",
+      "status": "pass",
+      "detail": "audio 166.83s, video 166.83s"
+    },
+    {
+      "check": "audio_clipping",
+      "status": "pass",
+      "detail": "true peak -1.85 dBTP"
+    },
+    {
+      "check": "loudness",
+      "status": "pass",
+      "detail": "-14.61 LUFS"
+    },
+    {
+      "check": "long_silence",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "repeated_shots_in_a_row",
+      "status": "pass",
+      "detail": "longest run 1"
+    },
+    {
+      "check": "shot_variety",
+      "status": "pass",
+      "detail": "most-used framing: 12% of shots"
+    },
+    {
+      "check": "long_static_shots",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "emotional_variation",
+      "status": "pass",
+      "detail": "absorbed, angry, curious, happy, joy, neutral, sad, tender, wonder, worried"
+    },
+    {
+      "check": "animation_pops",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "feet_through_ground",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "cliffhanger",
+      "status": "pass",
+      "detail": "మీ అమ్మ మీ కోసం ఏం వదులుకుందో… గుర్తుందా?"
+    },
+    {
+      "check": "end_screen",
+      "status": "pass",
+      "detail": "question, YouTube and Instagram lines"
+    },
+    {
+      "check": "three_minute_limit",
+      "status": "pass",
+      "detail": "166.9s of 180s"
+    },
+    {
+      "check": "consent",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "telugu_lettering",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "subtitle_overflow",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "subtitle_timing",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "duplicate_story",
+      "status": "pass",
+      "detail": "15% similar to ep02"
+    },
+    {
+      "check": "asset_licences",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "story is true to the memory",
+      "status": "needs_human",
+      "detail": ""
+    },
+    {
+      "check": "real people are shown fairly",
+      "status": "needs_human",
+      "detail": ""
+    },
+    {
+      "check": "acting and lip sync look natural",
+      "status": "needs_human",
+      "detail": ""
+    },
+    {
+      "check": "Telugu wording sounds right",
+      "status": "needs_human",
+      "detail": ""
+    },
+    {
+      "check": "music and sound suit the scene",
+      "status": "needs_human",
+      "detail": ""
+    }
+  ]
+}
