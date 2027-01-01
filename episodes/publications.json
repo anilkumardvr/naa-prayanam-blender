@@ -8,5 +8,14 @@
     "thumbnail_error": "YouTube thumbnail failed with HTTP 403: The authenticated user doesn't have permissions to upload and set custom video thumbnails.",
     "url": "https://youtube.com/shorts/sco8OR6xIcc",
     "video_sha256": "6a64d9bd9174f8a911cf6a992f4da35761418c11346ab02813d21ba6adf2df15"
+  },
+  "youtube:ep02_amma": {
+    "at": "2027-01-01T04:04:30+00:00",
+    "id": "YqIa3nJ7qJo",
+    "publish_at": "2027-01-01T13:51:00Z",
+    "resume": null,
+    "state": "published",
+    "url": "https://youtube.com/shorts/YqIa3nJ7qJo",
+    "video_sha256": "da2a17edaf39cd8f08df7950b3c25b676f3b594e57509a3a5655be992946f143"
   }
 }
