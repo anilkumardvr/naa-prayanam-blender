@@ -59,7 +59,7 @@ def main(argv=None):
     c = cmd("publish", "publish an approved episode")
     c.add_argument("--platform", choices=["youtube", "instagram"], required=True); c.add_argument("--metadata", required=True); c.add_argument("--confirm", required=True, help='type: PUBLISH <episode id>')
     c = cmd("due", "the next approved episode for Instagram, as: episode release time", ep=False); c.add_argument("--within", type=int, default=0, help="also one that is due within this many minutes")
-    cmd("check-instagram", "test the Instagram connection (posts nothing)", ep=False)
+    cmd("check-instagram", "test the Instagram connection (posts nothing)", ep=False).add_argument("--refresh", action="store_true", help="also renew a 60-day key")
     cmd("repo-check", "secrets and licence checks for CI", ep=False)
     cmd("voices", "list voice labels (spends nothing)", ep=False).add_argument("--extra", default="")
     cmd("credits", "show the live ElevenLabs balance", ep=False).add_argument("--quiet", action="store_true", help="only say whether the key works")
@@ -91,7 +91,7 @@ def run(a):
         from .publishing_engine import guard, instagram
 
         cfg = guard.config()
-        _say(f"Instagram is connected: @{instagram.check(cfg['platforms']['instagram'], cfg)}")
+        _say(f"Instagram is connected: @{instagram.check(cfg['platforms']['instagram'], cfg, refresh=a.refresh)}")
         return 0
     if a.cmd == "repo-check":
         from .quality_engine.checks import licence_checks, secret_scan
