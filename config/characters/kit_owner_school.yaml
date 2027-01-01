@@ -1,0 +1,60 @@
+id: kit_owner_school
+display_name: The boy with the cricket kit, bright new school bag
+fictional: true
+likeness_consent: imagined
+life_stage: early_school
+palette:
+  skin: '#b87a4c'
+  hair: '#17100f'
+  hair_light: '#4a3226'
+  iris: '#2e1609'
+  sandal: '#4b2b1c'
+  trim: '#f2efe6'
+  button: '#d8cfc0'
+  shirt: '#f2efe6'
+  shorts: '#3a4a3c'
+  cap: '#c9d8e6'
+  bag: '#c8402c'
+proportions:
+  leg: 0.93
+  torso: 1.0
+  neck: 0.72
+  shoulders: 1.1
+  waist: 1.26
+  hips: 1.16
+  depth: 1.22
+  limb: 1.18
+  arm: 0.95
+  head: 1.06
+motion:
+  style: schoolboy
+  phase: 0.6
+  bounce: 1.5
+  sway: 1.8
+  arms: 1.2
+face:
+  jaw: 1.12
+  cheek: 1.28
+  chin: 1.0
+  nose: 1.1
+  ear: 1.0
+  eye: 0.8
+  lids:
+  - 0.16
+  - 0.1
+  brow:
+    thick: 1.25
+    drop: 0.004
+    arch: 0.9
+wardrobe:
+  top: shirt
+  sleeve: short
+  collar_matches: true
+  bottom: shorts
+  feet: sandals
+  cap: true
+  pocket: true
+  hair:
+    style: under_cap
+    seed: 8
+  school_bag: true

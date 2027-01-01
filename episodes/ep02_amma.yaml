@@ -1,0 +1,3143 @@
+schema_version: 1
+id: ep02_amma
+title:
+  te: అమ్మ ప్రేమ
+  en: A mother's love
+hook:
+  te: మా అమ్మ ఎప్పుడూ... పాత చీరలే కట్టుకునేది.
+takeaway:
+  te: ప్రేమ మాత్రం ఎప్పుడూ తక్కువ కాలేదు.
+cliffhanger:
+  question:
+    te: మీ అమ్మ మీ కోసం ఏం వదులుకుందో… గుర్తుందా?
+  answers: ఈ ఇద్దరూ మా ఇంటికి ఎలా వచ్చారు? Tommy in s02 and s03, Pinky in s04
+  leads_to: a question to the viewers; the next episode is not chosen yet
+source:
+  kind: personal_memory
+  memory_ref: 'owner: Tommy and Pinky told 29 Dec 2026, school bag story confirmed 31 Dec 2026, script approved 31 Dec 2026'
+  facts_confirmed: true
+  public_release: true
+consent:
+- person: mother, friends and neighbours
+  relationship: family, friends, neighbours
+  status: anonymised
+video:
+  fps: 24
+  seed: 4
+characters:
+- mother
+- anil_school
+- neighbour_mamma
+- anil_home
+- kit_owner_school
+- anil_old_bag
+- friend_small_school
+- anil_new_bag
+- festival_woman_a
+- festival_woman_b
+- anil_home_bag
+- anil_adult
+music:
+- prompt: 'Original instrumental. Gentle nostalgic Indian childhood memory: soft bamboo flute melody, warm nylon guitar and light piano, slow, tender, hopeful, lots of space. No vocals, no drums.'
+  duration: 38
+  level: -24
+  from: s01a_needle
+  to: s02b_turn
+  fade: 1.0
+- prompt: 'Original instrumental. Mischievous village children playing cricket in India: plucky ektara and pizzicato strings, light dholak and hand claps, short cheeky flute phrases, bouncy, funny, medium
+    tempo. No vocals.'
+  duration: 26
+  level: -25
+  from: s02c_stop_go
+  to: s03d_tommy
+  fade: 1.0
+- prompt: 'Original instrumental. Funny tiptoe sneaking music for a cartoon: pizzicato double bass and strings, soft bassoon, light finger snaps, little pauses, playful Indian flavour. No vocals.'
+  duration: 30
+  level: -24
+  from: s04a_rats
+  to: s04d_chase
+  fade: 0.6
+- prompt: 'Original instrumental. Gentle nostalgic Indian childhood memory: soft bamboo flute melody, warm nylon guitar and light piano, slow, tender, hopeful, lots of space. No vocals, no drums.'
+  duration: 38
+  level: -25
+  from: s05a_coin
+  to: s06a_school
+  fade: 1.0
+- prompt: 'Original instrumental. Mischievous village children playing cricket in India: plucky ektara and pizzicato strings, light dholak and hand claps, short cheeky flute phrases, bouncy, funny, medium
+    tempo. No vocals.'
+  duration: 26
+  level: -25
+  from: s06b_window
+  to: s06c_laugh
+  fade: 1.4
+- prompt: 'Original instrumental. Gentle nostalgic Indian childhood memory: soft bamboo flute melody, warm nylon guitar and light piano, slow, tender, hopeful, lots of space. No vocals, no drums.'
+  duration: 38
+  level: -25
+  from: s08a_tin
+  to: s08a_tin
+  fade: 1.2
+- prompt: 'Original instrumental. Mischievous village children playing cricket in India: plucky ektara and pizzicato strings, light dholak and hand claps, short cheeky flute phrases, bouncy, funny, medium
+    tempo. No vocals.'
+  duration: 26
+  level: -24
+  from: s09a_eyes
+  to: s09c_jump
+  fade: 1.0
+- prompt: 'Original instrumental. Gentle nostalgic Indian childhood memory: soft bamboo flute melody, warm nylon guitar and light piano, slow, tender, hopeful, lots of space. No vocals, no drums.'
+  duration: 38
+  level: -26
+  from: s09d_sleep
+  to: s10b_asks
+  fade: 1.0
+- prompt: 'Original instrumental. Emotional Indian family film moment: begins with one quiet bamboo flute over soft piano, warm strings join slowly and rise to a tender hopeful peak, then resolve gently.
+    Slow, sincere, never sad or dramatic. No vocals, no drums.'
+  duration: 45
+  level: -23
+  from: s10c_lie
+  to: s12b_watch
+  fade: 1.8
+shots:
+- id: s01a_needle
+  description: Morning sun. A needle pulls its thread through a tear in a worn orange saree.
+  duration: 2.4
+  environment: home_interior
+  lighting: home_morning
+  camera:
+    template: extreme_close_up
+    subject: mother
+    yaw: -10
+    dist: 0.92
+    height: 0.74
+    look: 0.315
+    look_ahead: -0.31
+    lens: 72
+    push: 0.07
+    fstop: 2.0
+    focus_shift: -0.02
+    shift: -0.03
+    orbit: 0.02
+  actors:
+  - character: mother
+    at:
+    - -0.55
+    - 0.85
+    facing: -12
+    actions:
+    - clip: floor_sit
+      start: -3
+    - clip: look
+      start: -2
+      pitch: -30
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.13
+        - 0.29
+        - 0.365
+      - - 6
+        - 0.13
+        - 0.29
+        - 0.365
+      grip: 0.6
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - -0.05
+        - 0.31
+        - 0.385
+      - - 0.2
+        - -0.05
+        - 0.31
+        - 0.385
+      - - 1.2
+        - -0.095
+        - 0.29
+        - 0.445
+      - - 1.6
+        - -0.095
+        - 0.29
+        - 0.445
+      - - 2.35
+        - -0.05
+        - 0.31
+        - 0.39
+      grip: 0.75
+    emotions:
+    - at: 0
+      name: neutral
+  props:
+  - kind: saree_mend
+    path:
+    - - -0.55
+      - 0.52
+      - 0.34
+    turn:
+    - - 0
+      - 22
+      - 0
+      - -12
+  - kind: needle
+    hold:
+      character: mother
+      side: R
+      offset:
+      - 0.074
+      - -0.034
+      - -0.008
+    scale: 1.5
+    turn:
+    - - 0
+      - 0
+      - 104
+      - 8
+    - - 0.2
+      - 0
+      - 104
+      - 8
+    - - 1.2
+      - 0
+      - 122
+      - 8
+    - - 1.6
+      - 0
+      - 122
+      - 8
+    - - 2.35
+      - 0
+      - 104
+      - 8
+    thread_to:
+    - -0.53
+    - 0.52
+    - 0.345
+  lines:
+  - voice: narrator
+    text: మా అమ్మ ఎప్పుడూ... పాత చీరలే కట్టుకునేది.
+    at: 0.25
+    delivery: calm, warm, close, unhurried
+  sounds:
+  - prompt: small kitchen, wood fire crackling, pot simmering, faint morning birds, no music
+    duration: 5
+    level: -33
+    at: 0
+    until: s01b_face
+- id: s01b_face
+  description: Amma bent over her sewing. She feels her son watching, looks up, and smiles.
+  duration: 5.4
+  environment: home_interior
+  lighting: home_morning
+  camera:
+    template: close_up
+    subject: mother
+    yaw: -16
+    dist: 1.45
+    height: 0.7
+    look: 0.54
+    lens: 62
+    push: 0.08
+    orbit: 0.02
+  actors:
+  - character: mother
+    at:
+    - -0.55
+    - 0.85
+    facing: -12
+    actions:
+    - clip: floor_sit
+      start: -3
+    - clip: look
+      start: -2
+      pitch: -28
+      end: 0.9
+    - clip: look
+      start: 0.75
+      yaw: 16
+      pitch: 2
+      end: 3.7
+    - clip: look
+      start: 3.8
+      yaw: -2
+      pitch: -24
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.13
+        - 0.29
+        - 0.365
+      - - 6
+        - 0.13
+        - 0.29
+        - 0.365
+      grip: 0.6
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - -0.05
+        - 0.28
+        - 0.37
+      - - 6
+        - -0.05
+        - 0.28
+        - 0.37
+      grip: 0.7
+    emotions:
+    - at: 0
+      name: absorbed
+    - at: 1.1
+      name: tender
+      weight: 1
+      blend: 0.7
+  props:
+  - kind: saree_mend
+    path:
+    - - -0.55
+      - 0.52
+      - 0.34
+    turn:
+    - - 0
+      - 22
+      - 0
+      - -12
+  lines:
+  - voice: narrator
+    text: ఎందుకో... చిన్నప్పుడు నాకు అర్థం కాలేదు.
+    at: 1.9
+    delivery: calm, warm, close, unhurried
+  title_card:
+    text: అమ్మ ప్రేమ
+    above: నా ప్రయాణం · 2
+    at: 1.2
+    y: 0.1
+- id: s02a_road
+  description: Evening. A boy walks home alone with his bag. Far behind him, something small.
+  duration: 4.6
+  environment: village_road
+  lighting: sunset
+  camera:
+    template: wide
+    subject: anil_school
+    anchor_time: 2
+    yaw: -8
+    dist: 4.6
+    height: 1.15
+    look: 1.15
+    lens: 30
+    push: 0.05
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_school
+    at:
+    - 0.05
+    - 6.6
+    actions:
+    - clip: walk
+      start: -0.4
+      end: 5.2
+      to:
+      - 0
+      - 2.7
+      stride: 0.6
+    emotions:
+    - at: 0
+      name: happy
+  lines:
+  - voice: narrator
+    text: ఒకరోజు బడి నుంచి ఇంటికి వస్తున్నా…
+    at: 0.2
+    delivery: warm, nostalgic, softly
+  animals:
+  - kind: dog
+    at:
+    - 0.42
+    - 9.6
+    facing: 0
+    actions:
+    - clip: trot
+      start: -0.4
+      end: 5.2
+      to:
+      - 0.4
+      - 5.2
+    young: true
+  technique: full3d
+  sounds:
+  - prompt: evening in Indian village fields, birds going home, a distant cow bell, light breeze, no music
+    duration: 6
+    level: -33
+    at: 0
+    until: s02c_stop_go
+  title_card:
+    text: '2004'
+    at: 0.3
+    y: 0.16
+- id: s02b_turn
+  description: He turns round. A puppy sits down at once and wags its tail. Title.
+  duration: 3.6
+  environment: village_road
+  lighting: sunset
+  camera:
+    template: low_angle
+    subject: anil_school
+    yaw: -16
+    dist: 2.5
+    height: 0.42
+    look: 0.86
+    lens: 28
+    shift: 0.55
+    look_ahead: 0
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_school
+    at:
+    - -0.36
+    - 2.5
+    facing: 166
+    actions:
+    - clip: look
+      start: -1
+      pitch: -20
+    emotions:
+    - at: 0
+      name: wonder
+  lines:
+  - voice: narrator
+    text: తిరిగి చూస్తే… ఒక చిన్న కుక్కపిల్ల!
+    at: 0
+  animals:
+  - kind: dog
+    at:
+    - 0.24
+    - 3.15
+    facing: -10
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: 0.6
+    - clip: look
+      start: 1.2
+      yaw: -24
+      pitch: 20
+    young: true
+  technique: limited
+  sounds:
+  - prompt: small dog, one soft curious whine, close up, no music
+    duration: 1.5
+    level: -23
+    at: 1.4
+- id: s02c_stop_go
+  description: He walks, it walks. He stops, it stops and looks at the sky. He walks, it walks.
+  duration: 7.2
+  environment: village_road
+  lighting: sunset
+  camera:
+    template: side_tracking
+    subject: anil_school
+    follow: true
+    yaw: 58
+    dist: 3.3
+    height: 0.95
+    look: 0.62
+    lens: 32
+    shift: -0.32
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_school
+    at:
+    - 0
+    - 6.4
+    actions:
+    - clip: walk
+      start: 0.1
+      end: 2.0
+      to:
+      - 0
+      - 4.9
+      stride: 0.55
+    - clip: walk
+      start: 4.0
+      end: 5.7
+      to:
+      - 0
+      - 3.5
+      stride: 0.55
+    - clip: look
+      start: 2.5
+      yaw: 62
+      end: 3.9
+    - clip: look
+      start: 6.1
+      yaw: 62
+    emotions:
+    - at: 0
+      name: curious
+    - at: 2.5
+      name: wonder
+      weight: 0.7
+    - at: 4.0
+      name: happy
+    - at: 6.1
+      name: joy
+  lines:
+  - voice: narrator
+    text: నేను నడిస్తే… అదీ నడిచేది. నేను ఆగితే… అదీ ఆగేది!
+    at: 0
+    delivery: playful, amused
+  animals:
+  - kind: dog
+    at:
+    - 0.02
+    - 7.12
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.35
+      end: 2.25
+      to:
+      - 0.02
+      - 5.56
+    - clip: sit
+      start: 2.4
+      end: 3.9
+    - clip: look
+      start: 2.7
+      yaw: -50
+      pitch: 26
+      end: 3.9
+    - clip: trot
+      start: 4.25
+      end: 5.95
+      to:
+      - 0.02
+      - 4.16
+    - clip: sit
+      start: 6.1
+    - clip: wag
+      start: 6.1
+    young: true
+  technique: full3d
+  sounds:
+  - prompt: tiny puppy, two high happy yaps, no music
+    duration: 1.5
+    level: -23
+    at: 6.2
+- id: s03a_who
+  description: She turns from the hearth. A boy, and behind the boy a tail.
+  duration: 4
+  environment: home_interior
+  lighting: home_lamp
+  camera:
+    template: wide
+    subject: mother
+    yaw: -12
+    dist: 3.7
+    height: 1.05
+    look: 0.66
+    lens: 30
+    shift: -0.56
+    push: 0.06
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: mother
+    at:
+    - 0.5
+    - 1.45
+    facing: 62
+    actions:
+    - clip: squat
+      start: -1
+    - clip: look
+      start: 0.2
+      yaw: -60
+      pitch: 4
+    emotions:
+    - at: 0
+      name: neutral
+    - at: 0.4
+      name: wonder
+    - at: 1.4
+      name: angry
+      weight: 0.7
+  - character: anil_school
+    at:
+    - -0.72
+    - 0.95
+    facing: 52
+    actions:
+    - clip: look
+      start: 0.2
+      pitch: -4
+    emotions:
+    - at: 0
+      name: happy
+    - at: 1.3
+      name: worried
+      weight: 0.8
+  lines:
+  - voice: mother
+    text: ఎవర్రా ఇది? వద్దు… వద్దు!
+    at: 0.6
+    character: mother
+    delivery: surprised, stern
+  animals:
+  - kind: dog
+    at:
+    - -0.4
+    - 0.62
+    facing: 40
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 1.0
+      yaw: 16
+      pitch: 14
+    young: true
+  technique: limited
+  sounds:
+  - prompt: small kitchen, wood fire crackling, pot simmering, faint morning birds, no music
+    duration: 5
+    level: -33
+    at: 0
+    until: s03d_tommy
+- id: s03b_please
+  description: He kneels with folded hands. The puppy sits up beside him with exactly the same face.
+  duration: 5.2
+  environment: home_interior
+  lighting: home_lamp
+  camera:
+    template: medium
+    subject: anil_school
+    yaw: 10
+    dist: 2.3
+    height: 1.1
+    look: 0.74
+    lens: 36
+    shift: 0.2
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_school
+    at:
+    - -0.16
+    - 0.62
+    facing: 4
+    actions:
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.028
+        - 0.25
+        - 0.76
+      - - 1.2
+        - 0.028
+        - 0.26
+        - 0.81
+      - - 1.6
+        - 0.028
+        - 0.25
+        - 0.76
+      - - 2.4
+        - 0.028
+        - 0.26
+        - 0.81
+      - - 2.8
+        - 0.028
+        - 0.25
+        - 0.76
+      grip: -0.1
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - -0.028
+        - 0.25
+        - 0.76
+      - - 1.2
+        - -0.028
+        - 0.26
+        - 0.81
+      - - 1.6
+        - -0.028
+        - 0.25
+        - 0.76
+      - - 2.4
+        - -0.028
+        - 0.26
+        - 0.81
+      - - 2.8
+        - -0.028
+        - 0.25
+        - 0.76
+      grip: -0.1
+    - clip: look
+      start: -1
+      yaw: 6
+      pitch: 20
+    emotions:
+    - at: 0
+      name: worried
+  lines:
+  - voice: child
+    text: అమ్మా… ప్లీజ్ అమ్మా! పాపం అమ్మా… ఉంచుకుందాం అమ్మా!
+    at: 0.2
+    character: anil_school
+    delivery: pleading
+  animals:
+  - kind: dog
+    at:
+    - 0.3
+    - 0.6
+    facing: -2
+    actions:
+    - clip: sit
+      start: -1
+    - clip: look
+      start: -1
+      yaw: -6
+      pitch: 26
+    - clip: wag
+      start: 3.4
+    young: true
+  technique: limited
+- id: s03c_melts
+  description: She holds out as long as she can. Then she gives in.
+  duration: 3.6
+  environment: home_interior
+  lighting: home_lamp
+  camera:
+    template: close_up
+    subject: mother
+    yaw: -14
+    dist: 1.7
+    height: 1.02
+    look: 1.04
+    lens: 56
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: mother
+    at:
+    - 0
+    - 0.62
+    facing: -6
+    actions:
+    - clip: look
+      start: -1
+      yaw: -6
+      pitch: -24
+    - clip: nod
+      start: 2.3
+      end: 3.2
+    emotions:
+    - at: 0
+      name: angry
+      weight: 0.6
+    - at: 0.7
+      name: neutral
+    - at: 1.4
+      name: tender
+  lines:
+  - voice: mother
+    text: సరేలే… ఉండనీ!
+    at: 1.7
+    character: mother
+    delivery: giving in, soft
+  technique: limited
+- id: s03d_tommy
+  description: He jumps. The puppy barks and spins its tail.
+  duration: 4.6
+  environment: home_interior
+  lighting: home_lamp
+  camera:
+    template: medium
+    subject: anil_school
+    yaw: -6
+    dist: 2.3
+    height: 0.8
+    look: 0.7
+    lens: 34
+    shift: 0.22
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: anil_school
+    at:
+    - -0.2
+    - 0.62
+    facing: 8
+    actions:
+    - clip: cheer
+      start: 0.1
+      end: 2.6
+    - clip: look
+      start: 2.8
+      yaw: 30
+      pitch: -26
+    emotions:
+    - at: 0
+      name: joy
+  lines:
+  - voice: narrator
+    text: అలా మా ఇంట్లోకి వచ్చాడు… మా టామీ!
+    at: 0
+  animals:
+  - kind: dog
+    at:
+    - 0.38
+    - 0.52
+    facing: -26
+    actions:
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 0
+      yaw: -10
+      pitch: 22
+    - clip: bark
+      start: 0.5
+      end: 1.0
+    - clip: bark
+      start: 1.5
+      end: 2.0
+    - clip: pant
+      start: 2.3
+    young: true
+  technique: limited
+  sounds:
+  - prompt: tiny puppy, two high happy yaps, no music
+    duration: 1.5
+    level: -23
+    at: 0.45
+  - prompt: happy dog panting softly, close up, no music
+    duration: 2.5
+    level: -23
+    at: 2.0
+- id: s04a_rats
+  description: Night. One rat crosses the floor. Then all of them.
+  duration: 6
+  environment: home_interior
+  lighting: home_lamp
+  camera:
+    template: wide
+    yaw: -6
+    dist: 1.75
+    height: 0.42
+    look: 0.27
+    lens: 30
+    push: 0.05
+    fstop: 0
+    orbit: 0
+  lines:
+  - voice: narrator
+    text: కానీ మా ఇంట్లో ఇంకో పెద్ద సమస్య ఉండేది… ఎలుకలు! ఎటు చూసినా ఎలుకలే!
+    at: 0
+    delivery: amused
+  animals:
+  - kind: rat
+    at:
+    - -1.0
+    - 0.3
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.2
+      end: 2.4
+      to:
+      - 1.2
+      - 0.25
+    scale: 1.32
+  - kind: rat
+    at:
+    - 1.1
+    - 0.62
+    facing: 0
+    actions:
+    - clip: trot
+      start: 1.5
+      end: 3.7
+      to:
+      - -1.2
+      - 0.7
+    scale: 1.32
+  - kind: rat
+    at:
+    - -1.1
+    - 0.05
+    facing: 0
+    actions:
+    - clip: trot
+      start: 2.5
+      end: 4.6
+      to:
+      - 1.1
+      - -0.02
+    scale: 1.584
+  - kind: rat
+    at:
+    - 1.2
+    - 0.36
+    facing: 0
+    actions:
+    - clip: trot
+      start: 3.0
+      end: 5.2
+      to:
+      - -1.1
+      - 0.42
+    scale: 1.32
+  - kind: rat
+    at:
+    - -1.2
+    - 0.95
+    facing: 0
+    actions:
+    - clip: trot
+      start: 3.2
+      end: 5.6
+      to:
+      - 1.2
+      - 0.9
+    scale: 1.4520000000000002
+  - kind: rat
+    at:
+    - 1.2
+    - 0.16
+    facing: 0
+    actions:
+    - clip: trot
+      start: 4.0
+      end: 6.0
+      to:
+      - -1.1
+      - 0.12
+    scale: 1.1880000000000002
+  - kind: rat
+    at:
+    - -1.1
+    - 0.5
+    facing: 0
+    actions:
+    - clip: trot
+      start: 4.3
+      end: 6.4
+      to:
+      - 1.2
+      - 0.55
+    scale: 1.32
+  - kind: rat
+    at:
+    - 1.2
+    - 0.8
+    facing: 0
+    actions:
+    - clip: trot
+      start: 4.7
+      end: 6.8
+      to:
+      - -1.1
+      - 0.84
+    scale: 1.32
+  - kind: rat
+    at:
+    - 0.34
+    - 1.1
+    facing: -20
+    actions:
+    - clip: sit
+      start: -1
+    - clip: look
+      start: 3.4
+      yaw: 30
+    - clip: bark
+      start: 4.4
+      end: 4.9
+    scale: 1.3
+  technique: limited
+  sounds:
+  - prompt: quiet village night, soft crickets, no music
+    duration: 5
+    level: -33
+    at: 0
+    until: s04a_rats
+  - prompt: two rats squeaking and scurrying across a floor, cartoon comedy, no music
+    duration: 3
+    level: -23
+    at: 0.5
+  - prompt: many tiny animal feet running away fast on dry ground, squeaks, comedy, no music
+    duration: 3
+    level: -23
+    at: 3.0
+- id: s04b_mamma
+  description: Amma comes to the old neighbour, who sits by a basket full of kittens.
+  duration: 6
+  environment: neighbour_tv
+  lighting: afternoon
+  camera:
+    template: wide
+    subject: neighbour_mamma
+    yaw: 10
+    dist: 4.2
+    height: 1.15
+    look: 0.8
+    lens: 30
+    shift: 0.46
+    push: 0.1
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: neighbour_mamma
+    at:
+    - -0.62
+    - -0.62
+    facing: 24
+    actions:
+    - clip: squat
+      start: -1
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.12
+        - 0.4
+        - 0.42
+      - - 1.5
+        - 0.16
+        - 0.42
+        - 0.38
+      - - 3
+        - 0.12
+        - 0.4
+        - 0.42
+      grip: 0.2
+    - clip: look
+      start: 1.6
+      yaw: 34
+      pitch: 14
+    emotions:
+    - at: 0
+      name: happy
+  - character: mother
+    at:
+    - 2.4
+    - -1.9
+    facing: -70
+    actions:
+    - clip: walk
+      start: -0.4
+      end: 3.0
+      to:
+      - 0.6
+      - -1.0
+      stride: 0.62
+    - clip: look
+      start: 3.0
+      yaw: 10
+      pitch: -24
+    emotions:
+    - at: 0
+      name: happy
+      weight: 0.5
+    - at: 3
+      name: joy
+      weight: 0.8
+  lines:
+  - voice: narrator
+    text: అప్పుడు పక్కింటి మామ్మ దగ్గర్నుంచి... ఒక బుజ్జి పిల్లిని తెచ్చింది ఎవరో తెలుసా?
+    at: 0
+    delivery: amused
+  props:
+  - kind: basket
+    path:
+    - - -0.02
+      - -1.1
+      - 0
+    scale: 1.05
+  animals:
+  - kind: cat
+    at:
+    - -0.15
+    - -1.04
+    facing: 30
+    actions:
+    - clip: sit
+      start: -1
+    - clip: look
+      start: 0.5
+      yaw: -20
+      pitch: 14
+    young: true
+    height: 0.02
+    scale: 0.8
+  - kind: cat
+    at:
+    - 0.09999999999999999
+    - -1.02
+    facing: -30
+    actions:
+    - clip: sit
+      start: -1
+    - clip: bark
+      start: 1.2
+      end: 1.6
+    young: true
+    height: 0.02
+    scale: 0.85
+  - kind: cat
+    at:
+    - 0.0
+    - -1.2200000000000002
+    facing: 6
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 1.4
+      yaw: 24
+      pitch: 18
+    young: true
+    height: 0.02
+    scale: 0.78
+  - kind: cat
+    at:
+    - -1.05
+    - -1.18
+    facing: 18
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 1
+      yaw: 26
+      pitch: 4
+  set:
+    door: open
+  technique: full3d
+  sounds:
+  - prompt: small Indian village school playground, distant children playing, light breeze, birds, no music
+    duration: 6
+    level: -33
+    at: 0
+    until: s04c_pinky
+  - prompt: small kitten, one soft sweet meow, close up, no music
+    duration: 1.5
+    level: -23
+    at: 3.6
+- id: s04c_pinky
+  description: She lifts one of them up to her face.
+  duration: 5.2
+  environment: neighbour_tv
+  lighting: afternoon
+  camera:
+    template: medium
+    subject: mother
+    yaw: -8
+    dist: 2.1
+    height: 1.12
+    look: 0.96
+    lens: 40
+    fstop: 0
+    orbit: 0
+  actors:
+  - character: mother
+    at:
+    - 0
+    - -0.8
+    facing: 4
+    actions:
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.075
+        - 0.27
+        - 0.86
+      - - 1.4
+        - 0.075
+        - 0.27
+        - 0.9
+      - - 3
+        - 0.075
+        - 0.27
+        - 0.86
+      grip: 0.35
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - -0.075
+        - 0.27
+        - 0.86
+      - - 1.4
+        - -0.075
+        - 0.27
+        - 0.9
+      - - 3
+        - -0.075
+        - 0.27
+        - 0.86
+      grip: 0.35
+    - clip: look
+      start: -1
+      pitch: -13
+    emotions:
+    - at: 0
+      name: happy
+    - at: 2.4
+      name: joy
+      weight: 0.8
+  lines:
+  - voice: narrator
+    text: కుక్కపిల్లని వద్దన్న మా అమ్మే!
+    at: 0
+    delivery: amused
+  - voice: narrator
+    text: అదే... మా పింకీ!
+    at: 2.9
+    delivery: smiling, fond
+  animals:
+  - kind: cat
+    at:
+    - 0
+    - -1.1
+    facing: -6
+    actions:
+    - clip: sit
+      start: -1
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 2.6
+      yaw: 10
+      pitch: 14
+    - clip: bark
+      start: 4.2
+      end: 4.6
+    young: true
+    height: 0.8
+  set:
+    door: open
+  technique: limited
+  sounds:
+  - prompt: small kitten, one soft sweet meow, close up, no music
+    duration: 1.5
+    level: -23
+    at: 4.1
+- id: s04d_chase
+  description: The whole floor empties from right to left, and after it comes one small kitten.
+  duration: 3.1
+  environment: home_interior
+  lighting: home_lamp
+  camera:
+    template: wide
+    yaw: 8
+    dist: 1.8
+    height: 0.4
+    look: 0.27
+    lens: 30
+    push: 0
+    fstop: 0
+    orbit: 0
+  animals:
+  - kind: rat
+    at:
+    - 0.35
+    - 0.3
+    facing: 0
+    actions:
+    - clip: trot
+      start: -0.1
+      end: 1.6
+      to:
+      - -1.5
+      - 0.36
+    scale: 1.32
+  - kind: rat
+    at:
+    - 0.65
+    - 0.62
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0
+      end: 1.9
+      to:
+      - -1.5
+      - 0.7
+    scale: 1.584
+  - kind: rat
+    at:
+    - 0.9
+    - 0.1
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.1
+      end: 2.1
+      to:
+      - -1.5
+      - 0.12
+    scale: 1.32
+  - kind: rat
+    at:
+    - 1.1
+    - 0.85
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.2
+      end: 2.4
+      to:
+      - -1.5
+      - 0.92
+    scale: 1.4520000000000002
+  - kind: rat
+    at:
+    - 1.2
+    - 0.42
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.4
+      end: 2.6
+      to:
+      - -1.5
+      - 0.48
+    scale: 1.32
+  - kind: cat
+    at:
+    - 1.75
+    - 0.28
+    facing: 0
+    actions:
+    - clip: trot
+      start: 0.7
+      end: 3.3
+      to:
+      - -1.4
+      - 0.32
+    young: true
+  technique: limited
+  sounds:
+  - prompt: many tiny animal feet running away fast on dry ground, squeaks, comedy, no music
+    duration: 3
+    level: -23
+    at: 0.1
+- id: s05a_coin
+  description: A coin drops into the spice box, between mustard and turmeric.
+  duration: 2.6
+  environment: home_interior
+  lighting: home_morning
+  camera:
+    template: close_up
+    orbit: 0
+    yaw: -12
+    dist: 1.28
+    height: 0.56
+    look: 0.15
+    look_ahead: -0.46
+    shift: 0.0
+    lens: 54
+    push: 0.1
+    fstop: 0
+  actors:
+  - character: mother
+    at:
+    - -0.1
+    - 0.86
+    facing: 0
+    actions:
+    - clip: floor_sit
+      start: -3
+    - clip: look
+      start: -2
+      yaw: 0
+      pitch: -34
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - -0.05
+        - 0.42
+        - 0.36
+      - - 0.7
+        - -0.01
+        - 0.45
+        - 0.3
+      - - 1.1
+        - -0.01
+        - 0.45
+        - 0.31
+      - - 2.2
+        - -0.14
+        - 0.34
+        - 0.36
+      grip: 0.8
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.17
+        - 0.4
+        - 0.17
+      - - 6
+        - 0.17
+        - 0.4
+        - 0.17
+      grip: 0.3
+    emotions:
+    - at: 0
+      name: neutral
+  props:
+  - &id001
+    kind: peeta
+    path:
+    - - -0.1
+      - 0.35
+      - 0
+  - &id002
+    kind: tin_money
+    path:
+    - - -0.1
+      - 0.35
+      - 0.114
+  - kind: coin
+    path:
+    - - -0.105
+      - 0.39
+      - 0.293
+    - - -0.1
+      - 0.36
+      - 0.155
+    start: 0.75
+    end: 0.95
+    hold:
+      character: mother
+      side: R
+      until: 0.75
+      offset:
+      - 0
+      - -0.025
+      - -0.012
+    turn:
+    - - 0
+      - 80
+      - 0
+      - 0
+    - - 0.75
+      - 80
+      - 0
+      - 0
+    - - 0.98
+      - 8
+      - 10
+      - 0
+  sounds:
+  - prompt: small kitchen, wood fire crackling, pot simmering, faint morning birds, no music
+    duration: 5
+    level: -33
+    at: 0
+    until: s05b_ask
+  - prompt: one small coin drops into a steel box of coins, single clear clink, close up, no music
+    duration: 1.5
+    level: -22
+    at: 0.82
+  technique: full3d
+- id: s05b_ask
+  description: The boy, the puppy and the kitten all watch the tin. Amma answers, almost shy.
+  duration: 6.4
+  environment: home_interior
+  lighting: home_morning
+  camera:
+    template: medium
+    orbit: 0
+    subject: mother
+    yaw: -4
+    dist: 2.65
+    height: 0.84
+    look: 0.3
+    shift: 0.1
+    lens: 34
+    push: 0.08
+    fstop: 0
+  actors:
+  - character: mother
+    at:
+    - -0.1
+    - 0.86
+    facing: 14
+    actions:
+    - clip: floor_sit
+      start: -3
+    - clip: look
+      start: -2
+      yaw: 0
+      pitch: -26
+      end: 1.9
+    - clip: look
+      start: 2.1
+      yaw: 24
+      pitch: -6
+      end: 4.9
+    - clip: look
+      start: 5.0
+      yaw: -4
+      pitch: -24
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.15
+        - 0.36
+        - 0.24
+      - - 6
+        - 0.15
+        - 0.36
+        - 0.24
+      grip: 0.3
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - -0.1
+        - 0.36
+        - 0.24
+      - - 6
+        - -0.1
+        - 0.36
+        - 0.24
+      grip: 0.3
+    emotions:
+    - at: 0
+      name: absorbed
+    - at: 2.2
+      name: tender
+  - character: anil_home
+    at:
+    - 0.55
+    - 0.6
+    facing: -62
+    actions:
+    - clip: squat
+      start: -2
+    - clip: look
+      start: -1
+      yaw: 0
+      pitch: -16
+      end: 0.4
+    - clip: look
+      start: 0.5
+      yaw: 8
+      pitch: 16
+    emotions:
+    - at: 0
+      name: curious
+    - at: 4.2
+      name: happy
+  props:
+  - *id001
+  - *id002
+  animals:
+  - kind: dog
+    at:
+    - -0.66
+    - 0.36
+    facing: 58
+    actions:
+    - clip: sit
+      start: -2
+    - clip: look
+      start: 0.2
+      yaw: 6
+      pitch: -4
+    - clip: wag
+      start: 3.5
+    young: true
+  - kind: cat
+    at:
+    - -0.34
+    - 0.02
+    facing: 20
+    actions:
+    - clip: sit
+      start: -2
+    - clip: look
+      start: 0.6
+      yaw: 6
+      pitch: -4
+    young: true
+  lines:
+  - voice: child
+    text: అమ్మా... ఆ డబ్బులు ఎందుకు?
+    at: 0.3
+    character: anil_home
+    delivery: curious
+  - voice: mother
+    text: పండక్కి... ఒక కొత్త చీర కొనుక్కుందామని రా.
+    at: 2.5
+    character: mother
+    delivery: a little shy, warm
+  technique: limited
+- id: s06a_school
+  description: Children arrive at the government school. One swaggers in with a bright new bag.
+  duration: 5.6
+  environment: school_yard
+  lighting: sunrise
+  camera:
+    template: wide
+    orbit: 0
+    subject: anil_old_bag
+    anchor_time: 2.2
+    yaw: -8
+    dist: 3.2
+    height: 1.0
+    look: 0.98
+    lens: 30
+    shift: 0.22
+    fstop: 0
+  actors:
+  - character: kit_owner_school
+    at:
+    - 0.95
+    - 1.6
+    facing: 180
+    actions:
+    - clip: walk
+      start: -0.5
+      end: 6
+      to:
+      - 0.75
+      - 5.4
+      stride: 0.7
+    emotions:
+    - at: 0
+      name: happy
+  - character: anil_old_bag
+    at:
+    - -0.35
+    - 2.1
+    facing: 180
+    actions:
+    - clip: walk
+      start: -0.5
+      end: 6.4
+      to:
+      - -0.3
+      - 5.0
+      stride: 0.58
+    - clip: look
+      start: 1.6
+      yaw: 48
+      pitch: 0
+    emotions:
+    - at: 0
+      name: happy
+    - at: 1.8
+      name: wonder
+      weight: 0.6
+  - character: friend_small_school
+    at:
+    - -1.05
+    - 2.5
+    facing: 180
+    actions:
+    - clip: walk
+      start: -0.5
+      end: 6.4
+      to:
+      - -0.9
+      - 5.4
+      stride: 0.5
+    emotions:
+    - at: 0
+      name: happy
+  lines:
+  - voice: narrator
+    text: మా బడిలో కొంతమంది పిల్లలు కొత్త బ్యాగులు తెచ్చుకునేవాళ్లు.
+    at: 0
+    delivery: easy, a light smile
+  sounds:
+  - prompt: small Indian village school playground, distant children playing, light breeze, birds, no music
+    duration: 6
+    level: -33
+    at: 0
+    until: s06c_laugh
+  - prompt: old brass school hand bell rings three times
+    duration: 2.5
+    level: -24
+    at: 0.2
+  technique: full3d
+- id: s06b_window
+  description: His old bag from behind. A pencil slides out of the hole and drops.
+  duration: 4.0
+  environment: school_yard
+  lighting: sunrise
+  camera:
+    template: medium
+    orbit: 0
+    subject: anil_old_bag
+    anchor_time: 1.3
+    yaw: -12
+    dist: 1.95
+    height: 0.85
+    look: 0.56
+    lens: 32
+    push: -0.05
+    fstop: 0
+  actors:
+  - character: anil_old_bag
+    at:
+    - 0
+    - 1.2
+    facing: 180
+    actions:
+    - clip: walk
+      start: -0.5
+      end: 4.6
+      to:
+      - 0
+      - 3.9
+      stride: 0.5
+    emotions:
+    - at: 0
+      name: happy
+  props:
+  - kind: pencil
+    path:
+    - - -0.03
+      - 1.0699999999999998
+      - 0.57
+    - - -0.03
+      - 1.4091999999999998
+      - 0.57
+    - - -0.03
+      - 1.7484000000000002
+      - 0.57
+    - - -0.035
+      - 2.0
+      - 0.55
+    - - -0.05
+      - 1.98
+      - 0.012
+    - - 0.03
+      - 1.9
+      - 0.012
+    - - 0.07
+      - 1.86
+      - 0.012
+    - - 0.08
+      - 1.85
+      - 0.012
+    start: -0.5
+    end: 4.0
+    scale: 1.5
+    turn:
+    - - 0
+      - 0
+      - 60
+      - 90
+    - - 1.35
+      - 0
+      - 60
+      - 90
+    - - 2.05
+      - 20
+      - 0
+      - 25
+    - - 2.7
+      - 300
+      - 0
+      - 10
+    - - 3.6
+      - 420
+      - 0
+      - 6
+  lines:
+  - voice: narrator
+    text: నా బ్యాగ్‌కి మాత్రం... ఒక కిటికీ ఉండేది!
+    at: 0.1
+    delivery: dry, amused
+  technique: full3d
+- id: s06c_laugh
+  description: The small friend holds up the runaway pencil. They laugh. Then his eyes go back to the new bag.
+  duration: 6.0
+  environment: school_yard
+  lighting: sunrise
+  camera:
+    template: medium
+    orbit: 0
+    subject: anil_old_bag
+    yaw: 4
+    dist: 2.5
+    height: 0.95
+    look: 0.8
+    shift: -0.32
+    lens: 34
+    push: 0.14
+    fstop: 0
+  actors:
+  - character: anil_old_bag
+    at:
+    - 0.18
+    - 2.6
+    facing: -14
+    actions:
+    - clip: look
+      start: -1
+      yaw: -34
+      pitch: -6
+      end: 3.0
+    - clip: look
+      start: 3.3
+      yaw: 52
+      pitch: 2
+    - clip: laugh
+      start: 1.5
+      end: 3.2
+      amount: 0.7
+    emotions:
+    - at: 0
+      name: curious
+    - at: 1.3
+      name: joy
+    - at: 3.3
+      name: neutral
+    - at: 4.2
+      name: sad
+      weight: 0.35
+  - character: friend_small_school
+    at:
+    - -0.5
+    - 2.45
+    facing: 26
+    actions:
+    - clip: reach
+      side: R
+      points:
+      - - -0.5
+        - -0.1
+        - 0.26
+        - 0.84
+      - - 0.5
+        - -0.1
+        - 0.27
+        - 0.88
+      - - 1
+        - -0.1
+        - 0.26
+        - 0.85
+      - - 5
+        - -0.1
+        - 0.26
+        - 0.84
+      grip: 0.9
+    - clip: look
+      start: -1
+      yaw: 30
+      pitch: 6
+    - clip: laugh
+      start: 1.6
+      end: 3.4
+      amount: 0.8
+    emotions:
+    - at: 0
+      name: wonder
+      weight: 0.6
+    - at: 1.3
+      name: joy
+    - at: 3.6
+      name: happy
+  props:
+  - kind: pencil
+    hold:
+      character: friend_small_school
+      side: R
+      offset:
+      - 0
+      - -0.01
+      - 0.045
+    turn:
+    - - 0
+      - 0
+      - -78
+      - 0
+  lines:
+  - voice: friend_small
+    text: అరేయ్... నీ పెన్సిల్ పారిపోతోంది రా!
+    at: 0.1
+    character: friend_small_school
+    delivery: excited, laughing
+  technique: limited
+- id: s07a_asks
+  description: Evening. He asks, his eyes very wide.
+  duration: 3.8
+  environment: home_interior
+  lighting: home_lamp
+  camera:
+    template: close_up
+    orbit: 0
+    subject: anil_home
+    yaw: -14
+    dist: 1.5
+    height: 1.0
+    look: 1.0
+    lens: 56
+    fstop: 0
+  actors:
+  - character: anil_home
+    at:
+    - 0.3
+    - 0.55
+    facing: 14
+    actions:
+    - clip: look
+      start: -1
+      yaw: 8
+      pitch: 14
+    emotions:
+    - at: 0
+      name: curious
+      weight: 0.5
+    - at: 1.2
+      name: worried
+      weight: 0.35
+  lines:
+  - voice: child
+    text: అమ్మా... నాకు కూడా కొత్త బ్యాగ్ కొనివ్వవా?
+    at: 0.3
+    character: anil_home
+    delivery: innocent, hopeful
+  sounds:
+  - prompt: small kitchen, wood fire crackling, pot simmering, faint morning birds, no music
+    duration: 5
+    level: -34
+    at: 0
+    until: s07b_pause
+  technique: limited
+- id: s07b_pause
+  description: Her ladle stops. Her eyes go to the tin for a moment, then back to him. She smiles.
+  duration: 7.0
+  environment: home_interior
+  lighting: home_lamp
+  camera:
+    template: medium
+    orbit: 0
+    subject: mother
+    yaw: -12
+    dist: 2.3
+    height: 0.8
+    look: 0.56
+    lens: 40
+    push: 0.1
+    shift: -0.03
+    fstop: 0
+  actors:
+  - character: mother
+    at:
+    - 0.52
+    - 1.5
+    facing: 30
+    actions:
+    - clip: squat
+      start: -2
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - 0.1
+        - 0.4
+        - 0.6
+      - - 0.5
+        - 0.18
+        - 0.38
+        - 0.6
+      - - 1.0
+        - 0.12
+        - 0.4
+        - 0.6
+      - - 8
+        - 0.12
+        - 0.4
+        - 0.6
+      grip: 0.8
+    - clip: look
+      start: -1
+      yaw: 20
+      pitch: -14
+      end: 0.9
+    - clip: look
+      start: 1.0
+      yaw: -46
+      pitch: -16
+      end: 2.7
+    - clip: look
+      start: 2.9
+      yaw: -34
+      pitch: -6
+    emotions:
+    - at: 0
+      name: neutral
+    - at: 0.9
+      name: absorbed
+    - at: 2.9
+      name: tender
+  props:
+  - kind: ladle
+    hold:
+      character: mother
+      side: R
+    turn:
+    - - 0
+      - 18
+      - -12
+      - 0
+    - - 0.5
+      - 26
+      - 8
+      - 0
+    - - 1
+      - 18
+      - -6
+      - 0
+    - - 7
+      - 18
+      - -6
+      - 0
+  - kind: peeta
+    path:
+    - - 0.02
+      - 1.38
+      - 0
+  - kind: tin_money
+    path:
+    - - 0.02
+      - 1.38
+      - 0.114
+  lines:
+  - voice: mother
+    text: కొంటానురా కన్నా... ఇంకొన్ని రోజులు ఆగు.
+    at: 3.0
+    character: mother
+    delivery: lovingly, soft
+  technique: limited
+- id: s08a_tin
+  description: Night. Everyone sleeps. Amma empties the tin into her hand. Only Tommy has his eyes open.
+  duration: 7.6
+  environment: home_interior
+  lighting: home_night
+  camera:
+    template: medium
+    orbit: 0
+    subject: mother
+    yaw: 10
+    dist: 2.5
+    height: 0.72
+    look: 0.44
+    shift: -0.1
+    lens: 36
+    push: 0.14
+    fstop: 0
+  actors:
+  - character: mother
+    at:
+    - 0.15
+    - 1.25
+    facing: -4
+    actions:
+    - clip: floor_sit
+      start: -3
+    - clip: look
+      start: -2
+      yaw: 0
+      pitch: -32
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.05
+        - 0.34
+        - 0.34
+      - - 2.2
+        - 0.05
+        - 0.34
+        - 0.34
+      - - 3.0
+        - 0.03
+        - 0.37
+        - 0.25
+      - - 3.8
+        - 0.05
+        - 0.32
+        - 0.37
+      - - 9
+        - 0.05
+        - 0.32
+        - 0.37
+      grip: 0.1
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - -0.12
+        - 0.4
+        - 0.24
+      - - 1.5
+        - -0.12
+        - 0.4
+        - 0.24
+      - - 2.6
+        - -0.05
+        - 0.4
+        - 0.24
+      - - 3.6
+        - -0.03
+        - 0.35
+        - 0.37
+      - - 4.6
+        - -0.06
+        - 0.34
+        - 0.35
+      - - 5.6
+        - -0.03
+        - 0.34
+        - 0.37
+      - - 9
+        - -0.05
+        - 0.34
+        - 0.36
+      grip: 0.6
+    emotions:
+    - at: 0
+      name: absorbed
+    - at: 5.2
+      name: tender
+      weight: 0.8
+  - character: anil_home
+    at:
+    - -1.25
+    - 1.22
+    facing: 0
+    actions:
+    - clip: lie
+      start: -2
+      seat: 0.45
+      tucked: true
+    emotions:
+    - at: 0
+      name: neutral
+  props:
+  - kind: blanket
+    path:
+    - - -1.25
+      - 1.46
+      - 0.47
+  - kind: peeta
+    path:
+    - - 0.15
+      - 0.84
+      - 0
+  - kind: tin_empty
+    path:
+    - - 0.15
+      - 0.84
+      - 0.114
+  - kind: money
+    scale: 1.4
+    path:
+    - - 0.19
+      - 0.9
+      - 0.335
+  animals:
+  - kind: dog
+    at:
+    - -0.36
+    - 0.66
+    facing: 44
+    actions:
+    - clip: lie
+      start: -2
+    - clip: look
+      start: 1.2
+      yaw: 12
+      pitch: 10
+  - kind: cat
+    at:
+    - -0.72
+    - 0.3
+    facing: 70
+    actions:
+    - clip: lie
+      start: -2
+    asleep: true
+  sounds:
+  - prompt: quiet village night, soft crickets, no music
+    duration: 5
+    level: -33
+    at: 0
+    until: s08a_tin
+  - prompt: a few small coins gently poured into a hand, quiet, close up, no music
+    duration: 2
+    level: -27
+    at: 3.0
+  technique: limited
+- id: s09a_eyes
+  description: Eyes covered, peeping. Amma has something behind her back.
+  duration: 3.6
+  environment: home_interior
+  lighting: home_morning
+  camera:
+    template: medium
+    orbit: 0
+    subject: anil_school
+    yaw: 2
+    dist: 2.7
+    height: 1.1
+    look: 0.92
+    shift: 0.22
+    lens: 36
+    fstop: 0
+  actors:
+  - character: anil_school
+    at:
+    - -0.28
+    - 0.55
+    facing: 8
+    actions:
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.055
+        - 0.205
+        - 1.035
+      - - 9
+        - 0.055
+        - 0.205
+        - 1.035
+      grip: 0.1
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - -0.055
+        - 0.205
+        - 1.035
+      - - 2.2
+        - -0.055
+        - 0.205
+        - 1.035
+      - - 2.6
+        - -0.115
+        - 0.19
+        - 0.97
+      - - 9
+        - -0.115
+        - 0.19
+        - 0.97
+      grip: 0.1
+    - clip: look
+      start: 2.4
+      yaw: 18
+      pitch: 6
+    emotions:
+    - at: 0
+      name: happy
+    - at: 2.3
+      name: joy
+      weight: 0.7
+  - character: mother
+    at:
+    - 0.42
+    - 0.8
+    facing: -22
+    actions:
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.1
+        - -0.2
+        - 0.86
+      - - 9
+        - 0.1
+        - -0.2
+        - 0.86
+      grip: 0.7
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - -0.1
+        - -0.2
+        - 0.86
+      - - 9
+        - -0.1
+        - -0.2
+        - 0.86
+      grip: 0.7
+    - clip: look
+      start: -1
+      yaw: -22
+      pitch: -20
+    emotions:
+    - at: 0
+      name: tender
+    - at: 1.5
+      name: happy
+  props:
+  - kind: new_bag
+    path:
+    - - 0.5
+      - 1.06
+      - 1.02
+    turn:
+    - - 0
+      - 0
+      - 0
+      - -22
+  animals:
+  - kind: dog
+    at:
+    - -0.92
+    - 0.35
+    facing: 40
+    actions:
+    - clip: sit
+      start: -2
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 0.2
+      yaw: 20
+      pitch: 18
+  lines:
+  - voice: mother
+    text: కన్నా... కళ్లు మూసుకో!
+    at: 0.2
+    character: mother
+    delivery: hiding a smile, playful
+  sounds:
+  - prompt: small kitchen, wood fire crackling, pot simmering, faint morning birds, no music
+    duration: 5
+    level: -34
+    at: 0
+    until: s09c_jump
+  technique: limited
+- id: s09b_bag
+  description: The blue bag, in front of his eyes.
+  duration: 2.8
+  environment: home_interior
+  lighting: home_morning
+  camera:
+    template: medium
+    orbit: 0
+    subject: anil_school
+    yaw: -22
+    dist: 2.3
+    height: 1.05
+    look: 0.88
+    shift: 0.14
+    lens: 38
+    fstop: 0
+  actors:
+  - character: anil_school
+    at:
+    - -0.28
+    - 0.55
+    facing: 48
+    actions:
+    - clip: reach
+      side: L
+      points:
+      - - 0.3
+        - 0.1
+        - 0.2
+        - 0.78
+      - - 1.0
+        - 0.09
+        - 0.26
+        - 0.86
+      - - 9
+        - 0.09
+        - 0.26
+        - 0.86
+      grip: 0.2
+      blend: 0.3
+    - clip: reach
+      side: R
+      points:
+      - - 0.3
+        - -0.1
+        - 0.2
+        - 0.78
+      - - 1.0
+        - -0.09
+        - 0.26
+        - 0.86
+      - - 9
+        - -0.09
+        - 0.26
+        - 0.86
+      grip: 0.2
+      blend: 0.3
+    - clip: look
+      start: -1
+      yaw: 0
+      pitch: -4
+    emotions:
+    - at: 0
+      name: wonder
+    - at: 0.9
+      name: joy
+  - character: mother
+    at:
+    - 0.36
+    - 0.5
+    facing: -72
+    actions:
+    - clip: reach
+      side: L
+      points:
+      - - -1
+        - 0.09
+        - 0.36
+        - 1.0
+      - - 9
+        - 0.09
+        - 0.36
+        - 1.0
+      grip: 0.6
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - -0.09
+        - 0.36
+        - 1.0
+      - - 9
+        - -0.09
+        - 0.36
+        - 1.0
+      grip: 0.6
+    - clip: look
+      start: -1
+      yaw: 0
+      pitch: -22
+    emotions:
+    - at: 0
+      name: tender
+  props:
+  - kind: new_bag
+    path:
+    - - 0.03
+      - 0.44
+      - 1.0
+    turn:
+    - - 0
+      - 0
+      - 0
+      - -40
+  lines:
+  - voice: child
+    text: అమ్మా! కొత్త బ్యాగ్!
+    at: 0.35
+    character: anil_school
+    delivery: bursting with joy
+  technique: limited
+- id: s09c_jump
+  description: He jumps with the bag on his back. Tommy barks and spins his tail.
+  duration: 3.0
+  environment: home_interior
+  lighting: home_morning
+  camera:
+    template: low_angle
+    orbit: 0
+    subject: anil_new_bag
+    yaw: -30
+    dist: 2.6
+    height: 0.5
+    look: 0.78
+    lens: 32
+    shift: 0.1
+    fstop: 0
+  actors:
+  - character: anil_new_bag
+    at:
+    - -0.15
+    - 0.6
+    facing: -70
+    actions:
+    - clip: cheer
+      start: 0
+      end: 2.8
+    emotions:
+    - at: 0
+      name: joy
+  animals:
+  - kind: dog
+    at:
+    - 0.42
+    - 0.45
+    facing: -50
+    actions:
+    - clip: wag
+      start: -1
+    - clip: look
+      start: 0
+      yaw: -10
+      pitch: 22
+    - clip: bark
+      start: 0.3
+      end: 0.8
+    - clip: bark
+      start: 1.3
+      end: 1.8
+  - kind: cat
+    at:
+    - 0.72
+    - 0.95
+    facing: -40
+    actions:
+    - clip: sit
+      start: -2
+    - clip: look
+      start: 0
+      yaw: -10
+      pitch: 18
+  sounds:
+  - prompt: small friendly village dog, two happy barks, outdoors, no music
+    duration: 1.5
+    level: -23
+    at: 0.25
+  technique: full3d
+- id: s09d_sleep
+  description: Night. He sleeps with the bag in the bed. Tommy below the cot, Pinky beside the bag.
+  duration: 4.6
+  environment: home_interior
+  lighting: home_lamp
+  camera:
+    template: medium
+    orbit: 0
+    subject: anil_home
+    yaw: 10
+    dist: 2.0
+    height: 1.5
+    look: 0.56
+    look_ahead: 0.3
+    shift: 0.2
+    lens: 29
+    push: 0.08
+    fstop: 0
+  actors:
+  - character: anil_home
+    at:
+    - -1.25
+    - 1.22
+    facing: 0
+    actions:
+    - clip: lie
+      start: -2
+      seat: 0.45
+      tucked: true
+    emotions:
+    - at: 0
+      name: happy
+      weight: 0.7
+  props:
+  - kind: blanket
+    path:
+    - - -1.25
+      - 1.46
+      - 0.47
+  - kind: new_bag
+    path:
+    - - -0.98
+      - 1.86
+      - 0.6
+    turn:
+    - - 0
+      - -72
+      - 0
+      - -8
+  animals:
+  - kind: dog
+    at:
+    - -0.6
+    - 1.02
+    facing: 22
+    actions:
+    - clip: lie
+      start: -2
+    asleep: true
+  - kind: cat
+    at:
+    - -1.22
+    - 0.66
+    facing: 62
+    actions:
+    - clip: lie
+      start: -2
+    asleep: true
+    height: 0.465
+  lines:
+  - voice: narrator
+    text: ఆ రాత్రి... బ్యాగ్‌ని పట్టుకునే పడుకున్నాను!
+    at: 0.2
+    delivery: smiling, warm
+  sounds:
+  - prompt: quiet village night, soft crickets, no music
+    duration: 5
+    level: -35
+    at: 0
+    until: s09d_sleep
+  technique: limited
+- id: s10a_lane
+  description: Festival morning. Neighbours pass in new sarees. Amma draws at the doorstep in the old one.
+  duration: 5.4
+  environment: village_lane
+  lighting: sunrise
+  camera:
+    template: wide
+    orbit: 0
+    subject: mother
+    yaw: 8
+    dist: 4.3
+    height: 1.15
+    look: 0.78
+    shift: 0.62
+    lens: 32
+    fstop: 0
+  actors:
+  - character: mother
+    at:
+    - -1.05
+    - 1.15
+    facing: 20
+    actions:
+    - clip: squat
+      start: -2
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - -0.05
+        - 0.4
+        - 0.06
+      - - 1
+        - 0.1
+        - 0.42
+        - 0.06
+      - - 2
+        - -0.05
+        - 0.46
+        - 0.06
+      - - 3.2
+        - 0.12
+        - 0.4
+        - 0.06
+      - - 4.6
+        - -0.04
+        - 0.42
+        - 0.06
+      - - 7
+        - 0.1
+        - 0.42
+        - 0.06
+      grip: 0.8
+    - clip: look
+      start: -1
+      yaw: 0
+      pitch: -30
+    emotions:
+    - at: 0
+      name: absorbed
+  - character: festival_woman_a
+    at:
+    - 0.85
+    - 4.4
+    facing: 0
+    actions:
+    - clip: walk
+      start: -0.5
+      end: 7
+      to:
+      - 0.55
+      - 0.6
+      stride: 0.62
+    - clip: look
+      start: 0.5
+      yaw: -16
+      pitch: 0
+    emotions:
+    - at: 0
+      name: happy
+  - character: festival_woman_b
+    at:
+    - 0.15
+    - 5.0
+    facing: 0
+    actions:
+    - clip: walk
+      start: -0.5
+      end: 7
+      to:
+      - -0.05
+      - 1.5
+      stride: 0.6
+    - clip: look
+      start: 0.5
+      yaw: 16
+      pitch: 0
+    emotions:
+    - at: 0
+      name: joy
+      weight: 0.6
+  lines:
+  - voice: narrator
+    text: పండగ వచ్చింది. అందరూ కొత్త బట్టలు వేసుకున్నారు.
+    at: 0.1
+    delivery: easy, warm
+  sounds:
+  - prompt: festival morning in a small Indian village, distant temple bell, birds, gentle voices far away, no music
+    duration: 7
+    level: -32
+    at: 0
+    until: s10c_lie
+  technique: full3d
+- id: s10b_asks
+  description: He comes with the new bag on his back. He looks at her saree, and asks.
+  duration: 3.4
+  environment: village_lane
+  lighting: sunrise
+  camera:
+    template: medium
+    orbit: 0
+    subject: anil_home_bag
+    yaw: -26
+    dist: 2.0
+    height: 0.98
+    look: 0.92
+    shift: -0.06
+    lens: 42
+    fstop: 0
+  actors:
+  - character: anil_home_bag
+    at:
+    - -0.42
+    - 0.95
+    facing: -58
+    actions:
+    - clip: look
+      start: -1
+      yaw: -8
+      pitch: -18
+    emotions:
+    - at: 0
+      name: happy
+    - at: 0.6
+      name: curious
+  lines:
+  - voice: child
+    text: అమ్మా... నీ కొత్త చీర ఏదీ?
+    at: 0.4
+    character: anil_home_bag
+    delivery: puzzled, soft
+  technique: limited
+- id: s10c_lie
+  description: She looks up and smiles. Her hand smooths the old saree. He believes her. Her smile stays a second longer.
+  duration: 7.0
+  environment: village_lane
+  lighting: sunrise
+  camera:
+    template: close_up
+    orbit: 0
+    subject: mother
+    yaw: 18
+    dist: 1.75
+    height: 0.86
+    look: 0.6
+    lens: 54
+    push: 0.1
+    fstop: 0
+  actors:
+  - character: mother
+    at:
+    - -1.05
+    - 1.15
+    facing: 22
+    actions:
+    - clip: squat
+      start: -2
+    - clip: look
+      start: -1
+      yaw: 0
+      pitch: -26
+      end: 0.3
+    - clip: look
+      start: 0.35
+      yaw: 22
+      pitch: 6
+      end: 5.0
+    - clip: look
+      start: 5.2
+      yaw: 10
+      pitch: -7
+    - clip: reach
+      side: R
+      points:
+      - - 1.2
+        - -0.02
+        - 0.19
+        - 0.62
+      - - 2.0
+        - 0.03
+        - 0.185
+        - 0.58
+      - - 3.0
+        - -0.01
+        - 0.19
+        - 0.63
+      - - 8
+        - -0.01
+        - 0.19
+        - 0.63
+      grip: 0.2
+      blend: 0.7
+    emotions:
+    - at: 0
+      name: absorbed
+    - at: 0.7
+      name: tender
+  lines:
+  - voice: mother
+    text: ఇదే బాగుంది రా... మెత్తగా ఉంటుంది.
+    at: 1.0
+    character: mother
+    delivery: light, smiling, gentle
+  technique: limited
+- id: s11a_empty
+  description: The empty tin, and beside it the new bag on the wall.
+  duration: 7.0
+  environment: home_interior
+  lighting: home_morning
+  camera:
+    template: medium
+    orbit: 0
+    yaw: -10
+    dist: 0.6
+    height: 1.18
+    look: 0.3
+    look_ahead: 2.0
+    shift: 0.03
+    lens: 50
+    push: 0.0
+    crane: -0.06
+    fstop: 0
+  props:
+  - kind: peeta
+    path:
+    - - -0.18
+      - 1.92
+      - 0
+    scale: 1.15
+  - kind: tin_empty
+    path:
+    - - -0.18
+      - 1.92
+      - 0.131
+    scale: 1.25
+  - kind: new_bag
+    path:
+    - - 0.2
+      - 2.18
+      - 0.98
+    turn:
+    - - 0
+      - 0
+      - 0
+      - 0
+  lines:
+  - voice: narrator
+    text: టామీ, పింకీ, కొత్త బ్యాగ్... నేను అడిగినవన్నీ అమ్మ ఇచ్చింది. తన కోసం మాత్రం... ఏమీ అడగలేదు.
+    at: 0.2
+    delivery: calm, plain, warm
+  technique: full3d
+- id: s11b_grown
+  description: The man he became stands in the old room. Young Amma works on, the two at her feet.
+  duration: 8.6
+  environment: home_interior
+  lighting: home_morning
+  camera:
+    template: wide
+    orbit: 0
+    subject: anil_adult
+    yaw: 8
+    dist: 3.8
+    height: 1.12
+    look: 0.8
+    shift: 0.55
+    lens: 32
+    push: 0.14
+    fstop: 0
+  actors:
+  - character: anil_adult
+    at:
+    - -0.62
+    - 1.35
+    facing: 22
+    actions:
+    - clip: look
+      start: -1
+      yaw: 34
+      pitch: -12
+    emotions:
+    - at: 0
+      name: absorbed
+    - at: 4.5
+      name: tender
+      weight: 0.8
+  - character: mother
+    at:
+    - 0.55
+    - 1.05
+    facing: 40
+    actions:
+    - clip: squat
+      start: -2
+    - clip: reach
+      side: R
+      points:
+      - - -1
+        - -0.05
+        - 0.4
+        - 0.36
+      - - 1.2
+        - 0.08
+        - 0.42
+        - 0.36
+      - - 2.4
+        - -0.05
+        - 0.4
+        - 0.36
+      - - 3.6
+        - 0.08
+        - 0.42
+        - 0.36
+      - - 5
+        - -0.05
+        - 0.4
+        - 0.36
+      - - 6.4
+        - 0.08
+        - 0.42
+        - 0.36
+      - - 9
+        - -0.05
+        - 0.4
+        - 0.36
+      grip: 0.7
+    - clip: look
+      start: -1
+      yaw: 0
+      pitch: -26
+    emotions:
+    - at: 0
+      name: tender
+      weight: 0.6
+  animals:
+  - kind: dog
+    at:
+    - -0.12
+    - 0.5
+    facing: 58
+    actions:
+    - clip: lie
+      start: -2
+    - clip: look
+      start: 1.5
+      yaw: 10
+      pitch: 12
+  - kind: cat
+    at:
+    - 0.28
+    - 0.22
+    facing: 64
+    actions:
+    - clip: lie
+      start: -2
+    asleep: true
+  lines:
+  - voice: narrator
+    text: పెద్దయ్యాక అర్థమైంది... మనకు అన్నీ ఇవ్వడానికి అమ్మానాన్నలు ఎన్ని వదులుకున్నారో.
+    at: 0.4
+    delivery: calm, steady, tender
+  technique: limited
+- id: s12a_walk
+  description: Morning. He walks to school with the new bag. The three of them watch him go.
+  duration: 7.2
+  environment: village_lane
+  lighting: sunrise
+  camera:
+    template: wide
+    orbit: 0
+    subject: mother
+    yaw: -174
+    dist: 3.0
+    height: 1.5
+    look: 0.8
+    shift: 0.35
+    lens: 32
+    push: 0.06
+    fstop: 0
+  actors:
+  - character: mother
+    at:
+    - -0.25
+    - 2.2
+    facing: 0
+    actions:
+    - clip: look
+      start: -1
+      yaw: 16
+      pitch: -6
+    emotions:
+    - at: 0
+      name: tender
+  - character: anil_new_bag
+    at:
+    - 0.72
+    - 1.5
+    facing: 0
+    actions:
+    - clip: walk
+      start: -0.5
+      end: 8
+      to:
+      - 0.7
+      - -2.6
+      stride: 0.62
+    emotions:
+    - at: 0
+      name: happy
+  animals:
+  - kind: dog
+    at:
+    - 0.22
+    - 2.1
+    facing: 12
+    actions:
+    - clip: sit
+      start: -2
+    - clip: wag
+      start: -1
+  - kind: cat
+    at:
+    - -0.72
+    - 2.0
+    facing: -4
+    actions:
+    - clip: sit
+      start: -2
+  lines:
+  - voice: narrator
+    text: మా ఇంట్లో డబ్బులు తక్కువగా ఉండేవి... కానీ ప్రేమ మాత్రం ఎప్పుడూ తక్కువ కాలేదు.
+    at: 0.2
+    delivery: warm, a quiet smile
+  sounds:
+  - prompt: festival morning in a small Indian village, distant temple bell, birds, gentle voices far away, no music
+    duration: 7
+    level: -34
+    at: 0
+    until: s12b_watch
+  technique: full3d
+- id: s12b_watch
+  description: Amma, Tommy and Pinky stand together and watch until he is out of sight. The question stays.
+  duration: 8.0
+  environment: village_lane
+  lighting: sunrise
+  camera:
+    template: wide
+    orbit: 0
+    subject: mother
+    yaw: 6
+    dist: 3.5
+    height: 0.95
+    look: 1.12
+    shift: 0.1
+    lens: 32
+    push: 0.07
+    fstop: 0
+  actors:
+  - character: mother
+    at:
+    - -0.15
+    - 2.2
+    facing: 0
+    actions:
+    - clip: look
+      start: -1
+      yaw: 4
+      pitch: -2
+    - clip: wave
+      start: 0.3
+      end: 2.9
+    emotions:
+    - at: 0
+      name: happy
+    - at: 3.2
+      name: tender
+  animals:
+  - kind: dog
+    at:
+    - 0.46
+    - 1.95
+    facing: -6
+    actions:
+    - clip: sit
+      start: -2
+    - clip: wag
+      start: -1
+      end: 4
+  - kind: cat
+    at:
+    - -0.66
+    - 1.9
+    facing: 8
+    actions:
+    - clip: sit
+      start: -2
+    - clip: look
+      start: 1
+      yaw: 10
+      pitch: 6
+  lines:
+  - voice: narrator
+    text: అదే నా బాల్యం... అదే నా ప్రయాణం.
+    at: 0.1
+    delivery: warm, a quiet smile
+  - voice: narrator
+    text: మీ అమ్మ మీ కోసం ఏం వదులుకుందో... మీకు గుర్తుందా?
+    at: 4.0
+    delivery: friendly, gentle, asking one person
+  technique: limited
+  end_card:
+    question: మీ అమ్మ మీ కోసం ఏం వదులుకుందో… గుర్తుందా?
+    youtube: ఇలాంటి కథల కోసం సబ్‌స్క్రైబ్ చేసుకోండి.
+    instagram: ఇలాంటి కథల కోసం ఫాలో అవ్వండి.
+    at: 4.0
+  transition: fade_out

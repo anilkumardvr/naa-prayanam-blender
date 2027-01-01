@@ -111,6 +111,16 @@ def in_order(platform, episode, ledger):
             raise Blocked(f"{before} has not been published yet; approve it first")
 
 
+def chosen_time(meta, p, now=None):
+    """The owner's own time for this one episode: `publish_at: "2027-01-01 19:21"` in its metadata, in the channel's time zone."""
+    if not meta.get("publish_at") or p["privacy"] != "public":
+        return None
+    d = datetime.strptime(str(meta["publish_at"]), "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo(p["schedule"]["timezone"]))
+    if d < (now or datetime.now(timezone.utc)) + timedelta(minutes=p["schedule"].get("notice_minutes", 60)):
+        raise Blocked("publish_at is in the past or too close; choose a later time")
+    return _utc(d)
+
+
 def next_slot(p, ledger, now=None):
     """The next evening that has no episode yet, as UTC text for YouTube's own timer. None: publish straight away."""
     c = p.get("schedule")

@@ -95,3 +95,18 @@ def test_plan_can_be_saved(ep, tmp_path, monkeypatch):
     ep["music"] = [{"prompt": "flute", "duration": 10, "from": ids[0], "to": ids[1]}]
     p = M.generate(ep, Fake())
     assert json.loads(json.dumps(p))["sounds"][0]["length"] == pytest.approx(sum(s["duration"] for s in ep["shots"][:2]), abs=0.05)
+
+
+def test_the_owner_can_choose_the_time_of_one_episode():
+    from datetime import datetime, timezone
+
+    import pytest
+
+    from studio.publishing_engine.guard import Blocked, chosen_time
+
+    p = {"privacy": "public", "schedule": {"time": "19:30", "timezone": "Asia/Kolkata", "notice_minutes": 60}}
+    now = datetime(2027, 1, 1, 4, 0, tzinfo=timezone.utc)
+    assert chosen_time({"publish_at": "2027-01-01 19:21"}, p, now) == "2027-01-01T13:51:00Z"
+    assert chosen_time({}, p, now) is None
+    with pytest.raises(Blocked):
+        chosen_time({"publish_at": "2026-12-31 19:21"}, p, now)
