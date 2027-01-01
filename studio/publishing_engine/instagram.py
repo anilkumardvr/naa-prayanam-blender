@@ -51,7 +51,7 @@ def publish(video, thumb, meta, p, cfg, ledger, episode, sha, tok=None, sleep=ti
         H = {"Authorization": f"Bearer {tok}"}
         G, own = _api(tok, p)
         _account(tok, p, cfg, sleep=sleep, **kw)
-        link = os.environ.get("NP_VIDEO_URL") if own else None
+        link = os.environ.get("NP_VIDEO_URL")  # the way that the owner's other channels already post; without it the file is uploaded
         if own and state == "new" and not link:
             raise Blocked("NP_VIDEO_URL is missing: with this kind of key Instagram fetches the video from a link")
         if state == "new":
