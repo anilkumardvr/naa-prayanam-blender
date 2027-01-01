@@ -40,7 +40,7 @@ A line with `character` moves that character's lips. Without it, the line is nar
 | Cameras | establishing, wide, medium, close_up, extreme_close_up, reaction, push_in, tracking, side_tracking, over_shoulder, low_angle, pov, reveal |
 | Light and weather | midnight, dusk, sunrise, daylight, afternoon, sunset, night, nostalgic, cloudy, rain, indoor, home_morning, home_evening, home_lamp, home_night, tv_night |
 | Environments | village_lane, school_yard, school_gate, home_interior, neighbour_tv |
-| Props | kite, bat, ball, stump, plate, ladle, badam, blanket, marble_green/blue/red/amber, saree_mend, needle (with `thread_to`) |
+| Props | kite, bat, ball, stump, plate, ladle, badam, blanket, marble_green/blue/red/amber, saree_mend, needle (with `thread_to`), tin_money, tin_empty, money, coin, pencil, new_bag, peeta |
 | Transitions | cut; fade in at the start; fade out at the end |
 
 **Focus.** Close shots blur the background. Set `fstop` (0 keeps everything sharp) or `focus_shift`.

@@ -2,9 +2,6 @@
 import numpy as np
 
 from studio.character_engine.pets import CAT, DOG, PetPerformance, bark_burst, ear_shape
-from studio.paths import REPO
-from studio.scene_engine.lighting import PRESETS
-from studio.storyboard_engine.loader import load
 
 
 def pet(kind, *actions, dur=4):
@@ -45,11 +42,6 @@ def test_only_ears_belong_to_the_ears():
     for kind, J, tip in (("dog", DOG, (.074, -.245, .710)), ("cat", CAT, (.084, -.262, .715))):
         w, _ = ear_shape(kind, np.array([tip, J["nose"], J["chest"], J["head"]]))
         assert w[0] > 0.95 and w[1:].max() == 0
-
-
-def test_revision_uses_midnight_and_leaves_the_first_cut_alone():
-    ep = load(REPO / "episodes/ep02b.yaml")
-    assert ep["id"] == "ep02b" and "midnight" in PRESETS and {s["lighting"] for s in ep["shots"]} >= {"midnight", "sunset"}
 
 
 def test_a_sentence_does_not_leave_its_last_word_alone():

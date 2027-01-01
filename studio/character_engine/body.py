@@ -496,7 +496,8 @@ def make_sandal(side=1, res=0.0036):
     return dict(verts=v, faces=f, col=col, rigid=f"foot.{s}")
 
 
-def make_bag(res=0.0050):
+def make_bag(res=0.0050, hole=False):
+    """hole: the worn bag that has 'a window' low on its back."""
     def fn(p):
         d = S.rounded_box(p, (0, 0.142, 0.705), (0.098, 0.050, 0.115), 0.032)
         d += 0.0035 * S.value_noise(p, 30, 4) * np.clip((0.80 - p[..., 2]) / 0.1, 0, 1)
@@ -513,6 +514,12 @@ def make_bag(res=0.0050):
     col[buckle] = (1.9, 3.6, 4.0)
     seam = np.abs(v[:, 2] - 0.703) < 0.004
     col[seam & ~buckle] *= 0.6
+    if hole:
+        a = np.arctan2(v[:, 2] - 0.632, v[:, 0] - 0.040)
+        r = np.hypot((v[:, 0] - 0.040) / 0.030, (v[:, 2] - 0.632) / 0.022) * (1 + 0.10 * np.sin(a * 5 + 0.6) + 0.07 * np.sin(a * 9))
+        back = v[:, 1] > 0.15
+        col[back & (r < 1.28)] = (1.55, 1.50, 1.35)  # frayed, paler cloth round the edge
+        col[back & (r < 1.0)] = (0.10, 0.08, 0.07)
     return dict(verts=v, faces=f, col=col, bones=[("chest", .1), ("spine", .06)], sigma=0.05)
 
 
@@ -676,7 +683,7 @@ def sculpt_parts(spec):
     if w.get("bangles"):
         parts |= {"bangles_L": make_bangles(1), "bangles_R": make_bangles(-1)}
     if w.get("school_bag", False):
-        parts |= {"bag": make_bag(), "straps": make_straps()}
+        parts |= {"bag": make_bag(hole=w.get("bag_hole", False)), "straps": make_straps()}
     return parts
 
 

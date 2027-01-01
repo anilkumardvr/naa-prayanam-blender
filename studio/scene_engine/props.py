@@ -257,6 +257,75 @@ def _needle():
     return [(G.tube([(0, 0, 0.003), (0, 0, 0), (0, 0, -0.028), (0, 0, -0.042)], [0.0007, 0.00125, 0.00105, 0.0002], 8), steel)]
 
 
+def _tin(money=True):
+    """The round spice box of an Andhra kitchen, open. Savings hide between the cups."""
+    steel = painted("NP_Steel", "#b9bfc4", dark="#8f979e", light="#e8edf0", scale=6, amount=0.3, gloss=0.45, rim=0.3, rough=0.28)
+    out = [(G.lathe([(0, 0.0), (0.108, 0.0), (0.112, 0.004), (0.112, 0.066), (0.115, 0.069), (0.110, 0.070), (0.108, 0.006), (0, 0.006)], 44), steel)]
+    cup = G.lathe([(0, 0.008), (0.027, 0.008), (0.031, 0.046), (0.0325, 0.047), (0.029, 0.046), (0.026, 0.012), (0, 0.012)], 22)
+    fill = G.lathe([(0, 0.039), (0.018, 0.037), (0.0285, 0.032)], 18)
+    spice = ("#2b211c", "#d9a22e", "#b5452a", "#8a6a3a", "#c9b27a", "#5e4a2c")  # mustard, turmeric, chilli, cumin, dal, fenugreek
+    for i, c in enumerate(spice):
+        a = i * math.tau / 6 + 0.3
+        q = np.array([0.073 * math.cos(a), 0.073 * math.sin(a), 0.0])
+        out.append(((np.asarray(cup[0]) + q, cup[1]), steel))
+        out.append(((np.asarray(fill[0]) + q, fill[1]), painted(f"NP_Spice{i}", c, scale=220, amount=0.8, toon=0.1, rim=0.05, bump=(420, 0.9, 0.0015))))
+    if money:
+        out += _money(0.014)
+    return out
+
+
+def _coin_mesh(r=0.0125):
+    return G.lathe([(0, 0), (r * 0.94, 0), (r, 0.0006), (r, 0.0020), (r * 0.94, 0.0026), (r * 0.86, 0.0021), (0, 0.0021)], 24)
+
+
+def _coin_paint():
+    return painted("NP_Coin", "#c9ccc6", dark="#9a9d96", light="#f2f3ec", scale=60, amount=0.35, gloss=0.5, rim=0.3, rough=0.25)
+
+
+def _money(z=0.0):
+    """A few coins and two small folded notes: everything she has saved."""
+    coins = []
+    for x, y, k, t in ((0.006, -0.004, 0, 0.0), (-0.012, 0.010, 0, 0.1), (0.004, 0.014, 1, -0.15), (-0.006, -0.014, 1, 0.12), (0.015, 0.006, 2, 0.2), (-0.002, 0.002, 2, -0.1), (0.003, 0.004, 3, 0.15)):
+        v, f = _coin_mesh(0.0115 + 0.001 * (k % 2))
+        v = np.asarray(v).copy()
+        v[:, 2] += v[:, 0] * t
+        coins.append((v + (x, y, z + 0.0030 * k), f))
+    note = []
+    for i, a in enumerate((0.5, -0.7)):
+        v, f = G.box((0, 0, 0), (0.021, 0.010, 0.0016), 0, 0, 4)
+        R = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]])
+        note.append((np.asarray(v) @ R.T + (0.010 * (1 - 2 * i), 0.013 * (2 * i - 1), z + 0.016 + 0.003 * i), f))
+    return [(G.join(coins), _coin_paint()), (G.join(note), painted("NP_Note", "#b98f7a", dark="#8c6a5c", light="#dcc2ac", scale=70, amount=0.5, rim=0.1))]
+
+
+def _pencil():
+    """Lies along X. Red and black, as every school shop sold them."""
+    red = painted("NP_PencilRed", "#b3262a", dark="#7c171c", scale=30, stretch=(0.2, 1, 1), amount=0.3, gloss=0.25, rim=0.2)
+    wood = painted("NP_PencilWood", "#dcb483", scale=40, amount=0.3, rim=0.1)
+    lead = painted("NP_PencilLead", "#26221f", scale=10, amount=0.1, rim=0)
+    return [(G.tube([(-0.075, 0, 0), (0.055, 0, 0)], 0.0046, 6), red), (G.tube([(0.055, 0, 0), (0.070, 0, 0)], [0.0046, 0.0016], 6), wood), (G.tube([(0.070, 0, 0), (0.076, 0, 0)], [0.0016, 0.0003], 6), lead), (G.tube([(-0.078, 0, 0), (-0.068, 0, 0)], 0.0050, 6), lead)]
+
+
+def _bag_prop():
+    """The new bag, not worn. The origin is its top loop; the front looks towards the viewer."""
+    from ..character_engine.body import make_bag
+
+    d = make_bag()
+    v = np.asarray(d["verts"], float) - (0, 0.14, 0.848)
+    v[:, :2] *= -1
+    strap = [G.tube([(m * 0.05, 0.045, -0.06), (m * 0.062, 0.075, -0.12), (m * 0.064, 0.072, -0.20), (m * 0.055, 0.045, -0.235)], 0.008, 8) for m in (1, -1)]
+    blue = painted("NP_NewBag", "#2f6fb8", dark="#1f4f8c", light="#5b97d6", scale=10, amount=0.4, toon=0.3, rim=0.3, haze=False)
+    brass = painted("NP_Buckle", "#d9b04a", scale=20, amount=0.2, gloss=0.4, rim=0.3)
+    buckles = [G.box((m * 0.045, -0.066, -0.143), (0.0095, 0.0035, 0.012), 0.002, 0, 3) for m in (1, -1)]
+    return [((v, d["faces"]), blue), (G.join(strap), painted("NP_NewStrap", "#1f4a80", scale=14, amount=0.3, rim=0.2)), (G.join(buckles), brass)]
+
+
+def _peeta():
+    """A low wooden seat, the height of a hand."""
+    wood = painted("NP_Wood", "#6e4427", dark="#4a2b18", light="#94653d", scale=6, stretch=(1, 1, 0.15), amount=0.8, toon=0.2, rim=0.15)
+    return [(G.join([G.box((0, 0, 0.100), (0.19, 0.145, 0.014), 0.005, 1, 5), G.box((-0.13, 0, 0.044), (0.016, 0.12, 0.044), 0.003, 2, 3), G.box((0.13, 0, 0.044), (0.016, 0.12, 0.044), 0.003, 3, 3)]), wood)]
+
+
 def make(kind):
     """[(mesh, material)] with the origin where a hand holds it or where it rests on the ground."""
     if kind == "bat":
@@ -282,6 +351,18 @@ def make(kind):
         return _mend()
     if kind == "needle":
         return _needle()
+    if kind in ("tin_money", "tin_empty"):
+        return _tin(kind == "tin_money")
+    if kind == "money":
+        return _money()
+    if kind == "coin":
+        return [(_coin_mesh(), _coin_paint())]
+    if kind == "pencil":
+        return _pencil()
+    if kind == "new_bag":
+        return _bag_prop()
+    if kind == "peeta":
+        return _peeta()
     if kind == "basket":
         cane = painted("NP_Basket", "#b98a4c", dark="#7c5628", light="#dcb878", scale=30, stretch=(1, 1, 5), amount=0.9, rim=0.15, bump=(70, 0.9, 0.006))
         ring = [G.tube([(r * math.cos(a), r * math.sin(a), z) for a in [i * math.tau / 40 for i in range(41)]], 0.013, 7) for r, z in ((0.335, 0.200), (0.265, 0.012), (0.300, 0.105))]

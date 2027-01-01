@@ -1,0 +1,68 @@
+id: festival_woman_a
+display_name: Neighbour in a new green saree (invented)
+fictional: true
+likeness_consent: imagined
+life_stage: adult
+palette:
+  skin: '#8f5534'
+  hair: '#15100f'
+  hair_light: '#3d2a20'
+  iris: '#2e1609'
+  shirt: '#c93a4a'
+  trim: '#c93a4a'
+  saree: '#2f8a52'
+  sandal: '#4b2b1c'
+  shorts: '#2f8a52'
+proportions:
+  leg: 1.36
+  torso: 1.2
+  neck: 1.12
+  shoulders: 1.06
+  waist: 1.08
+  hips: 1.18
+  depth: 1.08
+  limb: 1.04
+  arm: 1.3
+  hand: 1.18
+  foot: 1.18
+  head: 0.95
+  face_long: 1.04
+  face_wide: 0.95
+motion:
+  style: composed
+  phase: 0.5
+  twist: 0.9
+face:
+  jaw: 0.9
+  cheek: 0.9
+  chin: 0.8
+  chin_drop: 0.005
+  nose: 0.98
+  nose_len: 0.004
+  ear: 0.9
+  eye: 0.78
+  eye_tall: 0.92
+  lids:
+  - 0.13
+  - 0.08
+  slant: 0.09
+  lips: 0.75
+  lash: 1.5
+  tilak: true
+  brow:
+    thick: 0.72
+    drop: 0.004
+    arch: 1.15
+wardrobe:
+  top: blouse
+  sleeve: short
+  bottom: saree
+  border:
+  - 0.62
+  - 0.55
+  - 1.5
+  feet: bare
+  bangles: true
+  hair:
+    style: bun
+    seed: 3
