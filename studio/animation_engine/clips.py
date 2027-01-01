@@ -416,7 +416,7 @@ def tiptoe(ch, k, t=0.0):
         ch[f"ankle.{s}"] = a + np.array([math.sin(y) * f, -math.cos(y) * f, u, 0.72 * k, 0])
 
 
-def lie(ch, k, t=0.0, surface=0.0):
+def lie(ch, k, t=0.0, surface=0.0, tuck=False):
     """Asleep on the back, head turned a little. Slow, deep breaths."""
     for s in "LR":
         ch.pop(f"ankle.{s}", None)
@@ -426,6 +426,8 @@ def lie(ch, k, t=0.0, surface=0.0):
     add(ch, {"hips": (-math.pi / 2, 0, 0), "hips_loc": (0, 0, -0.455 + surface), "chest": (-0.022 * b, 0, 0), "neck": (0.22, 0, 0.10), "head": (0.12, 0.10, 0.34)})
     ch["upper_arm.R"], ch["forearm.R"] = np.array([-0.42, -0.42, 0.0]), np.array([-1.35, 0, 0.55])
     ch["upper_arm.L"], ch["forearm.L"] = np.array([-0.10, 0.52, 0.0]), np.array([-0.35, 0, 0])
+    if tuck:  # this arm rests along the body, under the blanket
+        ch["upper_arm.R"], ch["forearm.R"] = np.array([0.16, -0.10, 0.0]), np.array([-0.06, 0, 0])
     ch["thigh.L"], ch["shin.L"] = np.array([-0.10, 0.06, 0]), np.array([0.20, 0, 0])
     ch["thigh.R"], ch["shin.R"] = np.array([-0.10, -0.05, 0]), np.array([0.18, 0, 0])
     ch["face:lid:blink"] = 1.0

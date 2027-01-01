@@ -92,7 +92,7 @@ class Performance:
             s, e = k.get("start", 0), k.get("end")
             x = C.ease(t, s, s + 0.7) * (1 - C.ease(t, e - 0.6, e) if e is not None else 1.0)
             if k["clip"] in C.POSTURES and x > 0:
-                C.POSTURES[k["clip"]](ch, x, t, **({"surface": k.get("seat", 0.0)} if k["clip"] == "lie" else {}))
+                C.POSTURES[k["clip"]](ch, x, t, **({"surface": k.get("seat", 0.0), "tuck": k.get("tuck", False)} if k["clip"] == "lie" else {}))
         for k in self.a.get("actions", []):
             if k["clip"] == "wake":  # eyelids part, sink once more, then stay open; the body still lies
                 s = k.get("start", 0)

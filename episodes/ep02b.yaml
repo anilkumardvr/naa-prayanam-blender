@@ -355,7 +355,7 @@ shots:
     fstop: 0
     orbit: 0
     subject: anil_school
-    yaw: 24
+    yaw: 38
     dist: 1.9
     height: 0.6
     look: 0.42
@@ -365,10 +365,10 @@ shots:
   - character: anil_school
     at: [0, 1]
     facing: 0
-    actions: [{clip: squat, start: -1}, {clip: look, start: -1, pitch: -22}, {clip: reach, side: L, points: [[0.2, 0.14, 0.3, 0.3], [1.2, 0.075, 0.27, 0.24], [2.4, 0.075, 0.27, 0.26]], grip: 0.3}, {clip: reach, side: R, points: [
-          [0.2, -0.14, 0.3, 0.3], [1.2, -0.075, 0.27, 0.24], [2.4, -0.075, 0.27, 0.26]], grip: 0.3}]
+    actions: [{clip: squat, start: -1}, {clip: look, start: -1, pitch: -22}, {clip: reach, side: L, points: [[0.2, 0.14, 0.3, 0.3], [1.0, 0.085, 0.36, 0.2], [2.4, 0.085, 0.36, 0.23]], grip: 0.3}, {clip: reach, side: R, points: [
+          [0.2, -0.14, 0.3, 0.3], [1.0, -0.085, 0.36, 0.2], [2.4, -0.085, 0.36, 0.23]], grip: 0.3}]
     emotions: [{at: 0, name: joy, weight: 0.8}]
-  animals: [{kind: dog, at: [0, 0.66], facing: 8, actions: [{clip: sit, start: -1}, {clip: wag, start: -1}, {clip: look, start: -1, pitch: 22}], young: true}]
+  animals: [{kind: dog, at: [0, 0.62], facing: 60, actions: [{clip: sit, start: -1}, {clip: wag, start: -1}, {clip: look, start: -1, pitch: 22}], young: true}]
 - id: s02f_run
   description: He hurries home with the puppy in his arms.
   duration: 3.0
@@ -1223,7 +1223,7 @@ shots:
     shift: 0.16
     lens: 30
     push: 0.1
-  actors: [{character: anil_home, at: [-1.25, 1.22], facing: 0, actions: [{clip: lie, start: -2, seat: 0.45}], emotions: [{at: 0, name: neutral}]}]
+  actors: [{character: anil_home, at: [-1.25, 1.22], facing: 0, actions: [{clip: lie, start: -2, seat: 0.45, tuck: true}], emotions: [{at: 0, name: neutral}]}]
   lines: [{voice: narrator, text: ఇల్లంతా నిద్రలో ఉంది..., at: 0.5, delivery: whispers}]
   sounds: [{prompt: 'quiet village night, soft crickets, no music', duration: 5, level: -37, at: 0, until: s08g_door}]
   props: [{kind: blanket, path: [[-1.25, 1.46, 0.47]]}]
@@ -1248,7 +1248,7 @@ shots:
   - character: anil_home
     at: [-1.25, 1.22]
     facing: 0
-    actions: [{clip: lie, start: -2, seat: 0.45}]
+    actions: [{clip: lie, start: -2, seat: 0.45, tuck: true}]
     emotions: [{at: 0, name: neutral}, {at: 1.2, name: angry, weight: 0.55}, {at: 5.0, name: neutral}]
   lines: [{voice: narrator, text: మా కుక్క మొరుగు వినిపించింది. కళ్లు తెరవలేదు. ఏదో వీధి కుక్క వచ్చి ఉంటుందిలే... అనుకున్నాను., at: 0.9, delivery: sleepy}]
   sounds: [{prompt: 'village dog barking fiercely at a stranger, protective, several barks, outdoors, no music', duration: 3, level: -34, at: 0}, {prompt: 'village dog barking fiercely at a stranger, protective, several barks,
@@ -1275,7 +1275,7 @@ shots:
   - character: anil_home
     at: [-1.25, 1.22]
     facing: 0
-    actions: [{clip: lie, start: -2, seat: 0.45}, {clip: wake, start: 0.7}]
+    actions: [{clip: lie, start: -2, seat: 0.45, tuck: true}, {clip: wake, start: 0.7}]
     emotions: [{at: 0, name: neutral}, {at: 1.4, name: worried}]
   lines: [{voice: narrator, text: కానీ... అది ఆగలేదు., at: 0.3, delivery: nervous}]
   sounds: [{prompt: 'village dog barking fiercely at a stranger, protective, several barks, outdoors, no music', duration: 3, level: -26, at: 0.1}]
