@@ -53,7 +53,7 @@ A line with `character` moves that character's lips. Without it, the line is nar
 
 **Hands and props.** `{clip: reach, side: R, points: [[time, sideways, forward, height], ...]}` puts the palm at real places in metres. A prop with `hold: {character, side}` stays in that hand; with `until` it is let go and follows `path`.
 
-**Every episode ends on a question.** Close this story first, then leave one honest, unanswered question about the next chapter. Never invent an event to create suspense.
+**Every episode ends on a question.** Close this story first, then leave one honest, unanswered question about the next chapter. Never invent an event to create suspense. A question to the viewer about their own childhood also works. The tone is set in [Creative direction](creative-direction.md).
 
 ```yaml
 cliffhanger: {question: {te: "..."}, leads_to: "what the next episode is about", answers: "last episode's question, and where this one answers it"}

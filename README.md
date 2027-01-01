@@ -8,6 +8,8 @@ An animation studio in code. It turns real memories, told in Telugu, into stylis
 
 > **This repository is public.** It holds the engine, and a fictional demo. Real stories and character designs based on real people are added only with their owner's approval. Photographs, voice recordings, raw notes and keys never belong here. See [Privacy](docs/privacy.md).
 
+The series tells warm, emotional childhood stories. See [Creative direction](docs/creative-direction.md).
+
 ## How it works
 
 ```mermaid
