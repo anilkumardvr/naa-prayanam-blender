@@ -1,0 +1,55 @@
+schema_version: 1
+id: ep02_preview
+title: {te: అమ్మ ప్రేమ, en: A mother's love}
+hook: {te: మా అమ్మ ఎప్పుడూ... పాత చీరలే కట్టుకునేది.}
+takeaway: {te: ప్రేమ మాత్రం ఎప్పుడూ తక్కువ కాలేదు.}
+source: {kind: personal_memory, memory_ref: "owner, confirmed in chat on 31 Dec 2026", facts_confirmed: true, public_release: true}
+consent:
+- {person: mother, relationship: family, status: anonymised}
+video: {fps: 24, seed: 4}
+characters: [mother]
+music:
+- {prompt: "Original instrumental. Gentle nostalgic Indian childhood memory: soft bamboo flute melody, warm nylon guitar and light piano, slow, tender, hopeful, lots of space. No vocals, no drums.", duration: 38, level: -24, from: s01a_needle, to: s01b_face, fade: 1.0}
+shots:
+- id: s01a_needle
+  description: Morning sun. A needle pulls its thread through a tear in a worn orange saree.
+  duration: 2.4
+  environment: home_interior
+  lighting: home_morning
+  camera: {template: extreme_close_up, subject: mother, yaw: -10, dist: 0.92, height: 0.74, look: 0.315, look_ahead: -0.31, lens: 72, push: 0.07, fstop: 2.0, focus_shift: -0.02, shift: -0.03, orbit: 0.02}
+  actors:
+  - character: mother
+    at: [-0.55, 0.85]
+    facing: -12
+    actions:
+    - {clip: floor_sit, start: -3}
+    - {clip: look, start: -2, pitch: -30}
+    - {clip: reach, side: L, points: [[-1, 0.13, 0.29, 0.365], [6, 0.13, 0.29, 0.365]], grip: 0.6}
+    - {clip: reach, side: R, points: [[-1, -0.05, 0.31, 0.385], [0.2, -0.05, 0.31, 0.385], [1.2, -0.095, 0.29, 0.445], [1.6, -0.095, 0.29, 0.445], [2.35, -0.05, 0.31, 0.39]], grip: 0.75}
+    emotions: [{at: 0, name: neutral}]
+  props:
+  - {kind: saree_mend, path: [[-0.55, 0.52, 0.34]], turn: [[0, 22, 0, -12]]}
+  - {kind: needle, hold: {character: mother, side: R, offset: [0.074, -0.034, -0.008]}, scale: 1.5, turn: [[0, 0, 104, 8], [0.2, 0, 104, 8], [1.2, 0, 122, 8], [1.6, 0, 122, 8], [2.35, 0, 104, 8]], thread_to: [-0.53, 0.52, 0.345]}
+  lines:
+  - {voice: narrator, text: "మా అమ్మ ఎప్పుడూ... పాత చీరలే కట్టుకునేది.", at: 0.25, delivery: "calm, warm, close, unhurried"}
+  sounds:
+  - {prompt: "small kitchen, wood fire crackling, pot simmering, faint morning birds, no music", duration: 5, level: -33, at: 0, until: s01b_face}
+- id: s01b_face
+  description: Amma bent over her sewing. She feels her son watching, looks up, and smiles.
+  duration: 2.6
+  environment: home_interior
+  lighting: home_morning
+  camera: {template: close_up, subject: mother, yaw: -16, dist: 1.45, height: 0.70, look: 0.585, lens: 62, push: 0.08, orbit: 0.02}
+  actors:
+  - character: mother
+    at: [-0.55, 0.85]
+    facing: -12
+    actions:
+    - {clip: floor_sit, start: -3}
+    - {clip: look, start: -2, pitch: -28, end: 0.9}
+    - {clip: look, start: 0.75, yaw: 16, pitch: 2}
+    - {clip: reach, side: L, points: [[-1, 0.13, 0.29, 0.365], [6, 0.13, 0.29, 0.365]], grip: 0.6}
+    - {clip: reach, side: R, points: [[-1, -0.05, 0.28, 0.37], [6, -0.05, 0.28, 0.37]], grip: 0.7}
+    emotions: [{at: 0, name: absorbed}, {at: 1.1, name: tender, weight: 1, blend: 0.7}]
+  props:
+  - {kind: saree_mend, path: [[-0.55, 0.52, 0.34]], turn: [[0, 22, 0, -12]]}

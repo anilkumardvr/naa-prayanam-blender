@@ -613,6 +613,8 @@
                   "thinking",
                   "angry",
                   "worried",
+                  "tender",
+                  "absorbed",
                   "curious"
                 ]
               },
@@ -654,7 +656,9 @@
             "ladle",
             "laddu",
             "guava",
-            "basket"
+            "basket",
+            "saree_mend",
+            "needle"
           ]
         },
         "path": {
@@ -680,7 +684,11 @@
           "minimum": 0,
           "maximum": 60
         },
-        "ease_out": {
+        "thread_to": {
+            "$ref": "#/$defs/vec3",
+            "description": "needle: where its thread is fastened, in metres"
+          },
+          "ease_out": {
           "type": "boolean"
         },
         "turn": {

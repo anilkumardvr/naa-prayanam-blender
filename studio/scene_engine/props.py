@@ -203,6 +203,60 @@ def guava():
     return [(body, skin), (crown, painted("NP_GuavaCrown", "#5e4a2c", scale=30, rim=0.1))]
 
 
+MEND = dict(w=0.21, d=0.15, tear=0.062, done=0.018)  # half width, half depth, half length of the tear, and how far along it is sewn
+
+
+def mend_height(x, y):
+    """The saree lies over a lap: soft folds that calm down around the tear, and edges that fall away."""
+    calm = 1 - np.exp(-((x / 0.085) ** 2 + (y / 0.050) ** 2))
+    fold = 0.009 * np.sin(38 * x + 16 * y) + 0.006 * np.sin(61 * x - 22 * y + 1.3) + 0.004 * np.sin(70 * y + 20 * x)
+    return fold * calm - 0.9 * np.maximum(np.abs(x) - 0.13, 0) ** 1.35 - 1.3 * np.maximum(-y - 0.075, 0) ** 1.2 - 2.2 * np.maximum(y - 0.035, 0) ** 1.15
+
+
+def _mend():
+    """A worn piece of Amma's saree with a tear that is half sewn up."""
+    w, d, T = MEND["w"], MEND["d"], MEND["tear"]
+    n, m = 90, 64
+    U, V = np.meshgrid(np.linspace(-w, w, n), np.linspace(-d, d, m), indexing="ij")
+
+    def sheet(U, V, lift=0.0):
+        P = np.stack([U, V, mend_height(U, V) + lift], -1).reshape(-1, 3)
+        a, b = U.shape
+        return P, np.array([[i * b + j, (i + 1) * b + j, (i + 1) * b + j + 1, i * b + j + 1] for i in range(a - 1) for j in range(b - 1)])
+
+    def line(pts, r):
+        return G.tube([(x, y, float(mend_height(np.array(x), np.array(y))) + z) for x, y, z in pts], r, 6)
+
+    cloth = painted("NP_MendSaree", "#c4742f", light="#d58a4a", scale=9, stretch=(3, 0.6, 1), amount=0.26, toon=0.12, rim=0.18, haze=False, bump=(620, 0.5, 0.0009))
+    border = painted("NP_MendBorder", "#8a3a22", light="#c9913c", scale=40, stretch=(1, 4, 1), amount=0.55, toon=0.1, rim=0.15, haze=False, bump=(620, 0.5, 0.0008))
+    dark = painted("NP_MendHole", "#4a1d12", scale=20, amount=0.2, toon=0, rim=0, haze=False)
+    thread = painted("NP_MendThread", "#f1e2c0", scale=60, amount=0.2, toon=0.2, rim=0.2, haze=False)
+    fray = painted("NP_MendFray", "#e0a468", scale=60, amount=0.3, toon=0.2, rim=0.2, haze=False)
+    q = np.linspace(-1, 1, 41)
+    mid = lambda x: 0.006 * np.sin(x * 38)
+    gap = np.where(q * T < MEND["done"], 0.0007, 0.0007 + 0.0080 * np.sin(np.clip((q * T - MEND["done"]) / (T - MEND["done"]), 0, 1) * math.pi) ** 0.7)
+    X = np.repeat((q * T)[:, None], 5, 1)
+    hole = sheet(X, mid(X) + gap[:, None] * np.linspace(-1, 1, 5)[None], 0.0011)
+    edge = sheet(*np.meshgrid(np.linspace(-w, w, n), np.linspace(-d, -d + 0.040, 10), indexing="ij"), 0.0012)
+    sewn = []
+    for i, x in enumerate(np.linspace(-T - 0.004, MEND["done"], 12)):
+        k = 0.0068 + 0.0012 * math.sin(i * 2.3)
+        y = float(mid(x))
+        sewn.append(line([(x - 0.0018, y - k, 0.0008), (x - 0.0006, y - k * 0.4, 0.0026), (x + 0.0006, y + k * 0.4, 0.0026), (x + 0.0018, y + k, 0.0008)], 0.00085))
+    loose = []
+    for i, x in enumerate(np.linspace(MEND["done"] + 0.006, T - 0.004, 9)):
+        g, s = float(np.interp(x, q * T, gap)), 1 if i % 2 else -1
+        y = float(mid(x)) + s * g
+        loose.append(line([(x, y + s * 0.001, 0.0014), (x + 0.001, y - s * g * 0.5, 0.0030), (x + 0.002 * math.sin(i), y - s * g * 0.9, 0.0036)], 0.00042))
+    return [(sheet(U, V), cloth), (edge, border), (hole, dark), (G.join(sewn), thread), (G.join(loose), fray)]
+
+
+def _needle():
+    """The origin is the eye of the needle; the point is 42 mm below it."""
+    steel = painted("NP_NeedleSteel", "#cdd3d8", dark="#a2aab1", light="#ffffff", scale=8, amount=0.3, gloss=0.6, rim=0.35, rough=0.2, haze=False)
+    return [(G.tube([(0, 0, 0.003), (0, 0, 0), (0, 0, -0.028), (0, 0, -0.042)], [0.0007, 0.00125, 0.00105, 0.0002], 8), steel)]
+
+
 def make(kind):
     """[(mesh, material)] with the origin where a hand holds it or where it rests on the ground."""
     if kind == "bat":
@@ -224,6 +278,10 @@ def make(kind):
         return [(_ball_mesh(0.042), painted("NP_Laddu", "#d9962e", dark="#a8641c", light="#f4c560", scale=70, amount=0.9, rim=0.2, bump=(260, 0.7, 0.003)))]
     if kind == "guava":
         return guava()
+    if kind == "saree_mend":
+        return _mend()
+    if kind == "needle":
+        return _needle()
     if kind == "basket":
         cane = painted("NP_Basket", "#b98a4c", dark="#7c5628", light="#dcb878", scale=30, stretch=(1, 1, 5), amount=0.9, rim=0.15, bump=(70, 0.9, 0.006))
         ring = [G.tube([(r * math.cos(a), r * math.sin(a), z) for a in [i * math.tau / 40 for i in range(41)]], 0.013, 7) for r, z in ((0.335, 0.200), (0.265, 0.012), (0.300, 0.105))]
@@ -249,6 +307,21 @@ class Prop:
         self.parts = [G.mesh(f"prop_{name}{idx}_{i}", *m, mat, coll) for i, (m, mat) in enumerate(make(spec["kind"]))]
         for o in self.parts:
             o.parent = self.root
+        self.thread = None
+        if "thread_to" in spec:  # a thread from the needle's eye to the last stitch, one unit long along Z
+            u = np.linspace(0, 1, 15)
+            m = G.tube([(0.10 * math.sin(math.pi * x), 0.05 * math.sin(2 * math.pi * x), x) for x in u], 1.0, 6)
+            self.thread = G.mesh(f"prop_{name}{idx}_thread", *m, painted("NP_MendThread", "#f1e2c0", scale=60, amount=0.2, toon=0.2, rim=0.2, haze=False), coll)
+
+    def _pull(self, a, b, slack):
+        """Redraw the thread from a to b. It hangs when loose and is straight when pulled."""
+        u = np.linspace(0, 1, 15)[:, None]
+        P = np.asarray(a)[None] * (1 - u) + np.asarray(b)[None] * u
+        P[:, 2] -= slack * np.sin(math.pi * u[:, 0])
+        P[:, 0] += 0.35 * slack * np.sin(2 * math.pi * u[:, 0])
+        v, _ = G.tube([tuple(x) for x in P], 0.00075, 6)
+        self.thread.data.vertices.foreach_set("co", np.asarray(v, np.float32).ravel())
+        self.thread.data.update()
 
     def pose(self, t, dur, hands=None):
         s = self.spec
@@ -268,7 +341,10 @@ class Prop:
         self.root.scale = (self.k,) * 3
         if held and s["kind"] in GRIP:  # hang it from where the hand closes, not from its base
             self.root.location = Vector(p) - self.root.rotation_euler.to_matrix() @ Vector((0, 0, GRIP[s["kind"]] * self.k))
+        if self.thread:
+            a, b = np.asarray(self.root.location, float), np.asarray(s["thread_to"], float)
+            self._pull(a, b, max(0.0, 0.16 - float(np.linalg.norm(a - b))) * 0.30)
 
     def hide(self, x):
-        for o in self.parts:
+        for o in [*self.parts, *([self.thread] if self.thread else [])]:
             o.hide_render = x

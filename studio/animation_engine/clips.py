@@ -254,6 +254,8 @@ def plant(pos, yaw, width=0.060, z=0.0):
 EMOTIONS = {
     "neutral": {},
     "happy": {"face:mouth:smile": 0.85, "face:lid:squint": 0.22, "face:brow:up": 0.20, "chest": (-0.03, 0, 0)},
+    "tender": {"face:mouth:smile": 0.72, "face:lid:squint": 0.20, "face:brow:sad": 0.55, "face:brow:up": 0.15, "head": (0.02, 0.05, 0)},  # a soft smile, brows relaxed
+    "absorbed": {"face:brow:sad": 0.62, "face:lid:sad": 0.15, "face:mouth:smile": 0.12},  # quiet work, thoughts elsewhere
     "joy": {"face:mouth:laugh": 0.95, "face:lid:squint": 0.62, "face:brow:up": 0.55, "chest": (-0.07, 0, 0), "head": (-0.05, 0, 0)},
     "wonder": {"face:mouth:surprise": 0.55, "face:lid:wide": 0.85, "face:brow:up": 1.0, "chest": (-0.05, 0, 0)},
     "sad": {"face:mouth:sad": 0.9, "face:lid:sad": 0.8, "face:brow:sad": 0.9, "chest": (0.10, 0, 0), "neck": (0.10, 0, 0), "head": (0.12, 0, 0)},
