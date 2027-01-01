@@ -520,9 +520,8 @@
           "minimum": 0,
           "maximum": 2
         },
-        "tuck": {
-          "type": "boolean",
-          "description": "lie: both arms stay close, one under the blanket"
+        "tucked": {
+          "type": "boolean"
         },
         "seat": {
           "type": "number",

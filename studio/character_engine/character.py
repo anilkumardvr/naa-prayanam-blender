@@ -191,8 +191,9 @@ class Character:
                     cc.objects.unlink(g)
                 coll.objects.link(g)
                 g.parent = hold
-                y = -np.sqrt(1 - gx * gx - gz * gz) * 1.005
-                g.location, g.scale = (gx, y, gz), (gr, 0.03, gr)
+                at = Vector((gx, -np.sqrt(1 - gx * gx - gz * gz), gz))
+                g.location, g.scale = at * 1.005, (gr, 0.012, gr)  # thin, and flat on the eye: a tilted one pokes through a lowered lid
+                g.rotation_mode, g.rotation_quaternion = "QUATERNION", Vector((0, -1, 0)).rotation_difference(at)
                 g.data.materials.append(glint)
                 g.visible_shadow = False
             for table, up in ((up_t, True), (lo_t, False)):

@@ -17,14 +17,14 @@ def test_the_railway_and_its_light_can_be_used():
     assert "railway_banyan" in REGISTRY and "dusk" in PRESETS
 
 
-def test_a_tucked_sleeper_keeps_the_arm_down_and_the_old_pose_is_unchanged():
-    import numpy as np
+def test_a_tucked_sleeper_keeps_both_hands_down():
+    from studio.animation_engine.performance import Performance
+    from studio.character_engine.skeleton import Pose
 
-    from studio.animation_engine import clips as C
+    def hands(**more):
+        p = Performance({"character": "anil_home", "at": [0, 0], "actions": [{"clip": "lie", "start": -2, "seat": 0.45, **more}]}, 4, 4)
+        _, _, P = Pose().solve(p.at(2.0))
+        return [P[f"hand.{s}"][2] - P["chest"][2] for s in "LR"]
 
-    def pose(**k):
-        ch = {n: np.zeros(3) for n in ("hips", "hips_loc", "spine", "chest", "neck", "head")}
-        C.lie(ch, 1.0, 0.5, **k)
-        return ch
-
-    assert np.allclose(pose()["forearm.R"], [-1.35, 0, 0.55]) and abs(pose(tuck=True)["forearm.R"][0]) < 0.2
+    assert max(hands()) > 0.1  # the usual sleeper lifts one hand
+    assert max(hands(tucked=True)) < 0.05

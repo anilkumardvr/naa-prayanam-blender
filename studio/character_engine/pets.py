@@ -376,7 +376,7 @@ class Pet:
         for m in (1, -1) if cat else ():
             part(f"eye{m}", "head", (m * .050, -.3400, .565), (.0260, .0150, .0290), M.painted("NP_CatEye", "#c9a21c", scale=30, amount=.3, gloss=.10, rim=.2, haze=False), "eye", (0, 0, m * .32))
             part(f"pupil{m}", "head", (m * .0485, -.3515, .565), (.0145, .0065, .0225), brown, "pupil", (0, 0, m * .32))
-            part(f"glint{m}", "head", (m * .050 - .006, -.3580, .576), (.0050, .0034, .0056), white, "eye")
+            part(f"glint{m}", "head", (m * .050 - .006, -.3580, .576), (.0050, .0034, .0056), white, "glint")
             part(f"lid{m}", "head", (m * .050, -.3400, .565), (.0276, .0166, .0306), M.painted("NP_CatLid", "#c87a34", scale=30, amount=.2, rim=.1, haze=False), "lid", (0, 0, m * .32))
             for i in range(3):
                 w = G.mesh(f"{name}_whisker{m}{i}", *G.tube([(m * .040, -.362, .512 - .006 * i), (m * .150, -.350 + .012 * i, .520 - .020 * i)], .0011, 5), M.flat("NP_Whisker", "#f4ece0", .8), coll)
@@ -385,7 +385,7 @@ class Pet:
         if rat:
             for m in (1, -1):
                 part(f"eye{m}", "head", (m * .062, -.335, .478), (.0260, .0170, .0300), black, "eye", (0, 0, m * .55))
-                part(f"glint{m}", "head", (m * .064 - .007, -.3530, .4910), (.0070, .0050, .0080), white, "eye")
+                part(f"glint{m}", "head", (m * .064 - .007, -.3530, .4910), (.0070, .0050, .0080), white, "glint")
                 part(f"lid{m}", "head", (m * .062, -.335, .478), (.0275, .0185, .0315), M.painted("NP_RatLid", "#6a5646", scale=30, amount=.2, rim=.1, haze=False), "lid", (0, 0, m * .55))
                 part(f"tooth{m}", "head", (m * .0085, -.425, .376), (.0075, .0050, .0150), white)
                 for i in range(3):
@@ -398,7 +398,7 @@ class Pet:
         part("nose", "head", *(((0, -.373, .525), (.0125, .0075, .0085), M.painted("NP_CatNose", "#b8544e", scale=60, amount=.2, gloss=.2, rim=.2, haze=False)) if cat else ((0, -.452, .580), (.018, .014, .014), black)))
         for m in () if cat else (1, -1):
             part(f"eye{m}", "head", (m * .0365, -.340, .619), (.0180, .0110, .0205), brown, "eye", (0, 0, m * .35))
-            part(f"glint{m}", "head", (m * .0365 - .005, -.3500, .6270), (.0036, .0026, .0042), white, "eye")
+            part(f"glint{m}", "head", (m * .0365 - .005, -.3500, .6270), (.0036, .0026, .0042), white, "glint")
             part(f"lid{m}", "head", (m * .0365, -.340, .619), (.0196, .0122, .0222), lid, "lid", (0, 0, m * .35))
         for m in () if cat else (1, -1):  # seen only when it threatens
             part(f"brow{m}", "head", (m * .0385, -.3440, .6395), (.0250, .0130, .0090), lid, "brow", (0, -m * .50, m * .35))
@@ -448,10 +448,12 @@ class Pet:
         for o, bone, at, size, role, r in self.parts:
             R, p = B[bone]
             s = size.copy()
-            if role in ("eye", "pupil"):
+            if role in ("eye", "pupil", "glint"):
                 w = face["wide"]
                 s = s * ((1 + .50 * w, 1 + .2 * w, 1 + .20 * w) if role == "pupil" else (1 + .10 * w, 1 + .04 * w, 1 + .14 * w))
-                s = s * (1, 1, max((1 - .34 * face["fierce"]) * (1 - face["blink"]), 1e-3))
+                s = s * (1, 1, 1 - .34 * face["fierce"])
+                # the sparkle goes out before the lid covers the eye
+                s = s * (max(1 - 2.5 * face["blink"], 1e-3) if role == "glint" else (1, 1, max(1 - face["blink"], 1e-3)))
             elif role == "brow":
                 s = s * max(face["fierce"], 1e-3)
             elif role == "teeth":
