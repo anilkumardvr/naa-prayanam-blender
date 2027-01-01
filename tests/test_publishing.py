@@ -113,7 +113,7 @@ def test_instagram_publishes_once(folder):
         return 200, {}, b'{"id":"c1"}'
 
     for _ in range(2):
-        r = instagram.publish(folder / "final.mp4", None, META, CFG["platforms"]["instagram"], CFG, guard.Ledger(folder / "l.json"), "e1", "sha", tok="t", send=fake, sleep=lambda s: None)
+        r = instagram.publish(folder / "final.mp4", None, META, CFG["platforms"]["instagram"], CFG, guard.Ledger(folder / "l.json"), "e1", "sha", tok="EAAt", send=fake, sleep=lambda s: None)
     assert r["state"] == "published" and n["publish"] == 1
 
 
@@ -186,7 +186,7 @@ def test_instagram_uses_the_designed_cover(folder):
             return 200, {}, b'{"status_code":"FINISHED"}'
         return 200, {}, b'{"id":"c1"}'
 
-    instagram.publish(folder / "final.mp4", None, META | {"cover_url": "https://x/ep01.thumb.jpg"}, CFG["platforms"]["instagram"], CFG, guard.Ledger(folder / "l.json"), "e1", "sha", tok="t", send=fake, sleep=lambda s: None)
+    instagram.publish(folder / "final.mp4", None, META | {"cover_url": "https://x/ep01.thumb.jpg"}, CFG["platforms"]["instagram"], CFG, guard.Ledger(folder / "l.json"), "e1", "sha", tok="EAAt", send=fake, sleep=lambda s: None)
     assert seen["cover_url"].endswith("ep01.thumb.jpg") and "thumb_offset" not in seen
 
 
@@ -203,9 +203,9 @@ def test_a_named_episode_counts_as_the_one_before(tmp_path):
 def test_check_opens_only_the_new_account():
     fake = lambda i: lambda *a: (200, {}, json.dumps({"id": i, "username": "np"}).encode())
     p = CFG["platforms"]["instagram"]
-    assert instagram.check(p, CFG, tok="t", send=fake("999")) == "np"
+    assert instagram.check(p, CFG, tok="EAAt", send=fake("999")) == "np"
     with pytest.raises(guard.Blocked):
-        instagram.check(p, CFG, tok="t", send=fake("1"))
+        instagram.check(p, CFG, tok="EAAt", send=fake("1"))
 
 
 def test_overlapping_runs_keep_each_others_history():
@@ -215,3 +215,26 @@ def test_overlapping_runs_keep_each_others_history():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     assert mod.merge({"a": 1}, {"a": 1, "instagram:x": 2}, {"a": 5, "youtube:y": 3}) == {"a": 5, "youtube:y": 3, "instagram:x": 2}
+
+
+def test_instagram_login_key_posts_from_a_link(folder, monkeypatch):
+    calls, seen = [], {}
+
+    def fake(method, url, headers, body):
+        calls.append(url)
+        assert url.startswith("https://graph.instagram.com/")
+        if url.endswith("/999/media"):
+            seen.update(body)
+        if "/me?" in url:
+            return 200, {}, b'{"user_id":"999","username":"np"}'
+        return 200, {}, b'{"id":"c1","status_code":"FINISHED"}'
+
+    p, led = CFG["platforms"]["instagram"], guard.Ledger(folder / "l.json")
+    go = lambda e, sha: instagram.publish(folder / "final.mp4", None, META, p, CFG, led, e, sha, tok="IGx", send=fake, sleep=lambda s: None)
+    with pytest.raises(guard.Blocked, match="NP_VIDEO_URL"):
+        go("e1", "a")
+    monkeypatch.setenv("NP_VIDEO_URL", "https://signed/x")
+    assert go("e1", "a")["state"] == "published"
+    assert seen["video_url"] == "https://signed/x" and "upload_type" not in seen
+    with pytest.raises(guard.Blocked, match="different account"):
+        instagram.check(p | {"account_id": "5"}, CFG, tok="IGx", send=fake)

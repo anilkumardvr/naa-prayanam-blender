@@ -31,6 +31,11 @@ jobs:
         if: inputs.what == 'check'
         env: {IG_ACCESS_TOKEN: "${{ secrets.IG_ACCESS_TOKEN }}"}
         run: python -m studio check-instagram | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Renew the key once a day (it lives 60 days)
+        if: github.event.schedule == '40 12 * * *'
+        continue-on-error: true
+        env: {IG_ACCESS_TOKEN: "${{ secrets.IG_ACCESS_TOKEN }}"}
+        run: if [ -n "$IG_ACCESS_TOKEN" ]; then python -m studio check-instagram --refresh; fi
       - name: Is an episode due?
         id: due
         if: inputs.what != 'check'
@@ -39,7 +44,7 @@ jobs:
           mkdir -p "$NP_PRIVATE_DIR"; if [ -f episodes/publications.json ]; then cp episodes/publications.json "$NP_PRIVATE_DIR/"; fi
           D=$(python -m studio due --within 100)
           if [ -z "$D" ]; then echo "Nothing is due."; exit 0; fi
-          if [ "$HAS_TOKEN" != true ]; then echo "::error::$D is due, but the secret IG_ACCESS_TOKEN is not set yet"; exit 1; fi
+          if [ "$HAS_TOKEN" != true ]; then echo "::warning::$D is due, but the secret IG_ACCESS_TOKEN is not set yet"; exit 0; fi
           read -r ID TAG AT <<< "$D"; { echo "ID=$ID"; echo "TAG=$TAG"; echo "AT=$AT"; } >> "$GITHUB_ENV"; echo "go=yes" >> "$GITHUB_OUTPUT"
       - name: Fetch the approved video
         if: steps.due.outputs.go == 'yes'
@@ -49,9 +54,14 @@ jobs:
         if: steps.due.outputs.go == 'yes'
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           NP_COVER_BASE: https://raw.githubusercontent.com/${{ github.repository }}/main/episodes/thumbnails
         run: |
           s=$(( $(date -u -d "$AT" +%s) - $(date +%s) )); if [ $s -gt 0 ]; then echo "Waiting until $AT"; sleep $s; fi
+          # a short-lived link to the approved file, made only now; Instagram fetches the video from it
+          V=final.mp4; if [ -f "build/$ID/final_instagram.mp4" ]; then V=final_instagram.mp4; fi
+          A=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name==\"$TAG\") | .assets[] | select(.name==\"$V\") | .url" | head -n1)
+          NP_VIDEO_URL=$(curl -sS -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" "$A"); echo "::add-mask::$NP_VIDEO_URL"; export NP_VIDEO_URL
           python -m studio publish "episodes/$ID.yaml" --platform instagram --metadata "episodes/$ID.meta.yaml" --confirm "PUBLISH $ID" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save publication history
         if: always() && steps.due.outputs.go == 'yes'
