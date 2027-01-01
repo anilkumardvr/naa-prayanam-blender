@@ -1350,7 +1350,7 @@ shots:
     dist: 1.28
     height: 0.56
     look: 0.15
-    look_ahead: -0.4
+    look_ahead: -0.46
     shift: 0.0
     lens: 54
     push: 0.1
@@ -1372,9 +1372,9 @@ shots:
       side: R
       points:
       - - -1
-        - -0.03
-        - 0.44
-        - 0.34
+        - -0.05
+        - 0.42
+        - 0.36
       - - 0.7
         - -0.01
         - 0.45
@@ -1408,24 +1408,32 @@ shots:
     kind: peeta
     path:
     - - -0.1
-      - 0.42
+      - 0.35
       - 0
   - &id002
     kind: tin_money
     path:
     - - -0.1
-      - 0.42
+      - 0.35
       - 0.114
   - kind: coin
     path:
+    - - -0.105
+      - 0.39
+      - 0.293
     - - -0.1
-      - 0.41
-      - 0.3
-    - - -0.1
-      - 0.415
+      - 0.36
       - 0.155
     start: 0.75
-    end: 0.98
+    end: 0.95
+    hold:
+      character: mother
+      side: R
+      until: 0.75
+      offset:
+      - 0
+      - -0.025
+      - -0.012
     turn:
     - - 0
       - 80
@@ -1462,7 +1470,7 @@ shots:
     yaw: -4
     dist: 2.65
     height: 0.84
-    look: 0.4
+    look: 0.3
     shift: 0.1
     lens: 34
     push: 0.08
@@ -1680,15 +1688,16 @@ shots:
   environment: school_yard
   lighting: sunrise
   camera:
-    template: tracking
+    template: medium
     orbit: 0
     subject: anil_old_bag
-    follow: true
+    anchor_time: 1.3
     yaw: -12
-    dist: 1.75
-    height: 0.8
-    look: 0.52
-    lens: 38
+    dist: 1.95
+    height: 0.85
+    look: 0.56
+    lens: 32
+    push: -0.05
     fstop: 0
   actors:
   - character: anil_old_bag
@@ -2786,8 +2795,8 @@ shots:
       end: 5.0
     - clip: look
       start: 5.2
-      yaw: 4
-      pitch: -16
+      yaw: 10
+      pitch: -7
     - clip: reach
       side: R
       points:
@@ -2832,7 +2841,7 @@ shots:
     yaw: -10
     dist: 0.6
     height: 1.18
-    look: 0.5
+    look: 0.3
     look_ahead: 2.0
     shift: 0.03
     lens: 50
