@@ -1,0 +1,166 @@
+{
+  "episode": "ep02_preview",
+  "ok": false,
+  "checks": [
+    {
+      "check": "aspect_ratio",
+      "status": "pass",
+      "detail": "1080x1920"
+    },
+    {
+      "check": "frame_rate",
+      "status": "pass",
+      "detail": "24"
+    },
+    {
+      "check": "duration",
+      "status": "pass",
+      "detail": "5.00s, storyboard 5.00s"
+    },
+    {
+      "check": "episode_length",
+      "status": "warn",
+      "detail": "5s, target 60-180s"
+    },
+    {
+      "check": "black_frames",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "frozen_picture",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "audio_present",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "audio_video_length",
+      "status": "pass",
+      "detail": "audio 5.00s, video 5.00s"
+    },
+    {
+      "check": "audio_clipping",
+      "status": "pass",
+      "detail": "true peak -2.16 dBTP"
+    },
+    {
+      "check": "loudness",
+      "status": "pass",
+      "detail": "-14.72 LUFS"
+    },
+    {
+      "check": "long_silence",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "repeated_shots_in_a_row",
+      "status": "pass",
+      "detail": "longest run 1"
+    },
+    {
+      "check": "shot_variety",
+      "status": "pass",
+      "detail": "most-used framing: 50% of shots"
+    },
+    {
+      "check": "long_static_shots",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "emotional_variation",
+      "status": "pass",
+      "detail": "absorbed, neutral, tender"
+    },
+    {
+      "check": "animation_pops",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "feet_through_ground",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "cliffhanger",
+      "status": "fail",
+      "detail": "add `cliffhanger`: the unanswered question that leads to the next episode"
+    },
+    {
+      "check": "end_screen",
+      "status": "fail",
+      "detail": "the last shot needs `end_card`"
+    },
+    {
+      "check": "answers_last_question",
+      "status": "fail",
+      "detail": "say where this episode answers: జామ తోటలో ఏం జరిగింది?"
+    },
+    {
+      "check": "three_minute_limit",
+      "status": "pass",
+      "detail": "5.0s of 180s"
+    },
+    {
+      "check": "consent",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "telugu_lettering",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "subtitle_overflow",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "subtitle_timing",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "duplicate_story",
+      "status": "pass",
+      "detail": "0% similar to template_three_minutes"
+    },
+    {
+      "check": "asset_licences",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "check": "story is true to the memory",
+      "status": "needs_human",
+      "detail": ""
+    },
+    {
+      "check": "real people are shown fairly",
+      "status": "needs_human",
+      "detail": ""
+    },
+    {
+      "check": "acting and lip sync look natural",
+      "status": "needs_human",
+      "detail": ""
+    },
+    {
+      "check": "Telugu wording sounds right",
+      "status": "needs_human",
+      "detail": ""
+    },
+    {
+      "check": "music and sound suit the scene",
+      "status": "needs_human",
+      "detail": ""
+    }
+  ]
+}
