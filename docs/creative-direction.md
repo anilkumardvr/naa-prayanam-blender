@@ -19,6 +19,7 @@ Heart-touching childhood stories from rural Andhra Pradesh. People should smile,
 - The pictures must carry the emotion even with the sound off.
 - An emotional hook within three seconds. No long introductions.
 - No exaggerated melodrama.
+- The narrator's voice is heart-touching but restrained: calm, warm and close, like telling a friend. No crying, trembling or heavy sadness. The pictures, pauses and music carry the emotion.
 - Nothing that does not belong to the year of the story.
 - An invented story is never presented as the owner's own memory. He confirms the facts first.
 - The ending is a meaningful question or a teaser for the next episode.
