@@ -100,7 +100,9 @@ def state(t, captions, titles, ends):
         if a <= t < b:
             out.append(("caption", text, 0.72, _fade(t, a, b, 0.07), 1.0))
     for text, sub, a, b, y, above in titles:
-        if a <= t < b:
+        if a <= t < b and text.strip() == "?":  # lands hard, then breathes
+            out.append(("mark", "?", y, _fade(t, a, b, 0.06, 0.25), round(1.0 + 0.22 * max(1 - (t - a) / 0.16, 0) + 0.02 * (t - a), 3)))
+        elif a <= t < b:
             if above:
                 out.append(("sub", above, y - 0.085, _fade(t, a, b, 0.5), 1.0))
             k = _fade(t, a, b, 0.65)
@@ -117,7 +119,8 @@ def state(t, captions, titles, ends):
     return tuple(out)
 
 
-STYLE = {"caption": CAPTION, "title": TITLE, "sub": SUB, "question": {**TITLE, "size": 122, "stroke": 7}}
+MARK = dict(font="title", size=900, fill="#d3121b", edge="#2a0204", stroke=14, shadow=(10, 16, 26, 0.85))  # a lone "?" as title
+STYLE = {"mark": MARK, "caption": CAPTION, "title": TITLE, "sub": SUB, "question": {**TITLE, "size": 122, "stroke": 7}}
 
 
 def paint(what):

@@ -52,7 +52,8 @@ class Stage:
                 n[k] = n.get(k, 0) + 1
                 self.pet_perf[(s["id"], (*k, n[k]))] = PetPerformance(a, s["duration"], seed + zlib.crc32(s["id"].encode()) % 7 + 3 * (n[k] - 1))
         self.pets = {k: Pet(colls["CAST"], {"kind": k[0], "young": k[1], "at": (0, 0)}, 0) for k in sorted({k for _, k in self.pet_perf})}
-        self.air = props.Atmosphere(colls["PROPS"], seed)
+        self.dark = key[1] in ("night", "midnight", "dusk")  # no birds and no golden dust in the moonlight
+        self.air = props.Atmosphere(colls["PROPS"], seed, birds=0 if self.dark else 9)
         self.rain = props.Rain(colls["PROPS"], seed) if key[1] == "rain" else None
         cam = bpy.data.cameras.new("camera")
         self.cam = sc.camera = bpy.data.objects.new("camera", cam)
@@ -91,6 +92,7 @@ class Stage:
         still = s.get("technique", "full3d") != "full3d"  # background stands still here, so that it needs drawing only once
         self.air.pose(g)
         self.air.hide(still, self.handles.get("indoors", False))
+        self.air.dust.hide_render = still or self.dark
         props.sway(self.handles.get("sway", []), self.wind_start(s) if still else g)
         for f in self.handles.get("animate", []):
             f(g)

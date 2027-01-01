@@ -131,7 +131,7 @@ jobs:
     needs: render
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    permissions: {contents: write}
+    permissions: {contents: write, issues: write}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -165,3 +165,7 @@ jobs:
           cp "$B/quality.json" "$B/thumbnail.jpg" "$O/"
           if [ -f "$B/subtitles.srt" ]; then cp "$B/subtitles.srt" "$O/"; fi
           bash scripts/push_media.sh /tmp/out "$EPISODE $MODE review"
+      - name: Ask the owner to approve
+        if: inputs.mode == 'final' || inputs.mode == 'production'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: bash scripts/ask_approval.sh "$EPISODE-r$GITHUB_RUN_NUMBER"

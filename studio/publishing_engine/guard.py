@@ -4,12 +4,16 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import yaml
 
 from ..paths import REPO
+
+
+INSTAGRAM = "final_instagram.mp4"  # the same episode with the closing line for Instagram
 
 
 class Blocked(RuntimeError):
@@ -40,6 +44,8 @@ def approve(folder, reviewer, metadata, checklist, qc):
         raise Blocked("human review incomplete: " + "; ".join(left))
     check_metadata(metadata)
     rec = {"reviewer": reviewer, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "video_sha256": sha256(folder / "final.mp4"), "metadata_sha256": _mh(metadata), "checklist": checklist}
+    if (folder / INSTAGRAM).exists():
+        rec["instagram_sha256"] = sha256(folder / INSTAGRAM)
     (folder / "approval.json").write_text(json.dumps(rec, indent=2, ensure_ascii=False))
     return rec
 
@@ -80,6 +86,8 @@ def verify(folder, metadata, platform, cfg=None):
     a = json.loads(f.read_text())
     if a["video_sha256"] != sha256(folder / "final.mp4"):
         raise Blocked("the video changed after it was approved; review it again")
+    if platform == "instagram" and (folder / INSTAGRAM).exists() and a.get("instagram_sha256") != sha256(folder / INSTAGRAM):
+        raise Blocked("the Instagram version changed after it was approved; review it again")
     if a["metadata_sha256"] != _mh(metadata):
         raise Blocked("the metadata changed after it was approved; review it again")
     check_metadata(metadata)
@@ -92,6 +100,33 @@ def confirm_account(actual, expected, cfg):
         raise Blocked("these credentials belong to one of your older channels; nothing was uploaded")
     if actual != expected:
         raise Blocked("these credentials belong to a different account than config/publishing.yaml names; nothing was uploaded")
+
+
+def in_order(platform, episode, ledger):
+    """Every episode ends on a question that the next one answers, so ep02 never goes out before ep01."""
+    m = re.fullmatch(r"ep(\d+)", episode)
+    if m and int(m[1]) > 1:
+        before = f"ep{int(m[1]) - 1:0{len(m[1])}d}"
+        if ledger.d.get(f"{platform}:{before}", {}).get("state") != "published":
+            raise Blocked(f"{before} has not been published yet; approve it first")
+
+
+def next_slot(p, ledger, now=None):
+    """The next evening that has no episode yet, as UTC text for YouTube's own timer. None: publish straight away."""
+    c = p.get("schedule")
+    if not c or p["privacy"] != "public":
+        return None
+    now = now or datetime.now(timezone.utc)
+    h, m = map(int, c["time"].split(":"))
+    d = now.astimezone(ZoneInfo(c["timezone"])).replace(hour=h, minute=m, second=0, microsecond=0)
+    taken = {r.get("publish_at") for r in ledger.d.values()}
+    while d < now + timedelta(minutes=c.get("notice_minutes", 60)) or _utc(d) in taken:
+        d += timedelta(days=1)
+    return _utc(d)
+
+
+def _utc(d):
+    return d.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 class Ledger:

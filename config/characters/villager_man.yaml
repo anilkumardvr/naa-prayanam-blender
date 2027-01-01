@@ -1,0 +1,64 @@
+id: villager_man
+display_name: Villager (invented)
+fictional: true
+likeness_consent: imagined
+life_stage: adult
+palette:
+  skin: '#8a5231'
+  hair: '#15100f'
+  hair_light: '#3d2a20'
+  iris: '#2e1609'
+  shirt: '#dcd6c6'
+  trim: '#dcd6c6'
+  button: '#f0ece0'
+  shorts: '#5a4a3c'
+  sandal: '#3c2418'
+proportions:
+  leg: 1.52
+  torso: 1.42
+  neck: 1.08
+  shoulders: 1.4
+  waist: 1.26
+  hips: 1.16
+  depth: 1.22
+  limb: 1.26
+  arm: 1.52
+  hand: 1.4
+  foot: 1.38
+  head: 0.98
+  face_long: 1.06
+  face_wide: 0.98
+motion:
+  style: composed
+  phase: 0.1
+face:
+  jaw: 1.02
+  cheek: 0.84
+  chin: 1.05
+  chin_drop: 0.008
+  nose: 1.28
+  nose_len: 0.006
+  ear: 1.08
+  brow_ridge: 0.9
+  eye: 0.64
+  eye_tall: 0.9
+  lids:
+  - 0.2
+  - 0.14
+  moustache: 0.95
+  beard: 0.18
+  lash: 0.7
+  brow:
+    thick: 1.25
+    drop: 0.014
+    arch: 0.7
+wardrobe:
+  top: shirt
+  sleeve: rolled
+  collar_matches: true
+  pocket: true
+  bottom: trousers
+  feet: shoes
+  hair:
+    style: cropped
+    seed: 15

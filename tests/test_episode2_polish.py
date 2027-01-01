@@ -45,6 +45,7 @@ class EpisodePolishTests(unittest.TestCase):
         pet = Pet.__new__(Pet)
         pet.v = np.empty((0, 3))
         pet.names = []
+        pet._ears = lambda _: pet.v
         pet.coat = Mock()
         pet.J = {"head": np.zeros(3)}
         pet.perf = Mock(k=1.0, head=1.0)
@@ -55,7 +56,7 @@ class EpisodePolishTests(unittest.TestCase):
         bones = {"head": (np.eye(3), np.zeros(3))}
         with patch.dict(sys.modules, {"mathutils": SimpleNamespace(Matrix=np.array)}):
             for blink, expected in ((0.0, 1.0), (.2, .5), (.4, .001), (1.0, .001), (0.0, 1.0)):
-                pet.perf.solve.return_value = (bones, {"blink": blink})
+                pet.perf.solve.return_value = (bones, {"blink": blink, "wide": 0.0, "fierce": 0.0, "ears": 0.0})
                 pet.pose(0)
                 np.testing.assert_allclose(np.diag(glint.matrix_world)[:3], size * expected)
                 np.testing.assert_allclose(np.diag(eye.matrix_world)[:3], size * (1, 1, max(1 - blink, .001)))

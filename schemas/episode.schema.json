@@ -145,7 +145,7 @@
     "shots": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 60,
+      "maxItems": 80,
       "items": {
         "$ref": "#/$defs/shot"
       }
@@ -479,7 +479,7 @@
             "recoil",
             "bowl",
             "swagger",
-            "reach"
+            "reach", "wake"
           ]
         },
         "start": {
@@ -519,6 +519,9 @@
           "type": "number",
           "minimum": 0,
           "maximum": 2
+        },
+        "tucked": {
+          "type": "boolean"
         },
         "seat": {
           "type": "number",
@@ -791,8 +794,9 @@
             "rain",
             "home_morning",
             "home_evening",
+            "home_lamp",
             "home_night",
-            "tv_night"
+            "tv_night", "midnight", "dusk"
           ]
         },
         "transition": {
@@ -980,7 +984,7 @@
                         "look",
                         "wag",
                         "pant",
-                        "bark"
+                        "bark", "dash", "alert", "growl", "fear", "carry"
                       ]
                     },
                     "start": {

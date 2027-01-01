@@ -344,7 +344,7 @@ def _gopuram(coll, x, y, s):
     G.mesh("gopuram", *G.join(P), m, coll, smooth=False)
 
 
-def _far(coll, rng):
+def _far(coll, rng, huts=True):
     for k, (y, h, c) in enumerate(((70, 6.5, "#8f9a78"), (95, 11, "#9d9c94"), (125, 17, "#ab9fa5"))):
         xs = np.linspace(-90, 90, 160)
         r = np.random.default_rng(40 + k)
@@ -355,6 +355,8 @@ def _far(coll, rng):
     cc = np.stack([rng.uniform(-26, 26, n), rng.uniform(26, 48, n), rng.uniform(0.8, 2.6, n)], -1)
     v, f, c = _leaves(rng, cc, rng.uniform(1.5, 2.9, n), 900, 0.24)
     G.mesh("treeline", v, f, painted("NP_FarLeaf", "#7f9a52", dark="#5d7c42", light="#b7b660", scale=0.3, toon=0, rim=0, translucent=0.3, use_attr=True), coll, c)
+    if not huts:
+        return
     # thatched hut down the lane
     m = painted("NP_Thatch", "#b99557", dark="#8a6a3a", light="#dcc07e", scale=3, stretch=(3, 3, 0.4), amount=0.8, toon=0.1, rim=0.1)
     wl = painted("NP_HutWall", "#cf9466", dark="#ad7450", light="#e8b98a", scale=1.2, amount=0.5, toon=0.1, rim=0)
@@ -536,5 +538,12 @@ def build(coll, params):
     _hand_pump(coll, 1.72, 6.9)
     _haystack(coll, rng, -4.9, 9.4, 0.85)
     _banana(coll, rng, ((3.1, 7.6, 0.95), (3.7, 8.3, 1.15), (3.0, 9.0, 0.8), (-2.9, 8.3, 0.9)))
-    moving = [_washing(coll, (-2.55, 7.35, 1.72), (-2.15, 10.3, 1.75)), _hens(coll, ((-1.45, 4.3, 2.1, "#8a4a26"), (1.35, 5.2, -0.7, "#2f2724"), (1.62, 4.7, 1.2, "#c9a06a")))]
+    from ...animation_engine.clips import drift
+    from .common import lamp
+
+    night = params.get("lighting") in ("night", "midnight")
+    moving = [_washing(coll, (-2.55, 7.35, 1.72), (-2.15, 10.3, 1.75)), *([] if night else [_hens(coll, ((-1.45, 4.3, 2.1, "#8a4a26"), (1.35, 5.2, -0.7, "#2f2724"), (1.62, 4.7, 1.2, "#c9a06a")))])]
+    if night:  # the lantern of the house is the only warm light; the hens are asleep
+        glow = lamp(params.get("lights", coll), "porch_lantern", (-2.40, 2.30, 1.55), "#ffac58", 16, 0.06)
+        moving.append(lambda t: setattr(glow.data, "energy", 16 * (1 + 0.14 * drift(t, 300, 3.0) + 0.06 * drift(t, 320, 8.0))))
     return {"sway": palms, "animate": moving}

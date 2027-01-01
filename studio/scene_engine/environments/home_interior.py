@@ -116,14 +116,14 @@ def build(coll, params):
         panel(L, "window_sun", (0, 2.1, 1.55), (0.3, -0.6, 0.2), "#ffe2ae", 34, (0.8, 0.8))
         fires.append((lamp(L, "hearth_light", (hx, hy - 0.42, 0.28), "#ff8a3a", 2.2, 0.08), 2.2))
     else:
-        block(coll, "outside", (0, 2.75, 1.5), (0.9, 0.01, 0.8), flat("NP_WindowDusk", "#33456f" if light == "home_night" else "#e08a5a", 0.35 if light == "home_night" else 0.8), 0)
+        block(coll, "outside", (0, 2.75, 1.5), (0.9, 0.01, 0.8), flat("NP_WindowNightfall", "#54568c", 0.45) if light == "home_lamp" else flat("NP_WindowDusk", "#33456f" if light == "home_night" else "#e08a5a", 0.35 if light == "home_night" else 0.8), 0)
         cord = painted("NP_Inside", "#2a1c18")
         G.mesh("bulb_cord", *G.tube([(0.05, 0.75, 2.46), (0.05, 0.75, 2.06)], 0.006, 5), cord, coll)
         night = light == "home_night"
         v, f = G.lathe([(0, -0.045), (0.028, -0.03), (0.034, 0), (0.018, 0.035), (0.016, 0.055), (0, 0.055)], 14)
         G.mesh("bulb", v + (0.05, 0.75, 2.02), f, flat("NP_BulbOff" if night else "NP_Bulb", "#8a7a62" if night else "#ffd28a", 0.4 if night else 6.0), coll)
         if not night:
-            lamp(L, "bulb_light", (0.05, 0.75, 1.93), "#ffbe70", 40, 0.09)
+            lamp(L, "bulb_light", (0.05, 0.75, 1.93), "#ffbe70", 62 if light == "home_lamp" else 40, 0.09)
             fires.append((lamp(L, "hearth_light", (hx, hy - 0.42, 0.30), "#ff8a3a", 7, 0.08), 7))
         else:  # one lantern on the floor and moonlight through the window
             vessel(coll, "lantern_base", [(0, 0), (0.07, 0), (0.075, 0.05), (0.045, 0.07), (0, 0.07)], (0.42, 1.30, 0), 1.0, brass)
