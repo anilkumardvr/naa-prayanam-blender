@@ -2,10 +2,9 @@
   "youtube:ep01": {
     "at": "2026-12-29T13:15:04+00:00",
     "id": "sco8OR6xIcc",
-    "publish_at": "2026-12-30T14:00:00Z",
+    "publish_at": "2026-12-29T14:00:00Z",
     "resume": null,
     "state": "published",
-    "thumbnail_error": "YouTube thumbnail failed with HTTP 403: The authenticated user doesn't have permissions to upload and set custom video thumbnails.",
     "url": "https://youtube.com/shorts/sco8OR6xIcc",
     "video_sha256": "6a64d9bd9174f8a911cf6a992f4da35761418c11346ab02813d21ba6adf2df15"
   },

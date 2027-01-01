@@ -6,9 +6,9 @@ platforms:
     privacy: public       # private | unlisted | public
     category_id: "24"     # Entertainment
     schedule: {time: "19:30", timezone: Asia/Kolkata, notice_minutes: 60}   # goes public at the next free evening; before that it is private
-  instagram:
-    enabled: false
-    account_id: ""        # Instagram professional account ID (numbers)
+  instagram:              # posts at the time the episode becomes public on YouTube
+    enabled: true
+    account_id: "17841433766834954"   # @naaprayanamworld
     graph_version: v25.0
 # Older channels. Uploading to these is refused even if the wrong credentials are supplied.
 never_publish_to:
