@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from ..net import request
-from .guard import Blocked, confirm_account, next_slot
+from .guard import Blocked, chosen_time, confirm_account, next_slot
 
 UPLOAD = "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status"
 
@@ -37,7 +37,7 @@ def publish(video, thumb, meta, p, cfg, ledger, episode, sha, tok=None, **kw):
         if state == "new":
             body = {"snippet": {"title": meta["title"], "description": meta.get("description", ""), "tags": meta.get("tags", []), "categoryId": p["category_id"], "defaultLanguage": "te", "defaultAudioLanguage": "te"},
                     "status": {"privacyStatus": p["privacy"], "selfDeclaredMadeForKids": meta["made_for_kids"], "containsSyntheticMedia": meta["altered_or_synthetic"]}}
-            at = next_slot(p, ledger)
+            at = chosen_time(meta, p) or next_slot(p, ledger)
             if at:  # YouTube keeps it private and makes it public by itself at this time
                 body["status"] |= {"privacyStatus": "private", "publishAt": at}
             _, h, _ = request("POST", UPLOAD, H | {"X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)}, body, where="YouTube upload start", **kw)
